@@ -14,6 +14,8 @@ import { SupplierSSM } from "@/features/ssm/SupplierSSM";
 import { SupplierProfile } from "@/features/profile/SupplierProfile";
 import { usePageNav } from "./usePageNav";
 import { MessagesPage } from "@/features/messages/MessagesPage";
+import { QuoteCard } from "@/features/quotes/QuoteCard";
+import { acceptQuote, declineQuote, respondQuote } from "@/lib/api/quotes";
 import { getSupplierReport } from "@/lib/api/reports";
 import { useReport } from "@/features/reports/useReport";
 import { SupplierReports } from "@/features/reports/SupplierReports";
@@ -73,11 +75,20 @@ function Reports() {
 }
 
 function Messages() {
-  const { currentUser, conversations, refreshConversations } = useAppState();
+  const { currentUser, conversations, refreshConversations, refreshOrders, refreshMaterials } = useAppState();
   const [params, setParams] = useSearchParams();
   useEffect(() => { refreshConversations().catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <MessagesPage me={currentUser!} conversations={conversations} initialConversationId={params.get("c") ?? undefined}
-    onSelect={id => setParams({ c: id }, { replace: true })} onRead={() => { refreshConversations().catch(() => {}); }} />;
+  const me = currentUser!;
+  return <MessagesPage me={me} conversations={conversations} initialConversationId={params.get("c") ?? undefined}
+    onSelect={id => setParams({ c: id }, { replace: true })} onRead={() => { refreshConversations().catch(() => {}); }}
+    renderQuote={(quote, conversation, reload) => (
+      <QuoteCard quote={quote} me={me} otherParty={conversation.otherParty} orderLink={id => `/supplier/fulfillment?order=${id}`}
+        actions={{
+          respond: async (id, input) => { await respondQuote(id, input); reload(); },
+          accept: async id => { const order = await acceptQuote(id); reload(); await Promise.all([refreshOrders(), refreshMaterials()]).catch(() => {}); return order; },
+          decline: async (id, reason) => { await declineQuote(id, reason); reload(); },
+        }} />
+    )} />;
 }
 
 export const supplierRoutes: RouteObject[] = [

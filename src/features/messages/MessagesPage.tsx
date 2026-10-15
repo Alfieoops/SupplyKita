@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MessageSquare, Paperclip, Send, X } from "lucide-react";
-import type { Conversation, Message, User } from "@/types/domain";
+import type { Conversation, Message, Quote, User } from "@/types/domain";
+import { listQuotes } from "@/lib/api/quotes";
 import { listMessages, markConversationRead, sendMessage, subscribeToConversation } from "@/lib/api/messages";
 import { MessageBubble, EventPill } from "./MessageBubble";
 
@@ -8,13 +9,14 @@ import { MessageBubble, EventPill } from "./MessageBubble";
 export function MessagesPage({ me, conversations, initialConversationId, onSelect, onRead, renderQuote, headerAction }: {
   me: User; conversations: Conversation[]; initialConversationId?: string;
   onSelect: (id: string) => void; onRead: () => void;
-  renderQuote?: (message: Message, reload: () => void) => ReactNode;
+  renderQuote?: (quote: Quote, conversation: Conversation, reload: () => void) => ReactNode;
   headerAction?: (conversation: Conversation, reload: () => void) => ReactNode;
 }) {
   const [selId, setSelId] = useState<string | undefined>(initialConversationId);
   useEffect(() => { if (initialConversationId) setSelId(initialConversationId); }, [initialConversationId]);
   const sel = conversations.find(c => c.id === selId);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [quotes, setQuotes] = useState<Quote[]>([]);
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -24,8 +26,9 @@ export function MessagesPage({ me, conversations, initialConversationId, onSelec
 
   async function reload() {
     if (!selId) return;
-    const list = await listMessages(selId).catch(() => null);
+    const [list, qs] = await Promise.all([listMessages(selId).catch(() => null), listQuotes(selId).catch(() => null)]);
     if (list) setMessages(list);
+    if (qs) setQuotes(qs);
     if (list?.some(m => m.kind === "text" && m.senderId !== me.id && !m.readAt)) {
       await markConversationRead(selId).catch(() => {});
       onRead();
@@ -33,7 +36,7 @@ export function MessagesPage({ me, conversations, initialConversationId, onSelec
   }
 
   useEffect(() => {
-    setMessages([]); setError("");
+    setMessages([]); setQuotes([]); setError("");
     if (!selId) return;
     reload();
     return subscribeToConversation(selId, () => { reload(); });
@@ -55,6 +58,8 @@ export function MessagesPage({ me, conversations, initialConversationId, onSelec
   }
 
   const lastMine = [...messages].reverse().find(m => m.kind === "text" && m.senderId === me.id);
+  // A quote's latest chat event shows the live card; its earlier events stay as one-line notes.
+  const latestEventOf = new Map(messages.filter(m => m.kind === "quote" && m.quoteId).map(m => [m.quoteId!, m.id]));
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 h-[calc(100vh-9rem)] min-h-[28rem]">
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-y-auto">
@@ -93,7 +98,11 @@ export function MessagesPage({ me, conversations, initialConversationId, onSelec
               {messages.length === 0 && <p className="text-center text-sm text-gray-400 py-8">No messages yet. Say hello.</p>}
               {messages.map(m =>
                 m.kind === "order_event" ? <EventPill key={m.id} message={m} link={orderLink(m.orderId)} />
-                : m.kind === "quote" ? <div key={m.id}>{renderQuote ? renderQuote(m, reload) : <EventPill message={m} />}</div>
+                : m.kind === "quote" ? (() => {
+                    const quote = quotes.find(q => q.id === m.quoteId);
+                    return latestEventOf.get(m.quoteId ?? "") === m.id && quote && renderQuote
+                      ? <div key={m.id}>{renderQuote(quote, sel, reload)}</div> : <EventPill key={m.id} message={m} />;
+                  })()
                 : <MessageBubble key={m.id} message={m} mine={m.senderId === me.id} showSeen={m.id === lastMine?.id && !!m.readAt} />)}
               <div ref={bottom} />
             </div>

@@ -15,6 +15,9 @@ import { RatingModal } from "@/features/orders/RatingModal";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { usePageNav } from "./usePageNav";
 import { MessagesPage } from "@/features/messages/MessagesPage";
+import { QuoteCard } from "@/features/quotes/QuoteCard";
+import { RequestQuoteDialog } from "@/features/quotes/RequestQuoteDialog";
+import { acceptQuote, declineQuote, requestQuote, respondQuote } from "@/lib/api/quotes";
 import { getContractorReport } from "@/lib/api/reports";
 import { useReport } from "@/features/reports/useReport";
 import { ContractorReports } from "@/features/reports/ContractorReports";
@@ -45,6 +48,7 @@ function Compare() {
 }
 function Cart() {
   const s = useAppState();
+  const navigate = useNavigate();
   return <ContractorCart cart={s.cart} setCart={s.setCart} user={s.currentUser!} materials={s.materials} projects={s.projects}
     onPlaceOrder={async input => {
       const ids = await placeOrder(input);
@@ -53,7 +57,8 @@ function Cart() {
       return ids;
     }}
     onCreateProject={async input => { const p = await createProject(input); await s.refreshOrders(); return p; }}
-    setPage={usePageNav()} />;
+    setPage={usePageNav()}
+    onRequestQuote={async supplierId => { const id = await startConversation(supplierId); navigate(`/contractor/messages?c=${id}&quote=1`); }} />;
 }
 function Orders() {
   const s = useAppState();
@@ -86,11 +91,45 @@ function Reports() {
 }
 
 function Messages() {
-  const { currentUser, conversations, refreshConversations } = useAppState();
+  const { currentUser, conversations, refreshConversations, refreshOrders, refreshMaterials, materials, projects, cart } = useAppState();
   const [params, setParams] = useSearchParams();
+  const [requestFor, setRequestFor] = useState<string | null>(null);
   useEffect(() => { refreshConversations().catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <MessagesPage me={currentUser!} conversations={conversations} initialConversationId={params.get("c") ?? undefined}
-    onSelect={id => setParams({ c: id }, { replace: true })} onRead={() => { refreshConversations().catch(() => {}); }} />;
+  const me = currentUser!;
+  const conversation = conversations.find(c => c.id === params.get("c"));
+  // ?quote=1 (from the cart) opens the request with that supplier's cart lines filled in.
+  useEffect(() => { if (params.get("quote") === "1" && conversation) setRequestFor(conversation.supplierId); }, [params.get("quote"), conversation?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [reloadThread, setReloadThread] = useState<() => void>(() => () => {});
+  return (
+    <>
+      <MessagesPage me={me} conversations={conversations} initialConversationId={params.get("c") ?? undefined}
+        onSelect={id => setParams({ c: id }, { replace: true })} onRead={() => { refreshConversations().catch(() => {}); }}
+        headerAction={(c, reload) => (
+          <button onClick={() => { setReloadThread(() => reload); setRequestFor(c.supplierId); }}
+            className="px-3 py-1.5 text-xs font-bold bg-[#2C3E50] text-white rounded-lg hover:bg-[#243342]">Request a quote</button>
+        )}
+        renderQuote={(quote, c, reload) => (
+          <QuoteCard quote={quote} me={me} otherParty={c.otherParty} orderLink={id => `/contractor/orders?order=${id}`}
+            actions={{
+              respond: async (id, input) => { await respondQuote(id, input); reload(); },
+              accept: async id => { const order = await acceptQuote(id); reload(); await Promise.all([refreshOrders(), refreshMaterials()]).catch(() => {}); return order; },
+              decline: async (id, reason) => { await declineQuote(id, reason); reload(); },
+            }} />
+        )} />
+      {requestFor && (
+        <RequestQuoteDialog supplierId={requestFor} materials={materials} projects={projects} defaultAddress={me.address ?? ""}
+          initialRows={params.get("quote") === "1" ? cart.filter(i => i.material.supplierId === requestFor).map(i => ({ materialId: i.material.id, quantity: i.qty })) : undefined}
+          onClose={() => { setRequestFor(null); if (params.get("quote")) setParams({ c: params.get("c") ?? "" }, { replace: true }); }}
+          onSubmit={async input => {
+            await requestQuote(input);
+            setRequestFor(null);
+            if (params.get("quote")) setParams({ c: params.get("c") ?? "" }, { replace: true });
+            reloadThread();
+            await refreshConversations().catch(() => {});
+          }} />
+      )}
+    </>
+  );
 }
 
 export const contractorRoutes: RouteObject[] = [

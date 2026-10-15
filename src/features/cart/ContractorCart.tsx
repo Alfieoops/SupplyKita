@@ -8,11 +8,12 @@ import type { ProjectInput } from "@/lib/api/projects";
 import { LocationPicker } from "@/features/profile/LocationPicker";
 import { fmt } from "@/lib/format";
 
-export function ContractorCart({ cart, setCart, user, materials, projects, onPlaceOrder, onCreateProject, setPage }: {
+export function ContractorCart({ cart, setCart, user, materials, projects, onPlaceOrder, onCreateProject, setPage, onRequestQuote }: {
   cart: CartItem[]; setCart: (c: CartItem[]) => void; user: User; materials: Material[]; projects: Project[];
   onPlaceOrder: (input: PlaceOrderInput) => Promise<string[]>;
   onCreateProject: (input: ProjectInput) => Promise<Project>;
   setPage: (p: string) => void;
+  onRequestQuote?: (supplierId: string) => Promise<void>;
 }) {
   const myProjects = projects.filter(p => p.contractorId === user.id && p.status !== "Completed");
   const [selProject, setSelProject] = useState(() => (myProjects.find(p => p.isDefault) ?? myProjects[0])?.id ?? "");
@@ -36,10 +37,10 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
   // Estimate only: the database sets the final prices and delivery fees when the order is placed.
   const supplierBreakdown = Array.from(cart.reduce((groups, item) => {
     const material = current(item.material);
-    const g = groups.get(material.supplier) ?? { items: 0, fee: material.supplierDeliveryFee ?? 0 };
+    const g = groups.get(material.supplier) ?? { items: 0, fee: material.supplierDeliveryFee ?? 0, supplierId: material.supplierId };
     groups.set(material.supplier, { ...g, items: g.items + material.price * item.qty });
     return groups;
-  }, new Map<string, { items: number; fee: number }>()).entries());
+  }, new Map<string, { items: number; fee: number; supplierId?: string }>()).entries());
   const subtotal = supplierBreakdown.reduce((s, [, g]) => s + g.items, 0);
   const deliveryTotal = supplierBreakdown.reduce((s, [, g]) => s + g.fee, 0);
   const total = subtotal + deliveryTotal;
@@ -160,7 +161,8 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
             </div>
             {supplierBreakdown.map(([supplierName, g]) => (
               <div key={supplierName} className="flex items-center justify-between px-3 py-2.5 text-xs">
-                <span className="font-semibold text-gray-700">{supplierName}<span className="block font-normal text-gray-400">Delivery fee {fmt(g.fee)}</span></span>
+                <span className="font-semibold text-gray-700">{supplierName}<span className="block font-normal text-gray-400">Delivery fee {fmt(g.fee)}</span>
+                  {onRequestQuote && g.supplierId && <button onClick={() => onRequestQuote(g.supplierId!)} className="block font-bold text-amber-700 hover:underline mt-0.5">Request a quote instead</button>}</span>
                 <span className="font-bold text-gray-900">{fmt(g.items + g.fee)}</span>
               </div>
             ))}
