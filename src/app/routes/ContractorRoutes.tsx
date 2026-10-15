@@ -15,8 +15,9 @@ import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { usePageNav } from "./usePageNav";
 
 function Dashboard() {
-  const { orders, currentUser, projects, setProjects } = useAppState();
-  return <ContractorDashboard orders={orders} user={currentUser!} projects={projects} setProjects={setProjects} setPage={usePageNav()} />;
+  const { orders, currentUser, projects, refreshOrders } = useAppState();
+  return <ContractorDashboard orders={orders} user={currentUser!} projects={projects} setPage={usePageNav()}
+    onCreateProject={async input => { const p = await createProject(input); await refreshOrders(); return p; }} />;
 }
 // Opening hours of listable suppliers, loaded once per page visit.
 function useDirectoryHours() {
@@ -62,8 +63,8 @@ function Orders() {
   );
 }
 function Invoices() {
-  const { orders, materials, users, currentUser, setOrders } = useAppState();
-  return <InvoicesPage orders={orders} materials={materials} users={users} user={currentUser!} setOrders={setOrders} />;
+  const { orders, currentUser } = useAppState();
+  return <InvoicesPage orders={orders} user={currentUser!} setPage={usePageNav()} />;
 }
 
 export const contractorRoutes: RouteObject[] = [

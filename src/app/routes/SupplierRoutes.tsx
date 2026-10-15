@@ -44,8 +44,8 @@ function Fulfillment() {
   return <SupplierFulfillment orders={orders} currentUser={currentUser!} actions={actions} />;
 }
 function Invoices() {
-  const { orders, materials, users, currentUser, setOrders } = useAppState();
-  return <InvoicesPage orders={orders} materials={materials} users={users} user={currentUser!} setOrders={setOrders} />;
+  const { orders, currentUser } = useAppState();
+  return <InvoicesPage orders={orders} user={currentUser!} setPage={usePageNav()} />;
 }
 function SSM() {
   const { currentUser, refreshUsers } = useAppState();

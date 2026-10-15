@@ -1,26 +1,21 @@
 import { useState } from "react";
 import { CheckCircle, Eye, Receipt, CalendarClock } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
-import type { User, Material, Order } from "@/types/domain";
+import type { User, Order } from "@/types/domain";
 import { fmt } from "@/lib/format";
-import { getSupplierOrderView } from "@/features/orders/supplierOrderView";
 import { PaymentStatusBadge } from "@/components/badges";
 import { KPICard } from "@/components/KPICard";
 import { InvoiceModal } from "@/features/invoices/InvoiceModal";
 
-export function InvoicesPage({ orders, materials, users, user, setOrders }: {
-  orders: Order[]; materials: Material[]; users: User[]; user: User; setOrders: (orders: Order[]) => void;
-}) {
-  const invoices = user.role === "contractor"
-    ? orders.filter(order => order.contractorId === user.id)
-    : getSupplierOrderView(orders, materials, user);
+export function InvoicesPage({ orders, user, setPage }: { orders: Order[]; user: User; setPage: (p: string) => void }) {
+  const invoices = orders.filter(order => (user.role === "contractor" ? order.contractorId : order.supplierId) === user.id);
   const [selected, setSelected] = useState<Order | null>(null);
   const paidTotal = invoices.filter(order => order.paymentStatus === "Paid").reduce((sum, order) => sum + order.total, 0);
-  const outstandingTotal = invoices.filter(order => order.paymentStatus !== "Paid").reduce((sum, order) => sum + order.total, 0);
-
-  function markPaid(order: Order) {
-    setOrders(orders.map(item => item.id === order.id ? { ...item, paymentStatus: "Paid" } : item));
-  }
+  const outstandingTotal = invoices.filter(order => order.paymentStatus !== "Paid" && order.status !== "Cancelled").reduce((sum, order) => sum + order.total, 0);
+  // Payments are handled where their checks live: the Fulfillment Hub (supplier) or My Orders (contractor).
+  const needsAction = (o: Order) => o.status !== "Cancelled" && (user.role === "supplier"
+    ? o.paymentStatus === "Pending verification" || (o.paymentMethod === "Credit Terms (30 days)" && o.paymentStatus === "Unpaid")
+    : o.paymentMethod === "Bank Transfer" && o.paymentStatus === "Unpaid");
 
   return (
     <div className="space-y-5">
@@ -33,7 +28,7 @@ export function InvoicesPage({ orders, materials, users, user, setOrders }: {
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <div>
             <h3 className="font-bold text-gray-900">{user.role === "supplier" ? "Sales Invoices" : "Purchase Invoices"}</h3>
-            <p className="text-xs text-gray-500 mt-0.5">Demo records generated from the procurement workflow</p>
+            <p className="text-xs text-gray-500 mt-0.5">Generated from your orders</p>
           </div>
           <span className="text-xs font-semibold text-gray-500">{invoices.length} documents</span>
         </div>
@@ -50,10 +45,10 @@ export function InvoicesPage({ orders, materials, users, user, setOrders }: {
             </thead>
             <tbody className="divide-y divide-gray-50">
               {invoices.map(order => (
-                <tr key={order.id} className="hover:bg-gray-50/70">
+                <tr key={order.id} className={`hover:bg-gray-50/70 ${order.status === "Cancelled" ? "opacity-50" : ""}`}>
                   <td className="px-5 py-4">
                     <p className="font-mono text-xs font-bold text-gray-900">{order.invoiceNo || `INV-${order.id}`}</p>
-                    <p className="text-xs text-gray-400 mt-1">{order.date} · #{order.id}</p>
+                    <p className="text-xs text-gray-400 mt-1">{order.date} · #{order.id}{order.status === "Cancelled" ? " · cancelled" : ""}</p>
                   </td>
                   <td className="px-5 py-4">
                     <p className="font-semibold text-gray-800">{user.role === "supplier" ? order.contractor : order.supplierName || "Supplier order"}</p>
@@ -67,8 +62,10 @@ export function InvoicesPage({ orders, materials, users, user, setOrders }: {
                   <td className="px-5 py-4 text-right font-bold text-gray-900">{fmt(order.total)}</td>
                   <td className="px-5 py-4">
                     <div className="flex justify-end gap-2">
-                      {user.role === "supplier" && order.paymentStatus !== "Paid" && (
-                        <Button variant="outline" size="sm" onClick={() => markPaid(order)}>Mark paid</Button>
+                      {needsAction(order) && (
+                        <Button variant="outline" size="sm" onClick={() => setPage(user.role === "supplier" ? "s-fulfillment" : "c-orders")}>
+                          {user.role === "supplier" ? "Review payment" : "Upload slip"}
+                        </Button>
                       )}
                       <Button size="sm" onClick={() => setSelected(order)}><Eye size={14} />View</Button>
                     </div>
@@ -80,11 +77,7 @@ export function InvoicesPage({ orders, materials, users, user, setOrders }: {
         </div>
       </div>
       {selected && (
-        <InvoiceModal
-          order={orders.find(order => order.id === selected.id) || selected}
-          supplier={users.find(candidate => candidate.id === selected.supplierId) || user}
-          onClose={() => setSelected(null)}
-        />
+        <InvoiceModal order={orders.find(order => order.id === selected.id) || selected} onClose={() => setSelected(null)} />
       )}
     </div>
   );

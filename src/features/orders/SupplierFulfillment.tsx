@@ -197,7 +197,7 @@ export function SupplierFulfillment({ orders, currentUser, actions }: { orders: 
           </div>
         )}
       </div>
-      {showInvoice && sel && <InvoiceModal order={sel} supplier={currentUser} onClose={() => setShowInvoice(false)} />}
+      {showInvoice && sel && <InvoiceModal order={sel} onClose={() => setShowInvoice(false)} />}
     </div>
   );
 }
