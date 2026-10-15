@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/types/database";
+import type { Database, Json } from "@/types/database";
 import { signInAs, signUpFresh } from "@/test/dbClients";
 
 // Tests run in order and share these accounts: two freshly verified suppliers (A, B)
@@ -27,7 +27,7 @@ async function addMaterial(s: Party, stock = 10): Promise<number> {
 }
 async function place(items: { material_id: number; quantity: number; [k: string]: unknown }[], method = "Online Banking") {
   return C.client.rpc("place_order", {
-    p_project_id: projectId, p_delivery_address: "Site office", p_payment_method: method, p_po_number: "RPC-TEST", p_items: items,
+    p_project_id: projectId, p_delivery_address: "Site office", p_payment_method: method, p_po_number: "RPC-TEST", p_items: items as unknown as Json,
   });
 }
 async function placeOne(materialId: number, quantity: number, method: string): Promise<number> {
