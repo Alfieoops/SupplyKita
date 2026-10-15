@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
@@ -6,9 +7,12 @@ import { SignupPage } from "@/features/auth/SignupPage";
 import { belongsToRole, homePath } from "./paths";
 
 export function LoginRoute() {
-  const { users, login } = useAppState();
+  const { users, currentUser, login, logout } = useAppState();
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from;
+
+  // Arriving at the login page ends any current session (Sign Out lands here).
+  useEffect(() => { if (currentUser) logout(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleLogin(email: string, password: string): string | null {
     const err = login(email, password);

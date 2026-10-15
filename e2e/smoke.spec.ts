@@ -70,3 +70,28 @@ test("register link opens sign-up", async ({ page }) => {
   await expect(page).toHaveURL("/signup");
   await expect(page.getByRole("heading", { name: "Create Account" })).toBeVisible();
 });
+
+test("logging out then back in lands on the dashboard", async ({ page }) => {
+  await page.goto("/");
+  await quickLogin(page, "Supplier");
+  await page.getByRole("button", { name: "Inventory" }).click();
+  await expect(page).toHaveURL("/supplier/inventory");
+  await page.getByRole("button", { name: "Sign Out" }).click();
+  await expect(page).toHaveURL("/login");
+  await quickLogin(page, "Supplier");
+  await expect(page).toHaveURL("/supplier");
+});
+
+test("a second user does not inherit the previous cart", async ({ page }) => {
+  await page.goto("/");
+  await quickLogin(page, "Contractor");
+  await page.getByRole("button", { name: "Browse Catalog" }).click();
+  await page.locator("main button", { hasText: /add to cart/i }).first().click();
+  await expect(page.locator("aside nav button", { hasText: "Cart" })).toContainText("1");
+  await pushPath(page, "/login");
+  await page.getByPlaceholder("your@email.com").fill("contractor2@supplykita.com");
+  await page.locator('input[type="password"]').fill("demo123");
+  await page.getByRole("button", { name: "Sign In" }).click();
+  await expect(page).toHaveURL("/contractor");
+  await expect(page.locator("aside nav button", { hasText: "Cart" })).toHaveText("Cart");
+});

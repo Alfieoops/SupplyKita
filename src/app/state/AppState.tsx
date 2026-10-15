@@ -34,6 +34,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     const u = users.find(u => u.email === email && u.password === password);
     if (!u) return "Invalid email or password.";
     if (u.status === "Suspended") return "This account has been suspended. Contact support.";
+    if (u.id !== currentUserId) { setCart([]); setCompareList([]); }
     setCurrentUserId(u.id);
     return null;
   }

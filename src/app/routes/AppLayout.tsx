@@ -5,16 +5,17 @@ import { PAGE_TITLES, pageIdForPath } from "./paths";
 import { usePageNav } from "./usePageNav";
 
 export function AppLayout() {
-  const { currentUser, cart, compareList, logout } = useAppState();
+  const { currentUser, cart, compareList } = useAppState();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const setPage = usePageNav();
   const page = pageIdForPath(pathname);
   if (!currentUser) return null;
 
+  // LoginRoute ends the session once /login is showing; clearing the user here
+  // would let RequireRole redirect first and remember this page as "from".
   function handleLogout() {
     navigate("/login", { replace: true });
-    logout();
   }
 
   return (
