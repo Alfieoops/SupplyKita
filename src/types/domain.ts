@@ -1,0 +1,46 @@
+export type Role = "supplier" | "contractor" | "admin";
+export type OrderStatus = "Pending" | "Processing" | "Shipped" | "Delivered" | "Cancelled";
+export type StockStatus = "In stock" | "Low" | "Out of stock";
+export type UserStatus = "Active" | "Suspended";
+export type ProjectStatus = "Active" | "On Hold" | "Completed";
+export type SSMStatus = "Not Submitted" | "Pending" | "Verified" | "Rejected";
+export type PaymentStatus = "Unpaid" | "Pending verification" | "Paid";
+export type PaymentMethod = "Online Banking" | "Bank Transfer" | "Credit Terms (30 days)";
+
+export interface User {
+  id: string; email: string; password: string;
+  name: string; company: string; role: Role; status: UserStatus;
+  phone?: string; address?: string; category?: string;
+  ssmStatus?: SSMStatus; ssmRegNo?: string; ssmUploadDate?: string;
+}
+
+export interface Material {
+  id: string; name: string; category: string; qty: number;
+  unit: string; price: number; status: StockStatus; supplier: string;
+  supplierId?: string;
+  image?: string; district?: string; description?: string;
+  grade?: string; weight?: string; minStock?: number;
+}
+
+export interface OrderItem {
+  name: string; qty: number; unit: string; price: number;
+  materialId?: string; supplierId?: string;
+}
+
+export interface Order {
+  id: string; contractor: string; contractorId: string;
+  items: OrderItem[]; total: number; status: OrderStatus; date: string;
+  supplierId?: string; supplierName?: string; procurementId?: string;
+  projectId?: string; projectName?: string;
+  rated?: boolean; invoiceNo?: string; purchaseOrderNo?: string;
+  paymentStatus?: PaymentStatus; paymentMethod?: PaymentMethod;
+  dueDate?: string; deliveryAddress?: string;
+}
+
+export interface CartItem { material: Material; qty: number; }
+
+export interface Project {
+  id: string; name: string; location: string; district: string;
+  status: ProjectStatus; budget: number; spent: number;
+  ordersCount: number; contractorId: string;
+}
