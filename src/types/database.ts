@@ -799,12 +799,20 @@ export type Database = {
     Functions: {
       accept_order: { Args: { p_order_id: number }; Returns: undefined }
       auth_role: { Args: never; Returns: string }
+      avg_hours_to: {
+        Args: { p_order_ids: number[]; p_status: string }
+        Returns: number
+      }
       can_see_order: { Args: { p_order_id: number }; Returns: boolean }
       cancel_order: {
         Args: { p_order_id: number; p_reason?: string }
         Returns: undefined
       }
       confirm_delivery: { Args: { p_order_id: number }; Returns: undefined }
+      in_range: {
+        Args: { p_from: string; p_to: string; p_ts: string }
+        Returns: boolean
+      }
       is_active_user: { Args: never; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
       is_listable_supplier: {
@@ -870,6 +878,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      on_time_rate: { Args: { p_order_ids: number[] }; Returns: number }
       place_order: {
         Args: {
           p_delivery_address: string
@@ -883,11 +892,21 @@ export type Database = {
           procurement_id: number
         }[]
       }
+      public_stats: { Args: never; Returns: Json }
       rate_order: {
         Args: { p_comment?: string; p_order_id: number; p_score: number }
         Returns: undefined
       }
       record_payment: { Args: { p_order_id: number }; Returns: undefined }
+      report_admin: { Args: { p_from?: string; p_to?: string }; Returns: Json }
+      report_contractor: {
+        Args: { p_from?: string; p_to?: string }
+        Returns: Json
+      }
+      report_supplier: {
+        Args: { p_from?: string; p_to?: string }
+        Returns: Json
+      }
       review_payment: {
         Args: { p_approve: boolean; p_order_id: number; p_reason?: string }
         Returns: undefined
