@@ -10,3 +10,4 @@ Web-based material supply management system connecting construction suppliers an
 - `npm run db:push` / `npm run db:types`: apply migrations / regenerate `src/types/database.ts`
 - `npm run db:seed`: (re)apply demo accounts and materials from `src/app/state/seed.ts`
 - `npm run db:clean-tests`: delete all `@test.supplykita.dev` accounts and their data
+- `docs/before-go-live.md`: development-only settings (demo logins, email confirmation off, raised login limit) that must be reversed before real users
