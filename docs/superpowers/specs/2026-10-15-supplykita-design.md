@@ -20,8 +20,26 @@ Project 2 turns that prototype into a working system, **building on the existing
 | Maps | OpenStreetMap + Leaflet, Nominatim search (no key, no billing) | new feature |
 | Scope additions | Messaging, supplier location + working hours, delivery fee | new features |
 
-### Open item
-- **Chapter 4 of the report** (requirements tables, data dictionary 4.5, ERD) was not in the supplied text, which ends at §3.2.3. The data model below must be reconciled against the data dictionary **before tables are created (day 3)**.
+### Reconciliation with report Chapter 4 (15 Oct 2026)
+
+Each of these needs a short note in the Project 2 report:
+1. **FR-S5 / Fig. 4.19 delivery details** were missing from this spec. They are now order columns, required when an order is marked Shipped.
+2. **The Order table gains `supplier_id`.** The data dictionary (Table 4.11) has none, but the multi-vendor split (FR-A2, Fig. 4.17) needs one order per supplier.
+3. **Status names follow the report:** Pending → Processing → Shipped → Delivered. "Delivered" is set by the contractor on receipt; it is the report's "Completed" (Fig. 4.20).
+4. **Payment before fulfilment (Fig. 4.18):** an order can move to Processing only once its payment is verified, or straight away when the method is Credit Terms (30 days).
+5. **FR-A1 "chat linked to Order IDs":**
+   - There is one conversation per supplier–contractor pair, so quotes can be negotiated before any order exists.
+   - Messages carry an optional `order_id`.
+   - Each order page shows its own filtered thread.
+6. **Column names follow Tables 4.5–4.12 exactly.**
+   - Stored values in the dictionary (`avg_rating`, `subtotal`, `total_amount`) are kept but maintained by the database (generated columns and triggers), so they cannot go stale.
+7. **Passwords and ids:**
+   - `User.password` is held hashed by Supabase Auth (`auth.users`); this meets NFR-2.
+   - User-linked ids are UUIDs, because Supabase Auth requires them; other tables use `bigint` identity ids.
+   - `username` stores the person's display name.
+8. **Every order links to a project (ERD §4.4.4).**
+   - Each contractor gets a default "General / Head Office" project on sign-up.
+   - Checkout preselects it.
 
 ## 2. Architecture
 
@@ -44,8 +62,8 @@ Supabase (free tier)
 **Rules**
 - Row-Level Security: suppliers see only their own materials/orders/conversations; contractors see only theirs plus the public catalogue; admins see everything. Enforced in the database, not only the UI.
 - Only materials from **SSM-verified, active** suppliers appear in the catalogue.
-- Values that can be computed are never stored: stock status, project spend, order totals (except price snapshots on `order_items`).
-- Stock is deducted when an order is **accepted** (supplier accepts, or a quote is accepted), inside one database function that locks the row and rejects the change if there isn't enough stock.
+- Values that can be computed are never stored by the app: stock status and project spend are calculated, and the report's stored values (`avg_rating`, `subtotal`, `total_amount`) are maintained only by the database.
+- Stock is deducted when an order moves to **Processing** (supplier accepts, or a quote is accepted), inside one database function that locks the row and rejects the change if there isn't enough stock.
 - Cart is held in the browser (localStorage, one per user), not in the database.
 - Demo quick-login buttons stay, pointing at seeded Supabase accounts.
 
@@ -53,32 +71,34 @@ Supabase (free tier)
 
 Names follow the report (User, Admin, Supplier, Contractor, Project, Material, Order, OrderItem); **(new)** marks additions.
 
-| Table | Columns (key ones) | Notes |
+| Table | Columns (report names; **bold** = not in Tables 4.5–4.12) | Notes |
 |---|---|---|
-| `profiles` (User) | id → auth.users, email, full_name, phone, role, status (active/suspended), created_at | |
-| `admins` | profile_id | 1:1 |
-| `suppliers` | profile_id, company, address, district, category, **lat, lng, formatted_address**, flat_delivery_fee, ssm_reg_no, ssm_status (not_submitted/pending/verified/rejected), ssm_doc_path, ssm_submitted_at, ssm_reviewed_by, ssm_reject_reason | |
+| `users` (Table 4.5) | user_id uuid → auth.users, username, email, phone_number, role, **status** (Active/Suspended), created_at | password lives hashed in `auth.users` |
+| `admins` (4.6) | admin_id → users, full_name, employee_id, department | |
+| `suppliers` (4.7) | supplier_id → users, company_name, ssm_number, business_address, verify_status (Not Submitted/Pending/Verified/Rejected), ssm_doc_path, avg_rating, **district, category, lat, lng, flat_delivery_fee, ssm_submitted_at, ssm_reviewed_by, ssm_reject_reason** | avg_rating maintained by trigger on `ratings` |
 | `supplier_hours` (new) | supplier_id, weekday 0–6, opens_at, closes_at, is_closed | open-now computed in Asia/Kuching (UTC+8) |
-| `contractors` | profile_id, company, address, district | |
-| `projects` | id, contractor_id, name, location, district, **lat, lng**, status, budget | spent = computed |
-| `materials` | id, supplier_id, name, category, description, grade, weight, unit, price, qty, min_stock, image_path, is_active | status = computed |
-| `procurements` (new) | id, contractor_id, project_id, delivery_address, payment_method, created_at | one checkout → n orders (one per supplier) |
-| `orders` | id, procurement_id, contractor_id, supplier_id, project_id, quote_id, status, po_no, invoice_no, delivery_fee, payment_status, payment_method, due_date, delivery_address, cancel_reason, created_at | |
-| `order_items` | order_id, material_id, name, unit, qty, unit_price | price snapshot |
+| `contractors` (4.8) | contractor_id → users, company_name, pic_name, office_address, **district** | |
+| `projects` (4.9) | project_id, contractor_id, project_name, site_location, start_date, end_date, **district, lat, lng, status (Active/On Hold/Completed), budget, is_default** | spent = computed; one is_default per contractor |
+| `materials` (4.10) | material_id, supplier_id, name, category, unit_price, stock_level, uom, **description, grade, weight, min_stock, district, image_path, is_active** | stock status computed |
+| `procurements` (new) | procurement_id, contractor_id, project_id, delivery_address, payment_method, created_at | one checkout → n orders |
+| `orders` (4.11) | order_id, contractor_id, project_id (NOT NULL), order_date, total_amount, order_status, payment_status, **supplier_id, procurement_id, quote_id, po_number, invoice_number, payment_method, due_date, delivery_address, delivery_fee, delivery_date, driver_name, driver_phone, vehicle_no, eta, cancel_reason** | total_amount = items + delivery_fee, set by DB |
+| `order_items` (4.12) | order_item_id, order_id, material_id, quantity, price_at_purchase, subtotal, **material_name, uom** | subtotal generated (quantity × price_at_purchase); name/uom snapshot |
 | `order_status_history` (new) | order_id, status, changed_by, changed_at | tracking timeline + Objective 3 timings |
-| `payments` (new) | order_id, method, amount, slip_path, status, verified_by, created_at | |
-| `conversations` (new) | id, supplier_id, contractor_id (unique pair), last_message_at | |
-| `messages` (new) | conversation_id, sender_id, kind (text/quote/order_event), body, quote_id, order_id, read_at, created_at | |
-| `quotes` (new) | id, conversation_id, contractor_id, supplier_id, project_id, status, needed_by, valid_until | |
+| `payments` (new) | payment_id, order_id, method, amount, slip_path, status, verified_by, created_at | |
+| `conversations` (new) | conversation_id, supplier_id, contractor_id (unique pair), last_message_at | |
+| `messages` (new) | message_id, conversation_id, sender_id, kind (text/quote/order_event), body, attachment_path, quote_id, order_id, read_at, created_at | |
+| `quotes` (new) | quote_id, conversation_id, contractor_id, supplier_id, project_id, status, needed_by, valid_until | |
 | `quote_revisions` (new) | quote_id, round, proposed_by, items jsonb, delivery_fee, lead_time_days, note, created_at | |
-| `ratings` (new) | order_id (unique), contractor_id, supplier_id, score 1–5, comment | |
-| `notifications` (new) | user_id, type, title, body, link, read_at, created_at | created by DB triggers |
+| `ratings` (new) | rating_id, order_id (unique), contractor_id, supplier_id, score 1–5, comment | FR-C7 / FR-S6 |
+| `notifications` (new) | notification_id, user_id, type, title, body, link, read_at, created_at | created by DB triggers |
 
 ## 4. Key flows
 
 ### Order lifecycle
-`Pending → Accepted → Shipped → Delivered`, or `Cancelled`.
-- The supplier accepts (stock is deducted), then marks the order shipped.
+`Pending → Processing → Shipped → Delivered`, or `Cancelled`.
+- The supplier accepts, moving the order to Processing and deducting stock. This is allowed only once the payment is verified, or straight away for Credit Terms.
+- The supplier marks the order Shipped. Delivery date, driver name, driver phone and vehicle number are required at this step (FR-S5); ETA is optional.
+- The contractor sees these details on the order tracking page (FR-C6).
 - **The contractor marks it Delivered** by confirming receipt, which opens the rating prompt (report Fig. 4.20).
 - Contractors can cancel while the order is Pending; suppliers can cancel with a required reason.
 - Every change writes a row to `order_status_history`.
@@ -101,7 +121,7 @@ Contractor: Request quote (items, qty, project, needed-by, optional target price
   → Supplier: Offer (unit prices, delivery fee, lead time, valid until)  |  Decline
   → Contractor: Accept  |  Counter  |  Decline
   → Supplier:   Accept  |  Counter  |  Decline      … up to 5 rounds
-Accept → order created with status Accepted at the agreed prices (stock deducted; fails cleanly if out of stock)
+Accept → order created with status Processing at the agreed prices (stock deducted; fails cleanly if out of stock)
 ```
 - Each round is a `quote_revision`, shown as a card in the chat with the actions available at that step.
 - A quote expires once `valid_until` has passed; this is checked whenever the quote is read, so there is no cron job.
