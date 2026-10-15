@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import type { User } from "@/types/domain";
 
 const supplier: User = { id: "s1", email: "s@x.com", name: "Sam Supplier", company: "Sam Co", role: "supplier", status: "Active" };
@@ -15,7 +16,7 @@ import { adminRoutes } from "./AdminRoutes";
 
 describe("admin Users page", () => {
   it("shows the error and reloads the real status when suspending fails", async () => {
-    render(adminRoutes.find(r => r.path === "users")!.element as React.ReactElement);
+    render(<MemoryRouter>{adminRoutes.find(r => r.path === "users")!.element as React.ReactElement}</MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: /suspend/i }));
     expect(await screen.findByText(/not allowed/)).toBeTruthy();
     await waitFor(() => expect(refreshUsers).toHaveBeenCalled());

@@ -169,6 +169,47 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          link: string | null
+          notification_id: number
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          link?: string | null
+          notification_id?: number
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          link?: string | null
+          notification_id?: number
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           material_id: number | null
@@ -758,18 +799,27 @@ export type Database = {
     Functions: {
       accept_order: { Args: { p_order_id: number }; Returns: undefined }
       auth_role: { Args: never; Returns: string }
+      avg_hours_to: {
+        Args: { p_order_ids: number[]; p_status: string }
+        Returns: number
+      }
       can_see_order: { Args: { p_order_id: number }; Returns: boolean }
       cancel_order: {
         Args: { p_order_id: number; p_reason?: string }
         Returns: undefined
       }
       confirm_delivery: { Args: { p_order_id: number }; Returns: undefined }
+      in_range: {
+        Args: { p_from: string; p_to: string; p_ts: string }
+        Returns: boolean
+      }
       is_active_user: { Args: never; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
       is_listable_supplier: {
         Args: { p_supplier_id: string }
         Returns: boolean
       }
+      is_seeding: { Args: never; Returns: boolean }
       is_trusted_write: { Args: never; Returns: boolean }
       lock_order_for: {
         Args: { p_order_id: number; p_role: string }
@@ -814,6 +864,21 @@ export type Database = {
         Args: { p_order_id: number; p_status: string }
         Returns: undefined
       }
+      mark_notifications_read: {
+        Args: { p_ids?: number[] }
+        Returns: undefined
+      }
+      notify: {
+        Args: {
+          p_body: string
+          p_link: string
+          p_title: string
+          p_type: string
+          p_user: string
+        }
+        Returns: undefined
+      }
+      on_time_rate: { Args: { p_order_ids: number[] }; Returns: number }
       place_order: {
         Args: {
           p_delivery_address: string
@@ -827,11 +892,21 @@ export type Database = {
           procurement_id: number
         }[]
       }
+      public_stats: { Args: never; Returns: Json }
       rate_order: {
         Args: { p_comment?: string; p_order_id: number; p_score: number }
         Returns: undefined
       }
       record_payment: { Args: { p_order_id: number }; Returns: undefined }
+      report_admin: { Args: { p_from?: string; p_to?: string }; Returns: Json }
+      report_contractor: {
+        Args: { p_from?: string; p_to?: string }
+        Returns: Json
+      }
+      report_supplier: {
+        Args: { p_from?: string; p_to?: string }
+        Returns: Json
+      }
       review_payment: {
         Args: { p_approve: boolean; p_order_id: number; p_reason?: string }
         Returns: undefined

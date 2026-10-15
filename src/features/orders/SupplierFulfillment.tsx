@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle, ExternalLink, Eye, Folder, Phone, Receipt, Truck, X, XCircle } from "lucide-react";
 import type { Order, OrderStatus, User } from "@/types/domain";
 import type { ShipDetails } from "@/lib/api/orders";
@@ -21,9 +21,10 @@ const primary = "w-full py-2.5 bg-[#2C3E50] hover:bg-[#243342] text-white text-s
 const secondary = "w-full py-2 border-2 border-gray-200 text-gray-700 text-sm font-bold rounded-xl hover:bg-gray-50 flex items-center justify-center gap-2 disabled:opacity-50";
 
 // The supplier's side of the order lifecycle: only the next allowed step is offered.
-export function SupplierFulfillment({ orders, currentUser, actions }: { orders: Order[]; currentUser: User; actions: FulfilmentActions }) {
+export function SupplierFulfillment({ orders, currentUser, actions, initialOrderId }: { orders: Order[]; currentUser: User; actions: FulfilmentActions; initialOrderId?: string }) {
   const supplierOrders = orders.filter(o => o.supplierId === currentUser.id);
-  const [selId, setSelId] = useState<string | null>(null);
+  const [selId, setSelId] = useState<string | null>(initialOrderId ?? null);
+  useEffect(() => { if (initialOrderId) setSelId(initialOrderId); }, [initialOrderId]);
   const sel = supplierOrders.find(o => o.id === selId) ?? null;
   const [showInvoice, setShowInvoice] = useState(false);
   const [mode, setMode] = useState<"none" | "ship" | "cancel" | "rejectSlip">("none");

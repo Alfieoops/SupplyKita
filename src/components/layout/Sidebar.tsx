@@ -12,6 +12,7 @@ export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount
     { id: "s-inventory", label: "Inventory", icon: <Package size={16} /> },
     { id: "s-fulfillment", label: "Fulfillment Hub", icon: <Truck size={16} /> },
     { id: "s-invoices", label: "Invoices", icon: <Receipt size={16} /> },
+    { id: "s-reports", label: "Reports", icon: <BarChart2 size={16} /> },
     { id: "s-ssm", label: "SSM Verification", icon: <Shield size={16} /> },
     { id: "s-profile", label: "Profile", icon: <Building2 size={16} /> },
   ];
@@ -22,6 +23,7 @@ export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount
     { id: "c-cart", label: "Cart", icon: <ShoppingCart size={16} />, badge: cartCount > 0 ? cartCount : null },
     { id: "c-orders", label: "My Orders", icon: <ClipboardList size={16} /> },
     { id: "c-invoices", label: "Invoices & Payments", icon: <Receipt size={16} /> },
+    { id: "c-reports", label: "Reports", icon: <BarChart2 size={16} /> },
   ];
   const adminNav = [
     { id: "a-dashboard", label: "Dashboard", icon: <LayoutDashboard size={16} /> },

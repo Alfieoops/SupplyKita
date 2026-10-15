@@ -1,7 +1,19 @@
-import { ShoppingCart, Bell, Search, Menu } from "lucide-react";
+import { useNavigate } from "react-router";
+import { ShoppingCart, Search, Menu } from "lucide-react";
+import { useAppState } from "@/app/state/AppState";
+import { NotificationBell } from "./NotificationBell";
 import type { User } from "@/types/domain";
 
+// Where the top-bar search sends each role.
+const SEARCH = {
+  contractor: { path: "/contractor/catalog", placeholder: "Search materials..." },
+  supplier: { path: "/supplier/inventory", placeholder: "Search your inventory..." },
+  admin: { path: "/admin/users", placeholder: "Search users..." },
+} as const;
+
 export function TopBar({ title, user, cartCount, setPage, onMenu }: { title: string; user: User; cartCount: number; setPage: (p: string) => void; onMenu: () => void }) {
+  const { notifications, markRead } = useAppState();
+  const navigate = useNavigate();
   return (
     <header className="h-16 bg-white border-b border-gray-100 flex items-center px-5 gap-4 sticky top-0 z-10 shadow-sm">
       <button className="lg:hidden text-gray-500 hover:text-gray-700" onClick={onMenu}><Menu size={20} /></button>
@@ -9,12 +21,15 @@ export function TopBar({ title, user, cartCount, setPage, onMenu }: { title: str
       <div className="flex-1" />
       <div className="relative hidden md:flex items-center">
         <Search size={14} className="absolute left-3 text-gray-400" />
-        <input placeholder="Search materials, orders..." className="pl-8 pr-3 py-1.5 text-sm bg-[#F4F7F6] border border-gray-200 rounded-lg w-52 focus:outline-none" />
+        <input type="search" aria-label="Search" placeholder={SEARCH[user.role].placeholder}
+          onKeyDown={e => {
+            const q = e.currentTarget.value.trim();
+            if (e.key === "Enter" && q) navigate(`${SEARCH[user.role].path}?q=${encodeURIComponent(q)}`);
+          }}
+          className="pl-8 pr-3 py-1.5 text-sm bg-[#F4F7F6] border border-gray-200 rounded-lg w-52 focus:outline-none" />
       </div>
-      <button className="relative p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-lg">
-        <Bell size={19} />
-        <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#E67E22] rounded-full" />
-      </button>
+      <NotificationBell notifications={notifications} onMarkRead={ids => { markRead(ids).catch(() => {}); }}
+        onOpen={n => { if (!n.readAt) markRead([n.id]).catch(() => {}); if (n.link) navigate(n.link); }} />
       {user.role === "contractor" && (
         <button onClick={() => setPage("c-cart")} className="relative p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-lg">
           <ShoppingCart size={19} />

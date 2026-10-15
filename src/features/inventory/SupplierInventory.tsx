@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { AlertTriangle, Search, Plus, Edit2, Trash2, X, CheckCircle, Upload, Image as ImageIcon, DollarSign } from "lucide-react";
 import type { MaterialInput } from "@/lib/api/materials";
 import type { User, Material } from "@/types/domain";
@@ -11,8 +11,9 @@ export interface InventoryActions {
   remove(id: string): Promise<void>;
 }
 
-export function SupplierInventory({ materials, user, actions }: { materials: Material[]; user: User; actions: InventoryActions }) {
-  const [search, setSearch] = useState("");
+export function SupplierInventory({ materials, user, actions, initialSearch = "" }: { materials: Material[]; user: User; actions: InventoryActions; initialSearch?: string }) {
+  const [search, setSearch] = useState(initialSearch);
+  useEffect(() => setSearch(initialSearch), [initialSearch]);
   const [catFilter, setCatFilter] = useState("All");
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<Material | null>(null);

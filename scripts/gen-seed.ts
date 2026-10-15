@@ -20,6 +20,8 @@ const out: string[] = [
   "begin;",
   // Seeding sets verification/status fields that the column guards reserve for trusted code.
   "select set_config('supplykita.trusted', 'on', true);",
+  // Re-seeding demo data must not send anyone notifications.
+  "select set_config('supplykita.seeding', 'on', true);",
 ];
 
 for (const u of INITIAL_USERS) {
@@ -124,12 +126,17 @@ values (${id}, ${item.materialId ? Number(item.materialId) : "null"}, ${item.qty
 values (${id}, ${q(o.contractorId)}, ${q(o.supplierId)}, 5, 'Roofing sheets arrived on time and in good condition.', ${at} + interval '3 days');`);
   }
 }
+// Id counters only ever move forward: reusing the id of a deleted order would make old
+// notifications and links point at a different order.
+const keepCounterAhead = (table: string, column: string) =>
+  `select setval(pg_get_serial_sequence('public.${table}', '${column}'), greatest((select max(${column}) from public.${table}), 999,
+  coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.${table}', '${column}'), '.', 2)), 0)));`;
 for (const [table, column] of [["projects", "project_id"], ["procurements", "procurement_id"], ["orders", "order_id"]]) {
-  out.push(`select setval(pg_get_serial_sequence('public.${table}', '${column}'), greatest((select max(${column}) from public.${table}), 999));`);
+  out.push(keepCounterAhead(table, column));
 }
 
 // Ids below 1000 are reserved for the seed; everything else starts at 1000.
-out.push(`select setval(pg_get_serial_sequence('public.materials', 'material_id'), greatest((select max(material_id) from public.materials), 999));`);
+out.push(keepCounterAhead("materials", "material_id"));
 out.push("commit;", "");
 
 writeFileSync(new URL("../supabase/seed.sql", import.meta.url), out.join("\n"));

@@ -5,6 +5,8 @@ import { getCurrentUser, listUsers } from "@/lib/api/users";
 import { listMaterials } from "@/lib/api/materials";
 import { listOrders, rateOrder as rateOrderApi } from "@/lib/api/orders";
 import { listProjects } from "@/lib/api/projects";
+import { listNotifications, markNotificationsRead, subscribeToNotifications, type AppNotification } from "@/lib/api/notifications";
+import { toast } from "sonner";
 
 const SUSPENDED_MESSAGE = "This account has been suspended. Contact support.";
 
@@ -27,6 +29,8 @@ export interface AppState {
   refreshMaterials(): Promise<void>;
   refreshOrders(): Promise<void>;   // also recomputes project spend
   rateOrder(orderId: string, rating: number, comment: string): Promise<void>;
+  notifications: AppNotification[];
+  markRead(ids?: string[]): Promise<void>;
 }
 
 const AppStateContext = createContext<AppState | null>(null);
@@ -40,6 +44,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [compareList, setCompareList] = useState<string[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const lastUserId = useRef<string | null>(null);
 
   const currentUser = users.find(u => u.id === currentUserId) ?? null;
@@ -53,7 +58,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }
 
   function clearSessionState() {
-    setCurrentUserId(null); setCart([]); setCompareList([]); setUsers([]); setMaterials([]); setOrders([]); setProjects([]);
+    setCurrentUserId(null); setCart([]); setCompareList([]); setUsers([]); setMaterials([]); setOrders([]); setProjects([]); setNotifications([]);
   }
 
   // Loads everything for a signed-in user. Returns the user, or an error for suspended accounts.
@@ -68,6 +73,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setMaterials(mats);
     setOrders(freshOrders);
     setProjects(await listProjects(freshOrders));
+    setNotifications(await listNotifications().catch(() => [])); // the bell is not worth failing sign-in over
     setCurrentUserId(me.id);
     return { user: me };
   }
@@ -94,6 +100,23 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; unsubscribe(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Live notifications: show a toast and reload whatever the event changed.
+  useEffect(() => {
+    if (!currentUserId) return;
+    return subscribeToNotifications(currentUserId, n => {
+      setNotifications(prev => (prev.some(p => p.id === n.id) ? prev : [n, ...prev]));
+      toast(n.title, { description: n.body });
+      const reload = n.type === "stock_low" ? refreshMaterials : n.type.startsWith("ssm_") ? refreshUsers : refreshOrders;
+      reload().catch(() => {});
+    });
+  }, [currentUserId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function markRead(ids?: string[]) {
+    const now = new Date().toISOString();
+    setNotifications(prev => prev.map(n => (!n.readAt && (!ids || ids.includes(n.id)) ? { ...n, readAt: now } : n)));
+    await markNotificationsRead(ids);
+  }
+
   async function login(email: string, password: string): Promise<LoginResult> {
     const error = await signIn(email, password);
     if (error) return { error };
@@ -119,7 +142,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const value: AppState = {
     authReady, users, setUsers, materials, setMaterials, orders, setOrders, projects, setProjects,
     cart, setCart, compareList, setCompareList, currentUser, login, register, logout,
-    refreshUsers, refreshMaterials, refreshOrders, rateOrder,
+    refreshUsers, refreshMaterials, refreshOrders, rateOrder, notifications, markRead,
   };
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }

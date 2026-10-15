@@ -1,5 +1,7 @@
-import { useState } from "react";
-import type { RouteObject } from "react-router";
+import { useEffect, useState } from "react";
+import { getAdminReport, type AdminReport } from "@/lib/api/reports";
+import { useReport } from "@/features/reports/useReport";
+import { useSearchParams, type RouteObject } from "react-router";
 import { AlertTriangle } from "lucide-react";
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
@@ -11,8 +13,10 @@ import { AdminUsers } from "@/features/admin/AdminUsers";
 import { AdminReports } from "@/features/reports/AdminReports";
 
 function Dashboard() {
-  const { users, orders } = useAppState();
-  return <AdminDashboard users={users} orders={orders} />;
+  const { users } = useAppState();
+  const [report, setReport] = useState<AdminReport | null>(null);
+  useEffect(() => { getAdminReport({ from: null, to: null }).then(setReport).catch(() => setReport(null)); }, []);
+  return <AdminDashboard users={users} report={report} />;
 }
 function Verification() {
   const { users, refreshUsers } = useAppState();
@@ -22,6 +26,7 @@ function Verification() {
 function Users() {
   const { users, setUsers, refreshUsers } = useAppState();
   const [error, setError] = useState("");
+  const q = useSearchParams()[0].get("q") ?? "";
   // AdminUsers hands back the whole list; persist the one account whose status changed.
   // On failure, show why and reload so the screen matches the database again.
   async function save(next: User[]) {
@@ -39,13 +44,13 @@ function Users() {
   return (
     <div className="space-y-4">
       {error && <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-xl border border-red-100"><AlertTriangle size={14} />{error}</div>}
-      <AdminUsers users={users} setUsers={save} />
+      <AdminUsers users={users} setUsers={save} initialSearch={q} />
     </div>
   );
 }
 function Reports() {
-  const { orders } = useAppState();
-  return <AdminReports orders={orders} />;
+  const r = useReport(getAdminReport);
+  return <AdminReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
 }
 
 export const adminRoutes: RouteObject[] = [

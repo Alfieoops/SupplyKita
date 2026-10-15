@@ -1,0 +1,10 @@
+/* Reports print on A4 portrait without the app chrome. */
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+  aside, header, .no-print { display: none !important; }
+  main { padding: 0 !important; }
+  .lg\:ml-64 { margin-left: 0 !important; }
+  body { background: #fff !important; }
+  .shadow-sm, .shadow-md { box-shadow: none !important; }
+  .print-break { break-inside: avoid; }
+}

@@ -1,8 +1,8 @@
 
 
-export function KPICard({ label, value, icon, bg, sub, trend }: { label: string; value: string | number; icon: React.ReactNode; bg: string; sub?: string; trend?: string }) {
+export function KPICard({ label, value, icon, bg, sub, trend, testId }: { label: string; value: string | number; icon: React.ReactNode; bg: string; sub?: string; trend?: string; testId?: string }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-shadow">
+    <div data-testid={testId} className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide">{label}</p>

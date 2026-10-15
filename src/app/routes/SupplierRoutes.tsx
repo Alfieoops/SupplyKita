@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { RouteObject } from "react-router";
+import { useSearchParams, type RouteObject } from "react-router";
 import type { WeeklyHours } from "@/lib/hours";
 import { getHours, saveHours } from "@/lib/api/hours";
 import { updateSupplierProfile } from "@/lib/api/users";
@@ -13,6 +13,9 @@ import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { SupplierSSM } from "@/features/ssm/SupplierSSM";
 import { SupplierProfile } from "@/features/profile/SupplierProfile";
 import { usePageNav } from "./usePageNav";
+import { getSupplierReport } from "@/lib/api/reports";
+import { useReport } from "@/features/reports/useReport";
+import { SupplierReports } from "@/features/reports/SupplierReports";
 import { submitSsm } from "@/lib/api/ssm";
 
 function Dashboard() {
@@ -28,7 +31,7 @@ function Inventory() {
     update: async (id, patch, photo) => { await updateMaterial(id, { ...patch, ...(await withPhoto(photo)) }); await refreshMaterials(); },
     remove: async id => { await deleteMaterial(id); await refreshMaterials(); },
   };
-  return <SupplierInventory materials={materials} user={currentUser!} actions={actions} />;
+  return <SupplierInventory materials={materials} user={currentUser!} actions={actions} initialSearch={useSearchParams()[0].get("q") ?? ""} />;
 }
 function Fulfillment() {
   const { orders, currentUser, refreshOrders, refreshMaterials } = useAppState();
@@ -41,7 +44,7 @@ function Fulfillment() {
     recordPayment: id => then(recordPayment(id)),
     openSlip: getPaymentSlipUrl,
   };
-  return <SupplierFulfillment orders={orders} currentUser={currentUser!} actions={actions} />;
+  return <SupplierFulfillment orders={orders} currentUser={currentUser!} actions={actions} initialOrderId={useSearchParams()[0].get("order") ?? undefined} />;
 }
 function Invoices() {
   const { orders, currentUser } = useAppState();
@@ -63,11 +66,17 @@ function Profile() {
   );
 }
 
+function Reports() {
+  const r = useReport(getSupplierReport);
+  return <SupplierReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
+}
+
 export const supplierRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
   { path: "inventory", element: <Inventory /> },
   { path: "fulfillment", element: <Fulfillment /> },
   { path: "invoices", element: <Invoices /> },
+  { path: "reports", element: <Reports /> },
   { path: "ssm", element: <SSM /> },
   { path: "profile", element: <Profile /> },
 ];

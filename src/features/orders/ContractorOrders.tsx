@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FileText, X, CheckCircle, Truck, Building2, ShoppingBag, Eye, Star, Folder, XCircle } from "lucide-react";
 import { Select } from "@/app/components/ui/select";
 import type { OrderStatus, User, Order } from "@/types/domain";
@@ -11,11 +11,12 @@ export interface ContractorOrderActions {
   uploadSlip(id: string, file: File): Promise<void>;
 }
 
-export function ContractorOrders({ orders, user, actions, onRate }: {
-  orders: Order[]; user: User; actions: ContractorOrderActions; onRate: (id: string) => void;
+export function ContractorOrders({ orders, user, actions, onRate, initialOrderId }: {
+  orders: Order[]; user: User; actions: ContractorOrderActions; onRate: (id: string) => void; initialOrderId?: string;
 }) {
   const myOrders = orders.filter(o => o.contractorId === user.id);
-  const [selId, setSelId] = useState<string | null>(null);
+  const [selId, setSelId] = useState<string | null>(initialOrderId ?? null);
+  useEffect(() => { if (initialOrderId) setSelId(initialOrderId); }, [initialOrderId]);
   const sel = myOrders.find(o => o.id === selId) ?? null;
   const setSel = (o: Order | null) => { setSelId(o?.id ?? null); setError(""); };
   const [busy, setBusy] = useState(false);

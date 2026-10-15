@@ -3,7 +3,7 @@ import type { WeeklyHours } from "@/lib/hours";
 import { listDirectoryHours } from "@/lib/api/hours";
 import { cancelOrder, confirmDelivery, placeOrder, uploadPaymentSlip } from "@/lib/api/orders";
 import { createProject } from "@/lib/api/projects";
-import type { RouteObject } from "react-router";
+import { useSearchParams, type RouteObject } from "react-router";
 import { useAppState } from "@/app/state/AppState";
 import { ContractorDashboard } from "@/features/dashboard/ContractorDashboard";
 import { ContractorCatalog } from "@/features/catalog/ContractorCatalog";
@@ -13,6 +13,9 @@ import { ContractorOrders, type ContractorOrderActions } from "@/features/orders
 import { RatingModal } from "@/features/orders/RatingModal";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { usePageNav } from "./usePageNav";
+import { getContractorReport } from "@/lib/api/reports";
+import { useReport } from "@/features/reports/useReport";
+import { ContractorReports } from "@/features/reports/ContractorReports";
 
 function Dashboard() {
   const { orders, currentUser, projects, refreshOrders } = useAppState();
@@ -29,7 +32,7 @@ function useDirectoryHours() {
 function Catalog() {
   const { materials, cart, setCart, compareList, setCompareList, projects, currentUser } = useAppState();
   return <ContractorCatalog materials={materials} cart={cart} setCart={setCart} compareList={compareList} setCompareList={setCompareList}
-    setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} />;
+    setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} initialSearch={useSearchParams()[0].get("q") ?? ""} />;
 }
 function Compare() {
   const { materials, compareList, setCompareList, cart, setCart, projects, currentUser } = useAppState();
@@ -51,6 +54,7 @@ function Cart() {
 function Orders() {
   const s = useAppState();
   const [ratingOrderId, setRatingOrderId] = useState<string | null>(null);
+  const [params] = useSearchParams();
   const refresh = () => Promise.all([s.refreshOrders(), s.refreshMaterials()]).then(() => {});
   const actions: ContractorOrderActions = {
     cancel: id => cancelOrder(id).then(refresh),
@@ -59,7 +63,7 @@ function Orders() {
   };
   return (
     <>
-      <ContractorOrders orders={s.orders} user={s.currentUser!} actions={actions} onRate={setRatingOrderId} />
+      <ContractorOrders orders={s.orders} user={s.currentUser!} actions={actions} onRate={setRatingOrderId} initialOrderId={params.get("order") ?? undefined} />
       {ratingOrderId && (
         <RatingModal orderId={ratingOrderId} onClose={() => setRatingOrderId(null)}
           onSubmit={async (r, c) => { await s.rateOrder(ratingOrderId, r, c); setRatingOrderId(null); }} />
@@ -72,6 +76,11 @@ function Invoices() {
   return <InvoicesPage orders={orders} user={currentUser!} setPage={usePageNav()} />;
 }
 
+function Reports() {
+  const r = useReport(getContractorReport);
+  return <ContractorReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
+}
+
 export const contractorRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
   { path: "catalog", element: <Catalog /> },
@@ -79,4 +88,5 @@ export const contractorRoutes: RouteObject[] = [
   { path: "cart", element: <Cart /> },
   { path: "orders", element: <Orders /> },
   { path: "invoices", element: <Invoices /> },
+  { path: "reports", element: <Reports /> },
 ];
