@@ -1,15 +1,22 @@
 import { useState } from "react";
 import { AlertTriangle, Box } from "lucide-react";
 
-export function LoginPage({ onLogin, onSignup }: { onLogin: (e: string, p: string) => string | null; onSignup: () => void }) {
+export function LoginPage({ onLogin, onSignup }: { onLogin: (e: string, p: string) => Promise<string | null>; onSignup: () => void }) {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [error, setError] = useState("");
-  function submit(e: React.FormEvent) { e.preventDefault(); const err = onLogin(email, pass); if (err) setError(err); }
+  const [busy, setBusy] = useState(false);
+  async function attempt(e: string, p: string) {
+    setBusy(true); setError("");
+    const err = await onLogin(e, p);
+    setBusy(false);
+    if (err) setError(err);
+  }
+  function submit(e: React.FormEvent) { e.preventDefault(); attempt(email, pass); }
   function quick(role: "supplier" | "contractor" | "admin") {
     const m = { supplier: "supplier@supplykita.com", contractor: "contractor@supplykita.com", admin: "admin@supplykita.com" };
     const e = m[role]; setEmail(e); setPass("demo123");
-    const err = onLogin(e, "demo123"); if (err) setError(err);
+    attempt(e, "demo123");
   }
   return (
     <div className="min-h-screen flex">
@@ -52,7 +59,7 @@ export function LoginPage({ onLogin, onSignup }: { onLogin: (e: string, p: strin
                 className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/30 bg-[#F4F7F6]" />
             </div>
             {error && <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-xl border border-red-100"><AlertTriangle size={14} />{error}</div>}
-            <button type="submit" className="w-full bg-[#2C3E50] hover:bg-[#243342] text-white font-bold py-3 rounded-xl transition-colors text-sm shadow-md">Sign In</button>
+            <button type="submit" disabled={busy} className="w-full bg-[#2C3E50] hover:bg-[#243342] text-white font-bold py-3 rounded-xl transition-colors text-sm shadow-md disabled:opacity-60">{busy ? "Signing in..." : "Sign In"}</button>
           </form>
           <p className="text-center text-sm text-gray-500 mt-4">{"Don't have an account? "}<button onClick={onSignup} className="text-[#2C3E50] font-bold hover:underline">Register now</button></p>
           <div className="mt-6 pt-6 border-t border-gray-100">

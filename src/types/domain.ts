@@ -8,10 +8,12 @@ export type PaymentStatus = "Unpaid" | "Pending verification" | "Paid";
 export type PaymentMethod = "Online Banking" | "Bank Transfer" | "Credit Terms (30 days)";
 
 export interface User {
-  id: string; email: string; password: string;
+  id: string; email: string; password?: string; // only the in-memory mock uses password
   name: string; company: string; role: Role; status: UserStatus;
   phone?: string; address?: string; category?: string;
   ssmStatus?: SSMStatus; ssmRegNo?: string; ssmUploadDate?: string;
+  ssmDocPath?: string; ssmRejectReason?: string;
+  district?: string; lat?: number; lng?: number; flatDeliveryFee?: number;
 }
 
 export interface Material {

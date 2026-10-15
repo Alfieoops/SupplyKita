@@ -1,14 +1,34 @@
 import { useState } from "react";
-import { FileText, X, CheckCircle, Eye, Shield, XCircle } from "lucide-react";
+import { AlertTriangle, ExternalLink, FileText, X, CheckCircle, Eye, Shield, XCircle } from "lucide-react";
 import type { User } from "@/types/domain";
 import { SSMBadge } from "@/components/badges";
 import { KPICard } from "@/components/KPICard";
 
-export function AdminVerification({ users, setUsers }: { users: User[]; setUsers: (u: User[]) => void }) {
-  const [reviewUser, setReviewUser] = useState<User | null>(null);
+export function AdminVerification({ users, onReview, openDocument }: {
+  users: User[];
+  onReview: (supplierId: string, approve: boolean, reason?: string) => Promise<void>;
+  openDocument: (path: string) => Promise<string>;
+}) {
+  const [reviewUser, setReviewUserState] = useState<User | null>(null);
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const allSuppliers = users.filter(u => u.role === "supplier");
-  function approve(id: string) { setUsers(users.map(u => u.id === id ? { ...u, ssmStatus: "Verified" } : u)); setReviewUser(null); }
-  function reject(id: string) { setUsers(users.map(u => u.id === id ? { ...u, ssmStatus: "Rejected" } : u)); setReviewUser(null); }
+  function setReviewUser(u: User | null) { setReviewUserState(u); setRejecting(false); setReason(""); setError(""); }
+  async function decide(id: string, approve: boolean) {
+    if (!approve && !reason.trim()) { setError("Give a reason so the supplier knows what to fix."); return; }
+    setBusy(true); setError("");
+    try { await onReview(id, approve, approve ? undefined : reason.trim()); setReviewUser(null); }
+    catch (e) { setError(e instanceof Error ? e.message : "Saving the decision failed."); }
+    finally { setBusy(false); }
+  }
+  async function viewDocument(path: string) {
+    // Open the tab synchronously so the browser doesn't treat it as a pop-up.
+    const tab = window.open("", "_blank");
+    try { const url = await openDocument(path); if (tab) tab.location.href = url; }
+    catch (e) { tab?.close(); setError(e instanceof Error ? e.message : "The document could not be opened."); }
+  }
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-3 gap-4">
@@ -64,20 +84,30 @@ export function AdminVerification({ users, setUsers }: { users: User[]; setUsers
               </div>
               <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center bg-gray-50">
                 <FileText size={36} className="mx-auto mb-3 text-gray-300" />
-                <p className="text-sm font-bold text-gray-600">SSM_Certificate_{reviewUser.ssmRegNo}.pdf</p>
-                <p className="text-xs text-gray-400 mt-1">Uploaded · 2.4 MB</p>
+                <p className="text-sm font-bold text-gray-600 break-all">{reviewUser.ssmDocPath ? reviewUser.ssmDocPath.split("/").pop()!.replace(/^\d+-/, "") : "No document uploaded"}</p>
+                {reviewUser.ssmDocPath && (
+                  <button onClick={() => viewDocument(reviewUser.ssmDocPath!)} className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-[#2C3E50] text-white rounded-xl hover:bg-[#243342] transition-colors">
+                    <ExternalLink size={13} />View document
+                  </button>
+                )}
                 <div className="mt-4 bg-white border border-gray-200 rounded-xl p-4 text-left space-y-1.5 text-xs text-gray-600">
                   <p><span className="font-bold">Business Name:</span> {reviewUser.company}</p>
                   <p><span className="font-bold">Reg Number:</span> {reviewUser.ssmRegNo}</p>
-                  <p><span className="font-bold">Type:</span> Sdn Bhd / Enterprise</p>
-                  <p><span className="font-bold">Status:</span> <span className="text-green-600 font-bold">Active</span></p>
                 </div>
               </div>
+              {rejecting && (
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Reason for rejection</label>
+                  <textarea value={reason} onChange={e => setReason(e.target.value)} rows={3} placeholder="e.g. The certificate is blurry or the registration number does not match."
+                    className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none resize-none" />
+                </div>
+              )}
+              {error && <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-xl border border-red-100"><AlertTriangle size={14} />{error}</div>}
               <div className="flex gap-3">
-                <button onClick={() => reject(reviewUser.id)} className="flex-1 py-2.5 border-2 border-red-200 text-red-600 font-bold rounded-xl hover:bg-red-50 text-sm flex items-center justify-center gap-2">
-                  <XCircle size={16} />Reject
+                <button disabled={busy} onClick={() => rejecting ? decide(reviewUser.id, false) : setRejecting(true)} className="flex-1 py-2.5 border-2 border-red-200 text-red-600 font-bold rounded-xl hover:bg-red-50 text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+                  <XCircle size={16} />{rejecting ? "Confirm Rejection" : "Reject"}
                 </button>
-                <button onClick={() => approve(reviewUser.id)} className="flex-1 py-2.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2">
+                <button disabled={busy} onClick={() => decide(reviewUser.id, true)} className="flex-1 py-2.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-50">
                   <CheckCircle size={16} />Approve and Verify
                 </button>
               </div>

@@ -18,8 +18,16 @@ export default defineConfig({
 
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   test: {
-    environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    projects: [
+      {
+        extends: true,
+        test: { name: 'unit', environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'], exclude: ['src/**/*.db.test.ts'] },
+      },
+      {
+        extends: true,
+        test: { name: 'db', environment: 'node', include: ['src/**/*.db.test.ts'], fileParallelism: false, testTimeout: 30000 },
+      },
+    ],
   },
 
   assetsInclude: ['**/*.svg', '**/*.csv'],

@@ -4,14 +4,16 @@ import { useAppState } from "@/app/state/AppState";
 import { homePath } from "./paths";
 
 export function RequireRole({ role }: { role: Role }) {
-  const { currentUser } = useAppState();
+  const { authReady, currentUser } = useAppState();
   const location = useLocation();
+  if (!authReady) return null;
   if (!currentUser) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (currentUser.role !== role) return <Navigate to={homePath(currentUser.role)} replace />;
   return <Outlet />;
 }
 
 export function HomeRedirect() {
-  const { currentUser } = useAppState();
+  const { authReady, currentUser } = useAppState();
+  if (!authReady) return null;
   return <Navigate to={currentUser ? homePath(currentUser.role) : "/login"} replace />;
 }
