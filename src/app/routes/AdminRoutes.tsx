@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { RouteObject } from "react-router";
+import { AlertTriangle } from "lucide-react";
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
 import { setUserStatus } from "@/lib/api/users";
@@ -19,13 +21,27 @@ function Verification() {
 }
 function Users() {
   const { users, setUsers, refreshUsers } = useAppState();
+  const [error, setError] = useState("");
   // AdminUsers hands back the whole list; persist the one account whose status changed.
+  // On failure, show why and reload so the screen matches the database again.
   async function save(next: User[]) {
     const changed = next.find(n => users.find(u => u.id === n.id)?.status !== n.status);
     setUsers(next);
-    if (changed) { await setUserStatus(changed.id, changed.status); await refreshUsers(); }
+    if (!changed) return;
+    setError("");
+    try {
+      await setUserStatus(changed.id, changed.status);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Updating account status failed.");
+    }
+    await refreshUsers();
   }
-  return <AdminUsers users={users} setUsers={save} />;
+  return (
+    <div className="space-y-4">
+      {error && <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-xl border border-red-100"><AlertTriangle size={14} />{error}</div>}
+      <AdminUsers users={users} setUsers={save} />
+    </div>
+  );
 }
 function Reports() {
   const { orders } = useAppState();

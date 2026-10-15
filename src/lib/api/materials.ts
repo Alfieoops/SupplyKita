@@ -1,6 +1,6 @@
 import type { Material } from "@/types/domain";
 import { supabase } from "@/lib/supabase";
-import { ApiError, check } from "./errors";
+import { ApiError, check, checkChanged } from "./errors";
 import { toMaterial, type MaterialWithSupplier } from "./mappers";
 
 const MATERIAL_SELECT = "*, suppliers(company_name)";
@@ -41,15 +41,15 @@ export async function createMaterial(input: MaterialInput): Promise<Material> {
 }
 
 export async function updateMaterial(id: string, patch: Partial<MaterialInput>): Promise<Material> {
-  const row = check(
-    await supabase.from("materials").update(toRow(patch)).eq("material_id", Number(id)).select(MATERIAL_SELECT).single(),
+  const [row] = checkChanged(
+    await supabase.from("materials").update(toRow(patch)).eq("material_id", Number(id)).select(MATERIAL_SELECT),
     "Updating the material",
   );
   return toMaterial(row as unknown as MaterialWithSupplier);
 }
 
 export async function deleteMaterial(id: string): Promise<void> {
-  check(await supabase.from("materials").delete().eq("material_id", Number(id)), "Deleting the material");
+  checkChanged(await supabase.from("materials").delete().eq("material_id", Number(id)).select("material_id"), "Deleting the material");
 }
 
 export async function uploadMaterialImage(file: File): Promise<string> {

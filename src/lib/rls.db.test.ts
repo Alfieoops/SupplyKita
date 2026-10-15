@@ -10,6 +10,7 @@ afterEach(async () => {
   const admin = await asAdmin();
   await admin.from("users").update({ status: "Active" }).eq("user_id", U(1));
   await admin.from("suppliers").update({ verify_status: "Pending" }).eq("supplier_id", U(4));
+  await admin.from("suppliers").update({ company_name: "Borneo Building Supplies", ssm_number: "198901012345", verify_status: "Verified" }).eq("supplier_id", U(1));
 });
 
 describe("cross-account security", () => {
@@ -38,6 +39,19 @@ describe("cross-account security", () => {
     const c = await signInAs("contractor2@supplykita.com");
     const { data } = await c.from("projects").select("project_id").eq("contractor_id", U(2));
     expect(data).toEqual([]);
+  });
+
+  it("verified supplier cannot change their SSM number", async () => {
+    const s = await signInAs("supplier@supplykita.com");
+    const { error } = await s.from("suppliers").update({ ssm_number: "999999999999" }).eq("supplier_id", U(1));
+    expect(error).not.toBeNull();
+  });
+
+  it("renaming a verified company sends it back to review", async () => {
+    const s = await signInAs("supplier@supplykita.com");
+    const { data, error } = await s.from("suppliers").update({ company_name: "Totally Different Sdn Bhd" }).eq("supplier_id", U(1)).select("verify_status");
+    expect(error).toBeNull();
+    expect(data).toEqual([{ verify_status: "Pending" }]);
   });
 
   it("suspended supplier cannot update material", async () => {

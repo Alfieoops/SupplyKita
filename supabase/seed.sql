@@ -5,7 +5,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'supplier@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"role":"supplier","username":"Ahmad Razali","company_name":"Borneo Building Supplies","phone_number":"+6088-234 567"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"]}'::jsonb, '{"role":"supplier","username":"Ahmad Razali","company_name":"Borneo Building Supplies","phone_number":"+6088-234 567"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', '{"sub":"00000000-0000-0000-0000-000000000001","email":"supplier@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
@@ -19,7 +19,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'contractor@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"role":"contractor","username":"Lim Wei Jian","company_name":"Maju Bina Construction","phone_number":"+6088-345 678"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"]}'::jsonb, '{"role":"contractor","username":"Lim Wei Jian","company_name":"Maju Bina Construction","phone_number":"+6088-345 678"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000002', '{"sub":"00000000-0000-0000-0000-000000000002","email":"contractor@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
@@ -29,7 +29,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'admin@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"role":"admin","username":"Nurul Huda","company_name":"SupplyKita Sdn Bhd","phone_number":"+6088-111 222"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"],"role":"admin"}'::jsonb, '{"role":"admin","username":"Nurul Huda","company_name":"SupplyKita Sdn Bhd","phone_number":"+6088-111 222"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003', '{"sub":"00000000-0000-0000-0000-000000000003","email":"admin@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
@@ -38,7 +38,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000004', 'authenticated', 'authenticated', 'supplier2@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"role":"supplier","username":"Rozita Hassan","company_name":"Sabah Cement Trading","phone_number":"+6088-456 789"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"]}'::jsonb, '{"role":"supplier","username":"Rozita Hassan","company_name":"Sabah Cement Trading","phone_number":"+6088-456 789"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000004', '{"sub":"00000000-0000-0000-0000-000000000004","email":"supplier2@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
@@ -52,7 +52,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000005', 'authenticated', 'authenticated', 'supplier3@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"role":"supplier","username":"David Koh","company_name":"KK Hardware & Materials","phone_number":"+6088-567 890"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"]}'::jsonb, '{"role":"supplier","username":"David Koh","company_name":"KK Hardware & Materials","phone_number":"+6088-567 890"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000005', '{"sub":"00000000-0000-0000-0000-000000000005","email":"supplier3@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
@@ -66,7 +66,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000006', 'authenticated', 'authenticated', 'supplier4@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"role":"supplier","username":"Hamdan Yunus","company_name":"Sandakan Steel Sdn Bhd","phone_number":"+6089-234 567"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"]}'::jsonb, '{"role":"supplier","username":"Hamdan Yunus","company_name":"Sandakan Steel Sdn Bhd","phone_number":"+6089-234 567"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000000006', '{"sub":"00000000-0000-0000-0000-000000000006","email":"supplier4@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
@@ -81,7 +81,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000007', 'authenticated', 'authenticated', 'supplier5@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"role":"supplier","username":"Sylvia Tan","company_name":"Premier Timber Supply","phone_number":"+6087-334 455"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"]}'::jsonb, '{"role":"supplier","username":"Sylvia Tan","company_name":"Premier Timber Supply","phone_number":"+6087-334 455"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000007', '00000000-0000-0000-0000-000000000007', '00000000-0000-0000-0000-000000000007', '{"sub":"00000000-0000-0000-0000-000000000007","email":"supplier5@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
@@ -95,7 +95,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000008', 'authenticated', 'authenticated', 'contractor2@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"role":"contractor","username":"Jeffry Wills","company_name":"Sinar Jaya Builders","phone_number":"+6088-678 901"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"]}'::jsonb, '{"role":"contractor","username":"Jeffry Wills","company_name":"Sinar Jaya Builders","phone_number":"+6088-678 901"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000008', '{"sub":"00000000-0000-0000-0000-000000000008","email":"contractor2@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
@@ -105,7 +105,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000009', 'authenticated', 'authenticated', 'contractor3@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"role":"contractor","username":"Azizah Malik","company_name":"Hill Top Renovation","phone_number":"+6088-789 012"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"]}'::jsonb, '{"role":"contractor","username":"Azizah Malik","company_name":"Hill Top Renovation","phone_number":"+6088-789 012"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-000000000009', '{"sub":"00000000-0000-0000-0000-000000000009","email":"contractor3@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
@@ -115,7 +115,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000010', 'authenticated', 'authenticated', 'contractor4@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"role":"contractor","username":"Robert Chong","company_name":"Delta Engineering Works","phone_number":"+6089-345 678"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"]}'::jsonb, '{"role":"contractor","username":"Robert Chong","company_name":"Delta Engineering Works","phone_number":"+6089-345 678"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000010', '{"sub":"00000000-0000-0000-0000-000000000010","email":"contractor4@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())

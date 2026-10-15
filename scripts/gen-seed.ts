@@ -28,7 +28,7 @@ for (const u of INITIAL_USERS) {
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', ${q(u.id)}, 'authenticated', 'authenticated', ${q(u.email)},
   extensions.crypt(${q(u.password)}, extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', ${q(meta)}::jsonb, now(), now(), '', '', '', '')
+  ${q(JSON.stringify({ provider: "email", providers: ["email"], ...(u.role === "admin" ? { role: "admin" } : {}) }))}::jsonb, ${q(meta)}::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;`);
   out.push(`insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values (${q(u.id)}, ${q(u.id)}, ${q(u.id)}, ${q(JSON.stringify({ sub: u.id, email: u.email, email_verified: true }))}::jsonb, 'email', now(), now(), now())

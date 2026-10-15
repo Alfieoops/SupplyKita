@@ -14,6 +14,15 @@ beforeAll(async () => {
 });
 
 describe("core schema and security", () => {
+  it("nobody can make themselves an admin at sign-up", async () => {
+    const { data, error } = await newClient().auth.signUp({
+      email: `test+admin-${Date.now()}@test.supplykita.dev`, password: "test-pass-123",
+      options: { data: { role: "admin", username: "Sneaky" } },
+    });
+    expect(error).not.toBeNull();
+    expect(data.session).toBeNull();
+  });
+
   it("anon cannot read users", async () => {
     const { data } = await newClient().from("users").select("user_id");
     expect(data ?? []).toHaveLength(0);
