@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { AlertTriangle, Box } from "lucide-react";
+import type { PublicStats } from "@/lib/api/reports";
+import { LoginStats } from "./LoginStats";
 
-export function LoginPage({ onLogin, onSignup }: { onLogin: (e: string, p: string) => Promise<string | null>; onSignup: () => void }) {
+export function LoginPage({ onLogin, onSignup, stats = null }: { onLogin: (e: string, p: string) => Promise<string | null>; onSignup: () => void; stats?: PublicStats | null }) {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [error, setError] = useState("");
@@ -30,14 +32,7 @@ export function LoginPage({ onLogin, onSignup }: { onLogin: (e: string, p: strin
           <h2 className="text-4xl font-extrabold text-white leading-tight mb-4">The Digital Backbone of<br />East Malaysia Construction</h2>
           <p className="text-white/50 text-lg">Replace WhatsApp orders with a professional procurement pipeline. Verified suppliers, real-time tracking, digital invoicing.</p>
         </div>
-        <div className="relative grid grid-cols-3 gap-4">
-          {[["500+", "Verified Suppliers"], ["RM 12M+", "Transactions"], ["98%", "On-Time Delivery"]].map(([v, l]) => (
-            <div key={l} className="bg-white/8 rounded-xl p-4 border border-white/10">
-              <p className="text-2xl font-extrabold text-[#F1C40F]">{v}</p>
-              <p className="text-xs text-white/50 mt-1">{l}</p>
-            </div>
-          ))}
-        </div>
+        <LoginStats stats={stats} />
       </div>
       <div className="w-full lg:w-[480px] bg-white flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
