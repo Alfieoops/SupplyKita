@@ -12,10 +12,11 @@ import { StockBadge, DistrictBadge } from "@/components/badges";
 
 type SortBy = "Relevance" | "Nearest" | "Price low to high";
 
-export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage, projects, hours, userId, initialSearch = "" }: {
+export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage, projects, hours, userId, initialSearch = "", onMessageSupplier }: {
   materials: Material[]; cart: CartItem[]; setCart: (c: CartItem[]) => void;
   compareList: string[]; setCompareList: (l: string[]) => void; setPage: (p: string) => void;
   projects: Project[]; hours: Map<string, WeeklyHours>; userId: string; initialSearch?: string;
+  onMessageSupplier?: (supplierId: string) => Promise<void>;
 }) {
   const { project, choose, distanceTo } = useDistanceFrom(projects, userId);
   const [sortBy, setSortBy] = useState<SortBy>("Relevance");
@@ -161,7 +162,8 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
           )}
         </div>
       </div>
-      {infoFor && <SupplierInfoPopover material={infoFor} hours={hours.get(infoFor.supplierId ?? "")} distance={distanceTo(infoFor)} onClose={() => setInfoFor(null)} />}
+      {infoFor && <SupplierInfoPopover material={infoFor} hours={hours.get(infoFor.supplierId ?? "")} distance={distanceTo(infoFor)} onClose={() => setInfoFor(null)}
+        onMessage={onMessageSupplier && infoFor.supplierId ? () => onMessageSupplier(infoFor.supplierId!) : undefined} />}
     </div>
   );
 }

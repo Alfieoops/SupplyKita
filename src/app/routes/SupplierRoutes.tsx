@@ -13,6 +13,7 @@ import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { SupplierSSM } from "@/features/ssm/SupplierSSM";
 import { SupplierProfile } from "@/features/profile/SupplierProfile";
 import { usePageNav } from "./usePageNav";
+import { MessagesPage } from "@/features/messages/MessagesPage";
 import { getSupplierReport } from "@/lib/api/reports";
 import { useReport } from "@/features/reports/useReport";
 import { SupplierReports } from "@/features/reports/SupplierReports";
@@ -71,12 +72,21 @@ function Reports() {
   return <SupplierReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
 }
 
+function Messages() {
+  const { currentUser, conversations, refreshConversations } = useAppState();
+  const [params, setParams] = useSearchParams();
+  useEffect(() => { refreshConversations().catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <MessagesPage me={currentUser!} conversations={conversations} initialConversationId={params.get("c") ?? undefined}
+    onSelect={id => setParams({ c: id }, { replace: true })} onRead={() => { refreshConversations().catch(() => {}); }} />;
+}
+
 export const supplierRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
   { path: "inventory", element: <Inventory /> },
   { path: "fulfillment", element: <Fulfillment /> },
   { path: "invoices", element: <Invoices /> },
   { path: "reports", element: <Reports /> },
+  { path: "messages", element: <Messages /> },
   { path: "ssm", element: <SSM /> },
   { path: "profile", element: <Profile /> },
 ];

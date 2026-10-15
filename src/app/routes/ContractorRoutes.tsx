@@ -3,7 +3,8 @@ import type { WeeklyHours } from "@/lib/hours";
 import { listDirectoryHours } from "@/lib/api/hours";
 import { cancelOrder, confirmDelivery, placeOrder, uploadPaymentSlip } from "@/lib/api/orders";
 import { createProject } from "@/lib/api/projects";
-import { useSearchParams, type RouteObject } from "react-router";
+import { useNavigate, useSearchParams, type RouteObject } from "react-router";
+import { startConversation } from "@/lib/api/messages";
 import { useAppState } from "@/app/state/AppState";
 import { ContractorDashboard } from "@/features/dashboard/ContractorDashboard";
 import { ContractorCatalog } from "@/features/catalog/ContractorCatalog";
@@ -13,6 +14,7 @@ import { ContractorOrders, type ContractorOrderActions } from "@/features/orders
 import { RatingModal } from "@/features/orders/RatingModal";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { usePageNav } from "./usePageNav";
+import { MessagesPage } from "@/features/messages/MessagesPage";
 import { getContractorReport } from "@/lib/api/reports";
 import { useReport } from "@/features/reports/useReport";
 import { ContractorReports } from "@/features/reports/ContractorReports";
@@ -30,9 +32,11 @@ function useDirectoryHours() {
 }
 
 function Catalog() {
+  const navigate = useNavigate();
   const { materials, cart, setCart, compareList, setCompareList, projects, currentUser } = useAppState();
   return <ContractorCatalog materials={materials} cart={cart} setCart={setCart} compareList={compareList} setCompareList={setCompareList}
-    setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} initialSearch={useSearchParams()[0].get("q") ?? ""} />;
+    setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} initialSearch={useSearchParams()[0].get("q") ?? ""}
+    onMessageSupplier={async supplierId => { const id = await startConversation(supplierId); navigate(`/contractor/messages?c=${id}`); }} />;
 }
 function Compare() {
   const { materials, compareList, setCompareList, cart, setCart, projects, currentUser } = useAppState();
@@ -81,6 +85,14 @@ function Reports() {
   return <ContractorReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
 }
 
+function Messages() {
+  const { currentUser, conversations, refreshConversations } = useAppState();
+  const [params, setParams] = useSearchParams();
+  useEffect(() => { refreshConversations().catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <MessagesPage me={currentUser!} conversations={conversations} initialConversationId={params.get("c") ?? undefined}
+    onSelect={id => setParams({ c: id }, { replace: true })} onRead={() => { refreshConversations().catch(() => {}); }} />;
+}
+
 export const contractorRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
   { path: "catalog", element: <Catalog /> },
@@ -89,4 +101,5 @@ export const contractorRoutes: RouteObject[] = [
   { path: "orders", element: <Orders /> },
   { path: "invoices", element: <Invoices /> },
   { path: "reports", element: <Reports /> },
+  { path: "messages", element: <Messages /> },
 ];

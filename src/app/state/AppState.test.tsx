@@ -26,6 +26,7 @@ vi.mock("@/lib/api/users", () => ({
 vi.mock("@/lib/api/materials", () => ({ listMaterials: vi.fn(async () => []) }));
 const SEEDED_ORDER = { id: "ORD-1033", projectId: "102", total: 1260, status: "Delivered", contractorId: CONTRACTOR.id } as never;
 vi.mock("@/lib/api/orders", () => ({ listOrders: vi.fn(async () => (sessionUserId ? [SEEDED_ORDER] : [])), rateOrder: vi.fn(async () => {}) }));
+vi.mock("@/lib/api/messages", () => ({ listConversations: vi.fn(async () => []) }));
 vi.mock("@/lib/api/notifications", () => ({ listNotifications: vi.fn(async () => []), markNotificationsRead: vi.fn(async () => {}), subscribeToNotifications: vi.fn(() => () => {}) }));
 vi.mock("@/lib/api/projects", () => ({ listProjects: vi.fn(async () => (sessionUserId ? [{ id: "102", name: "KK Hospital" }] : [])) }));
 

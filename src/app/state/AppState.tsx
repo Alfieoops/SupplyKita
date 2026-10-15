@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import type { CartItem, Material, Order, Project, User } from "@/types/domain";
+import type { CartItem, Conversation, Material, Order, Project, User } from "@/types/domain";
+import { listConversations } from "@/lib/api/messages";
 import { getSessionUserId, onAuthChange, signIn, signOut, signUp, type SignUpData } from "@/lib/api/auth";
 import { getCurrentUser, listUsers } from "@/lib/api/users";
 import { listMaterials } from "@/lib/api/materials";
@@ -31,6 +32,8 @@ export interface AppState {
   rateOrder(orderId: string, rating: number, comment: string): Promise<void>;
   notifications: AppNotification[];
   markRead(ids?: string[]): Promise<void>;
+  conversations: Conversation[];
+  refreshConversations(): Promise<void>;
 }
 
 const AppStateContext = createContext<AppState | null>(null);
@@ -45,11 +48,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [compareList, setCompareList] = useState<string[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
   const lastUserId = useRef<string | null>(null);
 
   const currentUser = users.find(u => u.id === currentUserId) ?? null;
 
   async function refreshUsers() { setUsers(await listUsers()); }
+  async function refreshConversations() { setConversations(await listConversations()); }
   async function refreshMaterials() { setMaterials(await listMaterials()); }
   async function refreshOrders() {
     const fresh = await listOrders();
@@ -58,7 +63,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }
 
   function clearSessionState() {
-    setCurrentUserId(null); setCart([]); setCompareList([]); setUsers([]); setMaterials([]); setOrders([]); setProjects([]); setNotifications([]);
+    setCurrentUserId(null); setCart([]); setCompareList([]); setUsers([]); setMaterials([]); setOrders([]); setProjects([]); setNotifications([]); setConversations([]);
   }
 
   // Loads everything for a signed-in user. Returns the user, or an error for suspended accounts.
@@ -74,6 +79,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setOrders(freshOrders);
     setProjects(await listProjects(freshOrders));
     setNotifications(await listNotifications().catch(() => [])); // the bell is not worth failing sign-in over
+    setConversations(me.role === "admin" ? [] : await listConversations().catch(() => []));
     setCurrentUserId(me.id);
     return { user: me };
   }
@@ -108,6 +114,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toast(n.title, { description: n.body });
       const reload = n.type === "stock_low" ? refreshMaterials : n.type.startsWith("ssm_") ? refreshUsers : refreshOrders;
       reload().catch(() => {});
+      if (n.type === "message_received" || n.type.startsWith("quote_")) refreshConversations().catch(() => {});
     });
   }, [currentUserId]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -142,7 +149,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const value: AppState = {
     authReady, users, setUsers, materials, setMaterials, orders, setOrders, projects, setProjects,
     cart, setCart, compareList, setCompareList, currentUser, login, register, logout,
-    refreshUsers, refreshMaterials, refreshOrders, rateOrder, notifications, markRead,
+    refreshUsers, refreshMaterials, refreshOrders, rateOrder, notifications, markRead, conversations, refreshConversations,
   };
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }
