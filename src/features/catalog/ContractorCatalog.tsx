@@ -1,0 +1,127 @@
+import { useState, useMemo } from "react";
+import { Package, Search, Plus, CheckCircle, Building2, Filter, Scale } from "lucide-react";
+import type { Material, CartItem } from "@/types/domain";
+import { fmt } from "@/lib/format";
+import { StockBadge, DistrictBadge } from "@/components/badges";
+
+export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage }: {
+  materials: Material[]; cart: CartItem[]; setCart: (c: CartItem[]) => void;
+  compareList: string[]; setCompareList: (l: string[]) => void; setPage: (p: string) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [catFilter, setCatFilter] = useState("All");
+  const [supFilter, setSupFilter] = useState("All");
+  const [distFilter, setDistFilter] = useState("All");
+  const [availOnly, setAvailOnly] = useState(false);
+  const [maxPrice, setMaxPrice] = useState(300);
+  const cats = useMemo(() => ["All", ...Array.from(new Set(materials.map(m => m.category)))], [materials]);
+  const sups = useMemo(() => ["All", ...Array.from(new Set(materials.map(m => m.supplier)))], [materials]);
+  const dists = useMemo(() => ["All", ...Array.from(new Set(materials.filter(m => m.district).map(m => m.district!)))], [materials]);
+  const filtered = useMemo(() => materials.filter(m => {
+    if (search && !m.name.toLowerCase().includes(search.toLowerCase()) && !m.category.toLowerCase().includes(search.toLowerCase())) return false;
+    if (catFilter !== "All" && m.category !== catFilter) return false;
+    if (supFilter !== "All" && m.supplier !== supFilter) return false;
+    if (distFilter !== "All" && m.district !== distFilter) return false;
+    if (availOnly && m.status === "Out of stock") return false;
+    if (m.price > maxPrice) return false;
+    return true;
+  }), [materials, search, catFilter, supFilter, distFilter, availOnly, maxPrice]);
+  function addToCart(m: Material) {
+    const ex = cart.find(c => c.material.id === m.id);
+    if (m.qty <= 0 || (ex && ex.qty >= m.qty)) return;
+    if (ex) setCart(cart.map(c => c.material.id === m.id ? { ...c, material: m, qty: c.qty + 1 } : c));
+    else setCart([...cart, { material: m, qty: 1 }]);
+  }
+  function toggleCompare(id: string) {
+    if (compareList.includes(id)) setCompareList(compareList.filter(i => i !== id));
+    else if (compareList.length < 3) setCompareList([...compareList, id]);
+  }
+  const cartIds = new Set(cart.map(c => c.material.id));
+  return (
+    <div className="flex gap-5">
+      <aside className="hidden lg:block w-56 flex-shrink-0">
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sticky top-20">
+          <h3 className="text-xs font-extrabold text-gray-700 uppercase tracking-widest mb-4 flex items-center gap-1.5"><Filter size={13} />Filters</h3>
+          <div className="space-y-5">
+            <div>
+              <p className="text-xs font-bold text-gray-500 mb-2">Category</p>
+              <div className="space-y-0.5">{cats.map(c => <button key={c} onClick={() => setCatFilter(c)} className={`w-full text-left text-xs px-2 py-1.5 rounded-lg transition-colors ${catFilter === c ? "bg-[#2C3E50] text-white font-bold" : "text-gray-600 hover:bg-gray-50"}`}>{c}</button>)}</div>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-gray-500 mb-2">District</p>
+              <select value={distFilter} onChange={e => setDistFilter(e.target.value)} className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none">
+                {dists.map(d => <option key={d}>{d}</option>)}
+              </select>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-gray-500 mb-2">Max Price: RM {maxPrice}</p>
+              <input type="range" min={1} max={300} value={maxPrice} onChange={e => setMaxPrice(Number(e.target.value))} className="w-full accent-[#F1C40F]" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-gray-500 mb-2">Supplier</p>
+              <select value={supFilter} onChange={e => setSupFilter(e.target.value)} className="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none">
+                {sups.map(s => <option key={s}>{s}</option>)}
+              </select>
+            </div>
+            <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+              <input type="checkbox" checked={availOnly} onChange={e => setAvailOnly(e.target.checked)} className="accent-[#F1C40F]" />
+              In stock only
+            </label>
+          </div>
+        </div>
+      </aside>
+      <div className="flex-1 space-y-4">
+        <div className="flex gap-2 items-center">
+          <div className="relative flex-1"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search materials..."
+              className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none" /></div>
+          {compareList.length > 0 && (
+            <button onClick={() => setPage("c-compare")} className="flex items-center gap-2 px-4 py-2 bg-[#F1C40F] hover:bg-[#d4ab0d] text-[#1a252f] text-sm font-bold rounded-xl flex-shrink-0">
+              <Scale size={14} />Compare ({compareList.length}/3)
+            </button>
+          )}
+        </div>
+        <p className="text-xs text-gray-500 font-medium">{filtered.length} materials found</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filtered.map(m => {
+            const inCompare = compareList.includes(m.id);
+            const cartItem = cart.find(c => c.material.id === m.id);
+            const atStockLimit = !!cartItem && cartItem.qty >= m.qty;
+            return (
+              <div key={m.id} className={`bg-white rounded-xl border shadow-sm hover:shadow-md transition-all overflow-hidden ${inCompare ? "border-[#F1C40F] ring-2 ring-[#F1C40F]/30" : "border-gray-100"}`}>
+                <div className="relative h-[160px] bg-gray-100 overflow-hidden">
+                  {m.image && <img src={m.image} alt={m.name} className="w-full h-full object-cover" />}
+                  <div className="absolute top-2 left-2"><StockBadge status={m.status} /></div>
+                  <div className="absolute top-2 right-2"><DistrictBadge district={m.district || "KK"} /></div>
+                  <label className="absolute bottom-2 right-2 flex items-center gap-1.5 bg-white/90 px-2 py-1 rounded-lg cursor-pointer shadow-sm border border-gray-200">
+                    <input type="checkbox" checked={inCompare} onChange={() => toggleCompare(m.id)} className="accent-[#2C3E50] w-3 h-3" />
+                    <span className="text-[10px] font-bold text-gray-600">Compare</span>
+                  </label>
+                </div>
+                <div className="p-4">
+                  <h4 className="font-bold text-gray-900 text-sm leading-snug mb-0.5">{m.name}</h4>
+                  <p className="text-xs text-gray-400 mb-1 flex items-center gap-1"><Building2 size={10} />{m.supplier}</p>
+                  <p className="text-xs text-gray-400 mb-2">{m.category} · per {m.unit}</p>
+                  {m.grade && <span className="text-xs text-[#2C3E50] font-semibold bg-slate-50 px-2 py-0.5 rounded-lg">{m.grade}</span>}
+                  <div className="flex items-center justify-between mt-3">
+                    <span className="text-xl font-extrabold text-gray-900">{fmt(m.price)}</span>
+                    <button onClick={() => addToCart(m)} disabled={m.qty <= 0 || atStockLimit}
+                      className={`flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${m.qty <= 0 || atStockLimit ? "bg-gray-100 text-gray-400 cursor-not-allowed" : cartIds.has(m.id) ? "bg-green-50 text-green-700 border-2 border-green-200" : "bg-[#2C3E50] hover:bg-[#243342] text-white"}`}>
+                      {atStockLimit ? "Stock limit reached" : cartIds.has(m.id) ? <><CheckCircle size={12} />Add another</> : <><Plus size={12} />Add to Cart</>}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {filtered.length === 0 && (
+            <div className="col-span-3 text-center py-16 text-gray-400">
+              <Package size={40} className="mx-auto mb-3 opacity-40" /><p className="text-sm">No materials match your filters</p>
+              <button onClick={() => { setSearch(""); setCatFilter("All"); setDistFilter("All"); setSupFilter("All"); setAvailOnly(false); setMaxPrice(300); }} className="mt-3 text-xs text-[#2C3E50] font-bold hover:underline">Clear all filters</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
