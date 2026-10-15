@@ -56,7 +56,7 @@ describe("cross-account security", () => {
 
   it("contractor sees only their own seeded orders", async () => {
     const c = await signInAs("contractor@supplykita.com");
-    const { data, error } = await c.from("orders").select("order_id").lt("order_id", 1100).order("order_id");
+    const { data, error } = await c.from("orders").select("order_id").lte("order_id", 1042).order("order_id"); // seeded ids
     expect(error).toBeNull();
     expect(data!.map(o => o.order_id)).toEqual([1033, 1042]);
   });

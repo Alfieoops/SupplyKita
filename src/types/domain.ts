@@ -39,6 +39,11 @@ export interface Order {
   rated?: boolean; invoiceNo?: string; purchaseOrderNo?: string;
   paymentStatus?: PaymentStatus; paymentMethod?: PaymentMethod;
   dueDate?: string; deliveryAddress?: string;
+  deliveryFee?: number; deliveryDate?: string; driverName?: string; driverPhone?: string; vehicleNo?: string; eta?: string;
+  cancelReason?: string; supplierPhone?: string; supplierSsm?: string; contractorPhone?: string;
+  history?: { status: OrderStatus; at: string }[];
+  paymentSlipPath?: string; paymentRejectReason?: string;
+  rating?: { score: number; comment?: string; at?: string };
 }
 
 export interface CartItem { material: Material; qty: number; }

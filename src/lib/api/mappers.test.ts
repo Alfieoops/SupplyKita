@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toMaterial, toUser } from "./mappers";
+import { toMaterial, toOrder, toProject, toUser } from "./mappers";
 
 const baseUser = { user_id: "u-4", username: "Rozita Hassan", email: "s2@x.com", phone_number: "+6088", status: "Active", created_at: "2024-01-01T00:00:00Z" };
 
@@ -49,5 +49,53 @@ describe("toMaterial", () => {
   it("keeps external image URLs and resolves storage paths", () => {
     expect(toMaterial(row as never).image).toBe("https://images.example/rebar.jpg");
     expect(toMaterial({ ...row, image_path: "u-6/a.png" } as never).image).toMatch(/\/storage\/v1\/object\/public\/material-images\/u-6\/a\.png$/);
+  });
+});
+
+describe("toOrder", () => {
+  const row = {
+    order_id: 1042, procurement_id: 1042, contractor_id: "c", supplier_id: "s", project_id: 101, quote_id: null,
+    order_date: "2026-10-15T17:30:00+00:00", total_amount: 2075, order_status: "Shipped", payment_status: "Unpaid",
+    payment_method: "Bank Transfer", po_number: "PO-1", invoice_number: "INV-2026-1042", due_date: "2026-10-16",
+    delivery_address: "Site", delivery_fee: 15, delivery_date: "2026-10-19", driver_name: "Ali", driver_phone: "012",
+    vehicle_no: "SAB 1", eta: null, cancel_reason: null, contractor_company: "Maju Bina", contractor_phone: "088",
+    supplier_company: "Borneo", supplier_phone: "089", supplier_ssm_number: "1989", project_name: "Taman",
+    order_items: [{ order_item_id: 1, order_id: 1042, material_id: 1, quantity: 100, price_at_purchase: 19.5, subtotal: 1950, material_name: "Cement", uom: "bag" }],
+    order_status_history: [
+      { status: "Shipped", changed_at: "2026-10-17T00:00:00Z" }, { status: "Pending", changed_at: "2026-10-15T17:30:00Z" },
+      { status: "Processing", changed_at: "2026-10-16T00:00:00Z" },
+    ],
+    payments: [
+      { payment_id: 1, status: "Rejected", slip_path: "c/1042/a.pdf", reject_reason: "Wrong amount", created_at: "2026-10-16T00:00:00Z" },
+    ],
+    ratings: null,
+  };
+
+  it("maps an order with its history and payment state", () => {
+    const o = toOrder(row as never);
+    expect(o).toMatchObject({
+      id: "ORD-1042", procurementId: "PR-1042", projectId: "101", contractor: "Maju Bina", supplierName: "Borneo",
+      total: 2075, deliveryFee: 15, status: "Shipped", date: "2026-10-16", driverName: "Ali", supplierSsm: "1989",
+      paymentSlipPath: "c/1042/a.pdf", paymentRejectReason: "Wrong amount", rated: false,
+    });
+    expect(o.items[0]).toMatchObject({ name: "Cement", qty: 100, price: 19.5, unit: "bag", materialId: "1" });
+    expect(o.history!.map(h => h.status)).toEqual(["Pending", "Processing", "Shipped"]);
+  });
+
+  it("maps a rating", () => {
+    const o = toOrder({ ...row, ratings: { score: 4, comment: "Good", created_at: "2026-10-18T00:00:00Z" } } as never);
+    expect(o).toMatchObject({ rated: true, rating: { score: 4, comment: "Good" } });
+  });
+});
+
+describe("toProject", () => {
+  it("computes spend and order count from non-cancelled orders", () => {
+    const orders = [
+      { projectId: "101", total: 100, status: "Delivered" }, { projectId: "101", total: 50, status: "Cancelled" },
+      { projectId: "102", total: 70, status: "Pending" },
+    ] as never;
+    const p = toProject({ project_id: 101, contractor_id: "c", project_name: "Taman", site_location: "Km 16", district: "Tuaran",
+      lat: 6.1, lng: 116.2, status: "Active", budget: 1000, is_default: false, start_date: null, end_date: null } as never, orders);
+    expect(p).toMatchObject({ id: "101", name: "Taman", location: "Km 16", spent: 100, ordersCount: 1, budget: 1000, lat: 6.1, isDefault: false });
   });
 });
