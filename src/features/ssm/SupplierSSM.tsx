@@ -70,8 +70,8 @@ export function SupplierSSM({ user, onSubmit }: { user: User; onSubmit: (regNo: 
         )}
         {(currentStatus === "Not Submitted" || currentStatus === "Rejected") && (
           <div className="space-y-4">
-            <div><label className="block text-sm font-semibold text-gray-700 mb-1.5">SSM Registration Number</label>
-              <input value={regNo} onChange={e => setRegNo(e.target.value)} placeholder="e.g. 202301012345"
+            <div><label htmlFor="ssm-number" className="block text-sm font-semibold text-gray-700 mb-1.5">SSM Registration Number</label>
+              <input id="ssm-number" value={regNo} onChange={e => setRegNo(e.target.value)} placeholder="e.g. 202301012345"
                 className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none" /></div>
             <label className="block border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-yellow-400/60 transition-colors cursor-pointer bg-gray-50">
               <input type="file" accept="application/pdf,image/jpeg,image/png" className="sr-only" aria-label="SSM certificate file"

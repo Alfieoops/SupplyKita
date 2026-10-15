@@ -5,7 +5,8 @@ import { getHours, saveHours } from "@/lib/api/hours";
 import { updateSupplierProfile } from "@/lib/api/users";
 import { useAppState } from "@/app/state/AppState";
 import { SupplierDashboard } from "@/features/dashboard/SupplierDashboard";
-import { SupplierInventory } from "@/features/inventory/SupplierInventory";
+import { SupplierInventory, type InventoryActions } from "@/features/inventory/SupplierInventory";
+import { createMaterial, deleteMaterial, updateMaterial, uploadMaterialImage } from "@/lib/api/materials";
 import { SupplierFulfillment } from "@/features/orders/SupplierFulfillment";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { SupplierSSM } from "@/features/ssm/SupplierSSM";
@@ -18,8 +19,15 @@ function Dashboard() {
   return <SupplierDashboard orders={orders} materials={materials} user={currentUser!} setPage={usePageNav()} />;
 }
 function Inventory() {
-  const { materials, setMaterials, currentUser } = useAppState();
-  return <SupplierInventory materials={materials} setMaterials={setMaterials} user={currentUser!} />;
+  const { materials, currentUser, refreshMaterials } = useAppState();
+  // Upload a new photo first so the material row only ever points at a stored file.
+  const withPhoto = async (photo?: File) => (photo ? { imagePath: await uploadMaterialImage(photo) } : {});
+  const actions: InventoryActions = {
+    create: async (input, photo) => { await createMaterial({ ...input, ...(await withPhoto(photo)) }); await refreshMaterials(); },
+    update: async (id, patch, photo) => { await updateMaterial(id, { ...patch, ...(await withPhoto(photo)) }); await refreshMaterials(); },
+    remove: async id => { await deleteMaterial(id); await refreshMaterials(); },
+  };
+  return <SupplierInventory materials={materials} user={currentUser!} actions={actions} />;
 }
 function Fulfillment() {
   const { orders, materials, setOrders, currentUser } = useAppState();

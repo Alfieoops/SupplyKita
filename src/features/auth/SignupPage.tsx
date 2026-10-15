@@ -41,8 +41,8 @@ export function SignupPage({ onBack, onRegister }: { onBack: () => void; onRegis
             </div>
             {[["name", "Full Name", "text"], ["company", "Company Name", "text"], ["email", "Email", "email"], ["phone", "Phone (optional)", "tel"], ["password", "Password", "password"]].map(([k, lbl, t]) => (
               <div key={k}>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">{lbl}</label>
-                <input type={t} value={(form as any)[k]} onChange={e => upd(k, e.target.value)}
+                <label htmlFor={`signup-${k}`} className="block text-sm font-semibold text-gray-700 mb-1">{lbl}</label>
+                <input id={`signup-${k}`} type={t} value={(form as any)[k]} onChange={e => upd(k, e.target.value)}
                   className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none bg-[#F4F7F6]" />
               </div>
             ))}

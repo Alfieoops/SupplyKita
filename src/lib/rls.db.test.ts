@@ -15,7 +15,8 @@ afterEach(async () => {
 describe("cross-account security", () => {
   it("contractor sees only verified suppliers' active materials", async () => {
     const c = await signInAs("contractor@supplykita.com");
-    const { data, error } = await c.from("materials").select("material_id").order("material_id");
+    // Ids below 1000 are the seed; other test runs may add approved suppliers' stock above that.
+    const { data, error } = await c.from("materials").select("material_id").lt("material_id", 1000).order("material_id");
     expect(error).toBeNull();
     expect(data!.map(m => m.material_id)).toEqual([1, 3, 5, 7, 9]);
   });
