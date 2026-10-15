@@ -14,6 +14,7 @@ import { SupplierSSM } from "@/features/ssm/SupplierSSM";
 import { SupplierProfile } from "@/features/profile/SupplierProfile";
 import { usePageNav } from "./usePageNav";
 import { MessagesPage } from "@/features/messages/MessagesPage";
+import { OrderMessages } from "@/features/messages/OrderMessages";
 import { QuoteCard } from "@/features/quotes/QuoteCard";
 import { acceptQuote, declineQuote, respondQuote } from "@/lib/api/quotes";
 import { getSupplierReport } from "@/lib/api/reports";
@@ -37,7 +38,7 @@ function Inventory() {
   return <SupplierInventory materials={materials} user={currentUser!} actions={actions} initialSearch={useSearchParams()[0].get("q") ?? ""} />;
 }
 function Fulfillment() {
-  const { orders, currentUser, refreshOrders, refreshMaterials } = useAppState();
+  const { orders, currentUser, refreshOrders, refreshMaterials, conversations } = useAppState();
   const then = (p: Promise<void>, stockChanged = false) => p.then(() => Promise.all([refreshOrders(), stockChanged ? refreshMaterials() : null])).then(() => {});
   const actions: FulfilmentActions = {
     accept: id => then(acceptOrder(id), true),
@@ -47,7 +48,8 @@ function Fulfillment() {
     recordPayment: id => then(recordPayment(id)),
     openSlip: getPaymentSlipUrl,
   };
-  return <SupplierFulfillment orders={orders} currentUser={currentUser!} actions={actions} initialOrderId={useSearchParams()[0].get("order") ?? undefined} />;
+  return <SupplierFulfillment orders={orders} currentUser={currentUser!} actions={actions} initialOrderId={useSearchParams()[0].get("order") ?? undefined}
+    renderThread={o => <OrderMessages order={o} me={currentUser!} conversation={conversations.find(c => c.contractorId === o.contractorId)} />} />;
 }
 function Invoices() {
   const { orders, currentUser } = useAppState();

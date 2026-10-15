@@ -15,6 +15,7 @@ import { RatingModal } from "@/features/orders/RatingModal";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { usePageNav } from "./usePageNav";
 import { MessagesPage } from "@/features/messages/MessagesPage";
+import { OrderMessages } from "@/features/messages/OrderMessages";
 import { QuoteCard } from "@/features/quotes/QuoteCard";
 import { RequestQuoteDialog } from "@/features/quotes/RequestQuoteDialog";
 import { acceptQuote, declineQuote, requestQuote, respondQuote } from "@/lib/api/quotes";
@@ -72,7 +73,8 @@ function Orders() {
   };
   return (
     <>
-      <ContractorOrders orders={s.orders} user={s.currentUser!} actions={actions} onRate={setRatingOrderId} initialOrderId={params.get("order") ?? undefined} />
+      <ContractorOrders orders={s.orders} user={s.currentUser!} actions={actions} onRate={setRatingOrderId} initialOrderId={params.get("order") ?? undefined}
+        renderThread={o => <OrderMessages order={o} me={s.currentUser!} conversation={s.conversations.find(c => c.supplierId === o.supplierId)} />} />
       {ratingOrderId && (
         <RatingModal orderId={ratingOrderId} onClose={() => setRatingOrderId(null)}
           onSubmit={async (r, c) => { await s.rateOrder(ratingOrderId, r, c); setRatingOrderId(null); }} />

@@ -28,11 +28,12 @@ export function SupplierReports({ report, error, range, preset, onPreset, custom
       {error && <p className="text-sm text-red-600">{error}</p>}
       {!r ? <p className="text-sm text-gray-400">Loading report...</p> : (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <Stat label="Revenue" value={fmt(r.total_revenue)} note={`${r.total_orders} order${r.total_orders === 1 ? "" : "s"} in this period`} />
             <Stat label="Average rating" value={r.avg_rating != null ? `${r.avg_rating.toFixed(1)} ★` : "—"} note={`${r.rating_count} review${r.rating_count === 1 ? "" : "s"} (all time)`} />
             <Stat label="Time to accept" value={fmtHours(r.avg_hours_to_accept)} note="Average from order to acceptance" />
-            <Stat label="On-time delivery" value={fmtPct(r.on_time_rate)} note="Quote response time arrives with quotations" />
+            <Stat label="On-time delivery" value={fmtPct(r.on_time_rate)} note="Confirmed on or before the scheduled date" />
+            <Stat label="Quote response" value={fmtHours(r.quote_response_hours)} note="Average from request to your first offer" />
           </div>
           <div className={card}><h3 className="font-bold text-gray-900 mb-4">Revenue by month</h3><MonthChart data={r.revenue_by_month} label="Revenue" /></div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

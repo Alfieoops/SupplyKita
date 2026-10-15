@@ -12,6 +12,7 @@ export interface AdminReport {
   demand_by_category: { category: string; quantity: number; value: number }[];
   regional: { district: string; demand_value: number; listed_materials: number }[];
   avg_hours_to_accept: number | null; avg_hours_to_deliver: number | null; on_time_rate: number | null;
+  quote_response_hours: number | null;
   ssm: { not_submitted: number; pending: number; verified: number; rejected: number };
   users: { active: number; suspended: number; suppliers: number; contractors: number };
 }
@@ -19,6 +20,7 @@ export interface SupplierReport {
   total_orders: number; total_revenue: number; revenue_by_month: MonthValue[]; orders_by_status: StatusCount[];
   top_materials: TopMaterial[]; low_stock: { name: string; stock: number; min_stock: number; uom: string }[];
   avg_rating: number | null; rating_count: number; avg_hours_to_accept: number | null; on_time_rate: number | null;
+  quote_response_hours: number | null;
 }
 export interface ContractorReport {
   total_orders: number; total_spend: number; spend_by_project: { project: string; budget: number; spent: number }[];
