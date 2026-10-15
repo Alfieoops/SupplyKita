@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { User, Material, Order, CartItem, Project } from "@/types/domain";
-import { INITIAL_USERS, INITIAL_MATERIALS, INITIAL_ORDERS, INITIAL_PROJECTS } from "@/app/state/seed";
+import type { User } from "@/types/domain";
+import { AppStateProvider, useAppState } from "@/app/state/AppState";
 import { RatingModal } from "@/features/orders/RatingModal";
 import { Layout } from "@/components/layout/Layout";
 import { LoginPage } from "@/features/auth/LoginPage";
@@ -36,43 +36,41 @@ const PAGE_TITLES: Record<string, string> = {
 // ─── MAIN APP ─────────────────────────────────────────────────────────────────
 
 export default function App() {
-  const [users, setUsers] = useState<User[]>(INITIAL_USERS);
-  const [materials, setMaterials] = useState<Material[]>(INITIAL_MATERIALS);
-  const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
-  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [compareList, setCompareList] = useState<string[]>([]);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  return <AppStateProvider><AppShell /></AppStateProvider>;
+}
+
+function AppShell() {
+  const {
+    users, setUsers, materials, setMaterials, orders, setOrders, projects, setProjects,
+    cart, setCart, compareList, setCompareList, currentUser, login, logout, register, rateOrder,
+  } = useAppState();
   const [page, setPage] = useState("login");
   const [ratingOrderId, setRatingOrderId] = useState<string | null>(null);
 
   function handleLogin(email: string, pass: string): string | null {
-    const u = users.find(u => u.email === email && u.password === pass);
-    if (!u) return "Invalid email or password.";
-    if (u.status === "Suspended") return "This account has been suspended. Contact support.";
-    setCurrentUser(u);
+    const err = login(email, pass);
+    if (err) return err;
+    const u = users.find(u => u.email === email)!;
     setPage(u.role === "supplier" ? "s-dashboard" : u.role === "contractor" ? "c-dashboard" : "a-dashboard");
     return null;
   }
 
-  function handleLogout() { setCurrentUser(null); setCart([]); setCompareList([]); setPage("login"); }
+  function handleLogout() { logout(); setPage("login"); }
 
   function handleRegister(data: Omit<User, "id" | "status">) {
-    const newUser: User = { ...data, id: "u" + Date.now(), status: "Active" };
-    setUsers(prev => [...prev, newUser]);
-    setCurrentUser(newUser);
+    register(data);
     setPage(data.role === "supplier" ? "s-dashboard" : "c-dashboard");
   }
 
-  function handleRate(orderId: string, _rating: number, _comment: string) {
-    setOrders(orders.map(o => o.id === orderId ? { ...o, rated: true } : o));
+  function handleRate(orderId: string, rating: number, comment: string) {
+    rateOrder(orderId, rating, comment);
     setRatingOrderId(null);
   }
 
   if (!currentUser || page === "login") return <LoginPage onLogin={handleLogin} onSignup={() => setPage("signup")} />;
   if (page === "signup") return <SignupPage onBack={() => setPage("login")} onRegister={handleRegister} />;
 
-  const liveUser = users.find(u => u.id === currentUser.id) || currentUser;
+  const liveUser = currentUser;
 
   function renderPage() {
     switch (page) {
