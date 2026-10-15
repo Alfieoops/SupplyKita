@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { SignUpData } from "@/lib/api/auth";
 import { getPublicStats, type PublicStats } from "@/lib/api/reports";
@@ -15,10 +15,16 @@ export function LoginRoute() {
   // Arriving at the login page ends any current session (Sign Out lands here). The form
   // stays hidden until sign-out finishes, so a quick re-login can't be undone by it.
   const [signingOut, setSigningOut] = useState(currentUser !== null);
+  // React runs effects twice in development; a second sign-out finishing late could end the
+  // session of whoever logs in next, so only sign out once per visit.
+  const signedOutFor = useRef<string | null>(null);
   const [stats, setStats] = useState<PublicStats | null>(null);
   useEffect(() => { getPublicStats().then(setStats).catch(() => setStats(null)); }, []);
   useEffect(() => {
-    if (currentUser) logout().finally(() => setSigningOut(false));
+    if (currentUser && signedOutFor.current !== currentUser.id) {
+      signedOutFor.current = currentUser.id;
+      logout().finally(() => setSigningOut(false));
+    }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleLogin(email: string, password: string): Promise<string | null> {

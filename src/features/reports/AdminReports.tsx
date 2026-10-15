@@ -52,10 +52,11 @@ export function AdminReports({ report, error, range, preset, onPreset, custom, o
 
           <div className={card}>
             <h3 className="font-bold text-gray-900 mb-4">Delivery performance</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <Stat label="Order to acceptance" value={fmtHours(r.avg_hours_to_accept)} note="Average time for suppliers to accept" />
               <Stat label="Order to delivery" value={fmtHours(r.avg_hours_to_deliver)} note="Average time until the contractor confirms" />
               <Stat label="On-time delivery" value={fmtPct(r.on_time_rate)} note="Confirmed on or before the scheduled date" />
+              <Stat label="Quote response" value={fmtHours(r.quote_response_hours)} note="Average from request to the supplier's first offer" />
             </div>
           </div>
 

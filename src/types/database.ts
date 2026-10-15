@@ -100,6 +100,52 @@ export type Database = {
           },
         ]
       }
+      conversations: {
+        Row: {
+          contractor_id: string
+          conversation_id: number
+          created_at: string
+          last_message_at: string | null
+          supplier_id: string
+        }
+        Insert: {
+          contractor_id: string
+          conversation_id?: number
+          created_at?: string
+          last_message_at?: string | null
+          supplier_id: string
+        }
+        Update: {
+          contractor_id?: string
+          conversation_id?: number
+          created_at?: string
+          last_message_at?: string | null
+          supplier_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["contractor_id"]
+          },
+          {
+            foreignKeyName: "conversations_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_directory"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "conversations_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["supplier_id"]
+          },
+        ]
+      }
       materials: {
         Row: {
           category: string
@@ -166,6 +212,74 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["supplier_id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          attachment_path: string | null
+          body: string | null
+          conversation_id: number
+          created_at: string
+          kind: string
+          message_id: number
+          order_id: number | null
+          quote_id: number | null
+          read_at: string | null
+          sender_id: string | null
+        }
+        Insert: {
+          attachment_path?: string | null
+          body?: string | null
+          conversation_id: number
+          created_at?: string
+          kind: string
+          message_id?: number
+          order_id?: number | null
+          quote_id?: number | null
+          read_at?: string | null
+          sender_id?: string | null
+        }
+        Update: {
+          attachment_path?: string | null
+          body?: string | null
+          conversation_id?: number
+          created_at?: string
+          kind?: string
+          message_id?: number
+          order_id?: number | null
+          quote_id?: number | null
+          read_at?: string | null
+          sender_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["conversation_id"]
+          },
+          {
+            foreignKeyName: "messages_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["order_id"]
+          },
+          {
+            foreignKeyName: "messages_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["quote_id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -411,6 +525,13 @@ export type Database = {
             referencedColumns: ["project_id"]
           },
           {
+            foreignKeyName: "orders_quote_fk"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["quote_id"]
+          },
+          {
             foreignKeyName: "orders_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
@@ -569,6 +690,145 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "contractors"
             referencedColumns: ["contractor_id"]
+          },
+        ]
+      }
+      quote_revisions: {
+        Row: {
+          created_at: string
+          delivery_fee: number | null
+          items: Json
+          lead_time_days: number | null
+          note: string | null
+          proposed_by: string | null
+          quote_id: number
+          revision_id: number
+          round: number
+        }
+        Insert: {
+          created_at?: string
+          delivery_fee?: number | null
+          items: Json
+          lead_time_days?: number | null
+          note?: string | null
+          proposed_by?: string | null
+          quote_id: number
+          revision_id?: number
+          round: number
+        }
+        Update: {
+          created_at?: string
+          delivery_fee?: number | null
+          items?: Json
+          lead_time_days?: number | null
+          note?: string | null
+          proposed_by?: string | null
+          quote_id?: number
+          revision_id?: number
+          round?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_revisions_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "quote_revisions_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["quote_id"]
+          },
+        ]
+      }
+      quotes: {
+        Row: {
+          contractor_id: string
+          conversation_id: number
+          created_at: string
+          delivery_address: string
+          needed_by: string | null
+          order_id: number | null
+          payment_method: string
+          project_id: number
+          quote_id: number
+          status: string
+          supplier_id: string
+          valid_until: string | null
+        }
+        Insert: {
+          contractor_id: string
+          conversation_id: number
+          created_at?: string
+          delivery_address: string
+          needed_by?: string | null
+          order_id?: number | null
+          payment_method: string
+          project_id: number
+          quote_id?: number
+          status?: string
+          supplier_id: string
+          valid_until?: string | null
+        }
+        Update: {
+          contractor_id?: string
+          conversation_id?: number
+          created_at?: string
+          delivery_address?: string
+          needed_by?: string | null
+          order_id?: number | null
+          payment_method?: string
+          project_id?: number
+          quote_id?: number
+          status?: string
+          supplier_id?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotes_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["contractor_id"]
+          },
+          {
+            foreignKeyName: "quotes_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["conversation_id"]
+          },
+          {
+            foreignKeyName: "quotes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["order_id"]
+          },
+          {
+            foreignKeyName: "quotes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "quotes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_directory"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "quotes_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["supplier_id"]
           },
         ]
       }
@@ -798,6 +1058,7 @@ export type Database = {
     }
     Functions: {
       accept_order: { Args: { p_order_id: number }; Returns: undefined }
+      accept_quote: { Args: { p_quote_id: number }; Returns: number }
       auth_role: { Args: never; Returns: string }
       avg_hours_to: {
         Args: { p_order_ids: number[]; p_status: string }
@@ -809,18 +1070,58 @@ export type Database = {
         Returns: undefined
       }
       confirm_delivery: { Args: { p_order_id: number }; Returns: undefined }
+      create_order_from_lines: {
+        Args: {
+          p_address: string
+          p_contractor: string
+          p_delivery_fee: number
+          p_lines: Json
+          p_method: string
+          p_po: string
+          p_procurement: number
+          p_project: number
+          p_quote: number
+          p_supplier: string
+        }
+        Returns: number
+      }
+      decline_quote: {
+        Args: { p_quote_id: number; p_reason?: string }
+        Returns: undefined
+      }
+      ensure_conversation: {
+        Args: { p_contractor: string; p_supplier: string }
+        Returns: number
+      }
       in_range: {
         Args: { p_from: string; p_to: string; p_ts: string }
         Returns: boolean
       }
       is_active_user: { Args: never; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
+      is_conversation_party: {
+        Args: { p_conversation_id: number }
+        Returns: boolean
+      }
       is_listable_supplier: {
         Args: { p_supplier_id: string }
         Returns: boolean
       }
       is_seeding: { Args: never; Returns: boolean }
       is_trusted_write: { Args: never; Returns: boolean }
+      list_conversations: {
+        Args: never
+        Returns: {
+          contractor_company: string
+          contractor_id: string
+          conversation_id: number
+          last_body: string
+          last_message_at: string
+          supplier_company: string
+          supplier_id: string
+          unread: number
+        }[]
+      }
       lock_order_for: {
         Args: { p_order_id: number; p_role: string }
         Returns: {
@@ -864,6 +1165,10 @@ export type Database = {
         Args: { p_order_id: number; p_status: string }
         Returns: undefined
       }
+      mark_conversation_read: {
+        Args: { p_conversation_id: number }
+        Returns: undefined
+      }
       mark_notifications_read: {
         Args: { p_ids?: number[] }
         Returns: undefined
@@ -892,7 +1197,35 @@ export type Database = {
           procurement_id: number
         }[]
       }
+      post_event: {
+        Args: {
+          p_body: string
+          p_conversation: number
+          p_kind: string
+          p_order: number
+          p_quote: number
+        }
+        Returns: undefined
+      }
       public_stats: { Args: never; Returns: Json }
+      quote_event: {
+        Args: {
+          p_body: string
+          p_notify: string
+          p_title: string
+          p_type: string
+          q: Database["public"]["Tables"]["quotes"]["Row"]
+        }
+        Returns: undefined
+      }
+      quote_is_expired: {
+        Args: { q: Database["public"]["Tables"]["quotes"]["Row"] }
+        Returns: boolean
+      }
+      quote_response_hours: {
+        Args: { p_from: string; p_supplier: string; p_to: string }
+        Returns: number
+      }
       rate_order: {
         Args: { p_comment?: string; p_order_id: number; p_score: number }
         Returns: undefined
@@ -907,6 +1240,29 @@ export type Database = {
         Args: { p_from?: string; p_to?: string }
         Returns: Json
       }
+      request_quote: {
+        Args: {
+          p_delivery_address: string
+          p_items: Json
+          p_needed_by: string
+          p_note?: string
+          p_payment_method: string
+          p_project_id: number
+          p_supplier_id: string
+        }
+        Returns: number
+      }
+      respond_quote: {
+        Args: {
+          p_delivery_fee: number
+          p_items: Json
+          p_lead_time_days: number
+          p_note?: string
+          p_quote_id: number
+          p_valid_until: string
+        }
+        Returns: undefined
+      }
       review_payment: {
         Args: { p_approve: boolean; p_order_id: number; p_reason?: string }
         Returns: undefined
@@ -914,6 +1270,15 @@ export type Database = {
       review_ssm: {
         Args: { p_approve: boolean; p_reason?: string; p_supplier_id: string }
         Returns: undefined
+      }
+      send_message: {
+        Args: {
+          p_attachment_path?: string
+          p_body: string
+          p_conversation_id: number
+          p_order_id?: number
+        }
+        Returns: number
       }
       ship_order: {
         Args: {
@@ -926,6 +1291,8 @@ export type Database = {
         }
         Returns: undefined
       }
+      start_conversation: { Args: { p_supplier_id: string }; Returns: number }
+      start_processing: { Args: { p_order: number }; Returns: undefined }
       submit_payment_slip: {
         Args: { p_order_id: number; p_slip_path: string }
         Returns: undefined

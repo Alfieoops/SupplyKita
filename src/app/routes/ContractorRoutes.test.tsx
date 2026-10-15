@@ -6,11 +6,13 @@ import type { Material, User } from "@/types/domain";
 const user: User = { id: "c1", email: "c@x.com", name: "Lim", company: "Maju Bina", role: "contractor", status: "Active", address: "Site office" };
 const cement: Material = { id: "1", name: "Portland Cement 50kg", category: "Cement", qty: 10, unit: "bag", price: 20, status: "In stock", supplier: "Borneo", supplierId: "s1" };
 const setCart = vi.fn();
+const refreshConversations = vi.fn(async () => {});
 vi.mock("@/app/state/AppState", () => ({
   useAppState: () => ({
     cart: [{ material: cement, qty: 1 }], setCart, currentUser: user, materials: [cement],
     projects: [{ id: "3", name: "General / Head Office", contractorId: "c1", status: "Active", isDefault: true }],
     refreshOrders: vi.fn(async () => { throw new Error("network down"); }), refreshMaterials: vi.fn(async () => {}),
+    refreshConversations,
   }),
 }));
 const placeOrder = vi.fn(async () => ["ORD-77"]);
@@ -29,5 +31,7 @@ describe("contractor cart route", () => {
     await waitFor(() => expect(setCart).toHaveBeenCalledWith([]));
     expect(placeOrder).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/Order not placed/)).toBeNull();
+    // A first order opens a conversation, so the list (and the order's message panel) must refresh.
+    expect(refreshConversations).toHaveBeenCalled();
   });
 });

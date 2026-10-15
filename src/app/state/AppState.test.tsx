@@ -26,7 +26,10 @@ vi.mock("@/lib/api/users", () => ({
 vi.mock("@/lib/api/materials", () => ({ listMaterials: vi.fn(async () => []) }));
 const SEEDED_ORDER = { id: "ORD-1033", projectId: "102", total: 1260, status: "Delivered", contractorId: CONTRACTOR.id } as never;
 vi.mock("@/lib/api/orders", () => ({ listOrders: vi.fn(async () => (sessionUserId ? [SEEDED_ORDER] : [])), rateOrder: vi.fn(async () => {}) }));
-vi.mock("@/lib/api/notifications", () => ({ listNotifications: vi.fn(async () => []), markNotificationsRead: vi.fn(async () => {}), subscribeToNotifications: vi.fn(() => () => {}) }));
+const conversationsLoaded = vi.fn(async () => []);
+let onNotification: ((n: { id: string; type: string; title: string; createdAt: string }) => void) | null = null;
+vi.mock("@/lib/api/messages", () => ({ listConversations: () => conversationsLoaded() }));
+vi.mock("@/lib/api/notifications", () => ({ listNotifications: vi.fn(async () => []), markNotificationsRead: vi.fn(async () => {}), subscribeToNotifications: vi.fn((_u: string, cb: typeof onNotification) => { onNotification = cb; return () => {}; }) }));
 vi.mock("@/lib/api/projects", () => ({ listProjects: vi.fn(async () => (sessionUserId ? [{ id: "102", name: "KK Hospital" }] : [])) }));
 
 import { signOut } from "@/lib/api/auth";
@@ -112,6 +115,14 @@ describe("AppState", () => {
     await act(async () => { await result.current.login("contractor@supplykita.com", "demo123"); });
     await act(async () => { await result.current.rateOrder("ORD-1033", 5, "Great"); });
     expect(rateOrderApi).toHaveBeenCalledWith("ORD-1033", 5, "Great");
+  });
+
+  it("reloads conversations when a new order arrives", async () => {
+    const { result } = await setup();
+    await act(async () => { await result.current.login("supplier@supplykita.com", "demo123"); });
+    const before = conversationsLoaded.mock.calls.length;
+    await act(async () => { onNotification!({ id: "n1", type: "order_placed", title: "New order ORD-9", createdAt: "2026-10-18T00:00:00Z" }); });
+    expect(conversationsLoaded.mock.calls.length).toBeGreaterThan(before);
   });
 
   it("throws outside the provider", () => {

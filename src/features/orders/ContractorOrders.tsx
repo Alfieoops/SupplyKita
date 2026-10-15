@@ -11,8 +11,9 @@ export interface ContractorOrderActions {
   uploadSlip(id: string, file: File): Promise<void>;
 }
 
-export function ContractorOrders({ orders, user, actions, onRate, initialOrderId }: {
+export function ContractorOrders({ orders, user, actions, onRate, initialOrderId, renderThread }: {
   orders: Order[]; user: User; actions: ContractorOrderActions; onRate: (id: string) => void; initialOrderId?: string;
+  renderThread?: (order: Order) => React.ReactNode;
 }) {
   const myOrders = orders.filter(o => o.contractorId === user.id);
   const [selId, setSelId] = useState<string | null>(initialOrderId ?? null);
@@ -148,6 +149,7 @@ export function ContractorOrders({ orders, user, actions, onRate, initialOrderId
                   <XCircle size={15} />Cancel Order
                 </button>
               )}
+              {renderThread?.(sel)}
               {sel.rated && (
                 <div className="flex items-center gap-2 text-sm text-gray-500 bg-gray-50 rounded-xl p-3">
                   <Star size={15} className="text-amber-400 fill-amber-400" /><span>You rated this order {"★".repeat(sel.rating?.score ?? 0)}. Thank you!</span>

@@ -3,7 +3,8 @@ import type { WeeklyHours } from "@/lib/hours";
 import { listDirectoryHours } from "@/lib/api/hours";
 import { cancelOrder, confirmDelivery, placeOrder, uploadPaymentSlip } from "@/lib/api/orders";
 import { createProject } from "@/lib/api/projects";
-import { useSearchParams, type RouteObject } from "react-router";
+import { useNavigate, useSearchParams, type RouteObject } from "react-router";
+import { startConversation } from "@/lib/api/messages";
 import { useAppState } from "@/app/state/AppState";
 import { ContractorDashboard } from "@/features/dashboard/ContractorDashboard";
 import { ContractorCatalog } from "@/features/catalog/ContractorCatalog";
@@ -13,6 +14,11 @@ import { ContractorOrders, type ContractorOrderActions } from "@/features/orders
 import { RatingModal } from "@/features/orders/RatingModal";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { usePageNav } from "./usePageNav";
+import { MessagesPage } from "@/features/messages/MessagesPage";
+import { OrderMessages } from "@/features/messages/OrderMessages";
+import { QuoteCard } from "@/features/quotes/QuoteCard";
+import { RequestQuoteDialog } from "@/features/quotes/RequestQuoteDialog";
+import { acceptQuote, declineQuote, requestQuote, respondQuote } from "@/lib/api/quotes";
 import { getContractorReport } from "@/lib/api/reports";
 import { useReport } from "@/features/reports/useReport";
 import { ContractorReports } from "@/features/reports/ContractorReports";
@@ -30,9 +36,11 @@ function useDirectoryHours() {
 }
 
 function Catalog() {
+  const navigate = useNavigate();
   const { materials, cart, setCart, compareList, setCompareList, projects, currentUser } = useAppState();
   return <ContractorCatalog materials={materials} cart={cart} setCart={setCart} compareList={compareList} setCompareList={setCompareList}
-    setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} initialSearch={useSearchParams()[0].get("q") ?? ""} />;
+    setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} initialSearch={useSearchParams()[0].get("q") ?? ""}
+    onMessageSupplier={async supplierId => { const id = await startConversation(supplierId); navigate(`/contractor/messages?c=${id}`); }} />;
 }
 function Compare() {
   const { materials, compareList, setCompareList, cart, setCart, projects, currentUser } = useAppState();
@@ -41,15 +49,17 @@ function Compare() {
 }
 function Cart() {
   const s = useAppState();
+  const navigate = useNavigate();
   return <ContractorCart cart={s.cart} setCart={s.setCart} user={s.currentUser!} materials={s.materials} projects={s.projects}
     onPlaceOrder={async input => {
       const ids = await placeOrder(input);
       // The order exists now; a failed reload must not look like a failed order (a retry would order twice).
-      await Promise.all([s.refreshOrders(), s.refreshMaterials()]).catch(() => {});
+      await Promise.all([s.refreshOrders(), s.refreshMaterials(), s.refreshConversations()]).catch(() => {});
       return ids;
     }}
     onCreateProject={async input => { const p = await createProject(input); await s.refreshOrders(); return p; }}
-    setPage={usePageNav()} />;
+    setPage={usePageNav()}
+    onRequestQuote={async supplierId => { const id = await startConversation(supplierId); navigate(`/contractor/messages?c=${id}&quote=1`); }} />;
 }
 function Orders() {
   const s = useAppState();
@@ -63,7 +73,8 @@ function Orders() {
   };
   return (
     <>
-      <ContractorOrders orders={s.orders} user={s.currentUser!} actions={actions} onRate={setRatingOrderId} initialOrderId={params.get("order") ?? undefined} />
+      <ContractorOrders orders={s.orders} user={s.currentUser!} actions={actions} onRate={setRatingOrderId} initialOrderId={params.get("order") ?? undefined}
+        renderThread={o => <OrderMessages order={o} me={s.currentUser!} conversation={s.conversations.find(c => c.supplierId === o.supplierId)} />} />
       {ratingOrderId && (
         <RatingModal orderId={ratingOrderId} onClose={() => setRatingOrderId(null)}
           onSubmit={async (r, c) => { await s.rateOrder(ratingOrderId, r, c); setRatingOrderId(null); }} />
@@ -81,6 +92,48 @@ function Reports() {
   return <ContractorReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
 }
 
+function Messages() {
+  const { currentUser, conversations, refreshConversations, refreshOrders, refreshMaterials, materials, projects, cart } = useAppState();
+  const [params, setParams] = useSearchParams();
+  const [requestFor, setRequestFor] = useState<string | null>(null);
+  useEffect(() => { refreshConversations().catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const me = currentUser!;
+  const conversation = conversations.find(c => c.id === params.get("c"));
+  // ?quote=1 (from the cart) opens the request with that supplier's cart lines filled in.
+  useEffect(() => { if (params.get("quote") === "1" && conversation) setRequestFor(conversation.supplierId); }, [params.get("quote"), conversation?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [reloadThread, setReloadThread] = useState<() => void>(() => () => {});
+  return (
+    <>
+      <MessagesPage me={me} conversations={conversations} initialConversationId={params.get("c") ?? undefined}
+        onSelect={id => setParams({ c: id }, { replace: true })} onRead={() => { refreshConversations().catch(() => {}); }}
+        headerAction={(c, reload) => (
+          <button onClick={() => { setReloadThread(() => reload); setRequestFor(c.supplierId); }}
+            className="px-3 py-1.5 text-xs font-bold bg-[#2C3E50] text-white rounded-lg hover:bg-[#243342]">Request a quote</button>
+        )}
+        renderQuote={(quote, c, reload) => (
+          <QuoteCard quote={quote} me={me} otherParty={c.otherParty} orderLink={id => `/contractor/orders?order=${id}`}
+            actions={{
+              respond: async (id, input) => { await respondQuote(id, input); reload(); },
+              accept: async id => { const order = await acceptQuote(id); reload(); await Promise.all([refreshOrders(), refreshMaterials()]).catch(() => {}); return order; },
+              decline: async (id, reason) => { await declineQuote(id, reason); reload(); },
+            }} />
+        )} />
+      {requestFor && (
+        <RequestQuoteDialog supplierId={requestFor} materials={materials} projects={projects} defaultAddress={me.address ?? ""}
+          initialRows={params.get("quote") === "1" ? cart.filter(i => i.material.supplierId === requestFor).map(i => ({ materialId: i.material.id, quantity: i.qty })) : undefined}
+          onClose={() => { setRequestFor(null); if (params.get("quote")) setParams({ c: params.get("c") ?? "" }, { replace: true }); }}
+          onSubmit={async input => {
+            await requestQuote(input);
+            setRequestFor(null);
+            if (params.get("quote")) setParams({ c: params.get("c") ?? "" }, { replace: true });
+            reloadThread();
+            await refreshConversations().catch(() => {});
+          }} />
+      )}
+    </>
+  );
+}
+
 export const contractorRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
   { path: "catalog", element: <Catalog /> },
@@ -89,4 +142,5 @@ export const contractorRoutes: RouteObject[] = [
   { path: "orders", element: <Orders /> },
   { path: "invoices", element: <Invoices /> },
   { path: "reports", element: <Reports /> },
+  { path: "messages", element: <Messages /> },
 ];

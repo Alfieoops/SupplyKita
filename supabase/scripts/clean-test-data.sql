@@ -10,3 +10,11 @@ delete from auth.users where email like '%@test.supplykita.dev';
 delete from public.notifications n
 where n.link ~ 'order=ORD-[0-9]+'
   and not exists (select 1 from public.orders o where o.order_id = substring(n.link from 'order=ORD-([0-9]+)')::bigint);
+-- 4. Chat messages sent by browser tests (bodies start with "E2E:").
+delete from public.messages where body like 'E2E:%';
+-- 5. Quotes requested by browser tests (request note starts with "E2E:") and the orders they became.
+delete from public.orders where quote_id in (
+  select q.quote_id from public.quotes q join public.quote_revisions r on r.quote_id = q.quote_id and r.round = 0 where r.note like 'E2E:%');
+delete from public.messages where quote_id in (
+  select q.quote_id from public.quotes q join public.quote_revisions r on r.quote_id = q.quote_id and r.round = 0 where r.note like 'E2E:%');
+delete from public.quotes where quote_id in (select quote_id from public.quote_revisions where round = 0 and note like 'E2E:%');

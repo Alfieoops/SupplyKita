@@ -68,13 +68,14 @@ test("one order from catalogue to rating", async ({ page }) => {
   await expect(page.getByTestId("delivery-details")).toContainText("Jainal");
   await page.getByRole("button", { name: "Confirm delivery received" }).click();
   await page.getByRole("button", { name: "5 stars" }).click();
-  await page.getByPlaceholder(/Share your experience/).fill("Checkpoint delivery was spot on.");
+  const review = `Checkpoint delivery was spot on (${po}).`;
+  await page.getByPlaceholder(/Share your experience/).fill(review);
   await page.getByRole("button", { name: "Submit Rating" }).click();
   await expect(page.getByText("You rated this order")).toBeVisible();
 
   // 5. Supplier sees the review and a paid invoice.
   await login(page, "Supplier");
-  await expect(page.getByText("Checkpoint delivery was spot on.")).toBeVisible();
+  await expect(page.getByText(`"${review}"`)).toBeVisible();
   await page.getByRole("button", { name: "Invoices" }).click();
   await expect(page.getByRole("row", { name: new RegExp(`#ORD-${id}\\b`) })).toContainText("Paid");
 });

@@ -13,6 +13,10 @@ import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { SupplierSSM } from "@/features/ssm/SupplierSSM";
 import { SupplierProfile } from "@/features/profile/SupplierProfile";
 import { usePageNav } from "./usePageNav";
+import { MessagesPage } from "@/features/messages/MessagesPage";
+import { OrderMessages } from "@/features/messages/OrderMessages";
+import { QuoteCard } from "@/features/quotes/QuoteCard";
+import { acceptQuote, declineQuote, respondQuote } from "@/lib/api/quotes";
 import { getSupplierReport } from "@/lib/api/reports";
 import { useReport } from "@/features/reports/useReport";
 import { SupplierReports } from "@/features/reports/SupplierReports";
@@ -34,7 +38,7 @@ function Inventory() {
   return <SupplierInventory materials={materials} user={currentUser!} actions={actions} initialSearch={useSearchParams()[0].get("q") ?? ""} />;
 }
 function Fulfillment() {
-  const { orders, currentUser, refreshOrders, refreshMaterials } = useAppState();
+  const { orders, currentUser, refreshOrders, refreshMaterials, conversations } = useAppState();
   const then = (p: Promise<void>, stockChanged = false) => p.then(() => Promise.all([refreshOrders(), stockChanged ? refreshMaterials() : null])).then(() => {});
   const actions: FulfilmentActions = {
     accept: id => then(acceptOrder(id), true),
@@ -44,7 +48,8 @@ function Fulfillment() {
     recordPayment: id => then(recordPayment(id)),
     openSlip: getPaymentSlipUrl,
   };
-  return <SupplierFulfillment orders={orders} currentUser={currentUser!} actions={actions} initialOrderId={useSearchParams()[0].get("order") ?? undefined} />;
+  return <SupplierFulfillment orders={orders} currentUser={currentUser!} actions={actions} initialOrderId={useSearchParams()[0].get("order") ?? undefined}
+    renderThread={o => <OrderMessages order={o} me={currentUser!} conversation={conversations.find(c => c.contractorId === o.contractorId)} />} />;
 }
 function Invoices() {
   const { orders, currentUser } = useAppState();
@@ -71,12 +76,30 @@ function Reports() {
   return <SupplierReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
 }
 
+function Messages() {
+  const { currentUser, conversations, refreshConversations, refreshOrders, refreshMaterials } = useAppState();
+  const [params, setParams] = useSearchParams();
+  useEffect(() => { refreshConversations().catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const me = currentUser!;
+  return <MessagesPage me={me} conversations={conversations} initialConversationId={params.get("c") ?? undefined}
+    onSelect={id => setParams({ c: id }, { replace: true })} onRead={() => { refreshConversations().catch(() => {}); }}
+    renderQuote={(quote, conversation, reload) => (
+      <QuoteCard quote={quote} me={me} otherParty={conversation.otherParty} orderLink={id => `/supplier/fulfillment?order=${id}`}
+        actions={{
+          respond: async (id, input) => { await respondQuote(id, input); reload(); },
+          accept: async id => { const order = await acceptQuote(id); reload(); await Promise.all([refreshOrders(), refreshMaterials()]).catch(() => {}); return order; },
+          decline: async (id, reason) => { await declineQuote(id, reason); reload(); },
+        }} />
+    )} />;
+}
+
 export const supplierRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
   { path: "inventory", element: <Inventory /> },
   { path: "fulfillment", element: <Fulfillment /> },
   { path: "invoices", element: <Invoices /> },
   { path: "reports", element: <Reports /> },
+  { path: "messages", element: <Messages /> },
   { path: "ssm", element: <SSM /> },
   { path: "profile", element: <Profile /> },
 ];

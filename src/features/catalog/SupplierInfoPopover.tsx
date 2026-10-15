@@ -1,12 +1,21 @@
-import { MapPin, Phone, Shield, Star, X } from "lucide-react";
+import { useState } from "react";
+import { MapPin, MessageSquare, Phone, Shield, Star, X } from "lucide-react";
 import type { Material } from "@/types/domain";
 import { openStatus, type WeeklyHours } from "@/lib/hours";
 import { formatKm } from "@/lib/geo";
 
 // FR-C3: legitimacy, rating and contact for the supplier of a material.
-export function SupplierInfoPopover({ material, hours, distance, onClose }: {
+export function SupplierInfoPopover({ material, hours, distance, onClose, onMessage }: {
   material: Material; hours: WeeklyHours | undefined; distance: number | undefined; onClose: () => void;
+  onMessage?: () => Promise<void>;
 }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function message() {
+    if (!onMessage) return;
+    setBusy(true); setError("");
+    try { await onMessage(); } catch (e) { setError(e instanceof Error ? e.message : "Could not open the conversation."); setBusy(false); }
+  }
   const status = openStatus(hours ?? [], new Date());
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
@@ -36,6 +45,12 @@ export function SupplierInfoPopover({ material, hours, distance, onClose }: {
             {distance != null && <span className="text-gray-400">· {formatKm(distance)} from your site</span>}
           </div>
           <p className={`text-xs font-semibold ${status.open ? "text-green-600" : "text-gray-500"}`}>{status.label}</p>
+          {onMessage && (
+            <button onClick={message} disabled={busy} className="w-full mt-1 py-2.5 bg-[#2C3E50] hover:bg-[#243342] text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 disabled:opacity-50">
+              <MessageSquare size={15} />Message supplier
+            </button>
+          )}
+          {error && <p className="text-xs text-red-600">{error}</p>}
         </div>
       </div>
     </div>

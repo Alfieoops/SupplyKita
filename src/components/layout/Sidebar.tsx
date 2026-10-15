@@ -1,4 +1,4 @@
-import { Package, ShoppingCart, LayoutDashboard, Users, LogOut, X, Truck, BarChart2, Building2, Box, Menu, Shield, Scale, Receipt, ClipboardList, Home } from "lucide-react";
+import { Package, ShoppingCart, LayoutDashboard, Users, LogOut, X, Truck, BarChart2, Building2, Box, Menu, Shield, Scale, Receipt, ClipboardList, Home, MessageSquare } from "lucide-react";
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
 
@@ -6,11 +6,13 @@ export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount
   user: User; page: string; setPage: (p: string) => void; onLogout: () => void;
   cartCount: number; compareCount: number; open: boolean; setOpen: (v: boolean) => void;
 }) {
-  const { users } = useAppState();
+  const { users, conversations } = useAppState();
+  const unreadMessages = conversations.reduce((sum, c) => sum + c.unread, 0) || null;
   const supplierNav = [
     { id: "s-dashboard", label: "Dashboard", icon: <LayoutDashboard size={16} /> },
     { id: "s-inventory", label: "Inventory", icon: <Package size={16} /> },
     { id: "s-fulfillment", label: "Fulfillment Hub", icon: <Truck size={16} /> },
+    { id: "s-messages", label: "Messages", icon: <MessageSquare size={16} />, badge: unreadMessages },
     { id: "s-invoices", label: "Invoices", icon: <Receipt size={16} /> },
     { id: "s-reports", label: "Reports", icon: <BarChart2 size={16} /> },
     { id: "s-ssm", label: "SSM Verification", icon: <Shield size={16} /> },
@@ -22,6 +24,7 @@ export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount
     { id: "c-compare", label: "Compare Materials", icon: <Scale size={16} />, badge: compareCount > 0 ? compareCount : null },
     { id: "c-cart", label: "Cart", icon: <ShoppingCart size={16} />, badge: cartCount > 0 ? cartCount : null },
     { id: "c-orders", label: "My Orders", icon: <ClipboardList size={16} /> },
+    { id: "c-messages", label: "Messages", icon: <MessageSquare size={16} />, badge: unreadMessages },
     { id: "c-invoices", label: "Invoices & Payments", icon: <Receipt size={16} /> },
     { id: "c-reports", label: "Reports", icon: <BarChart2 size={16} /> },
   ];
