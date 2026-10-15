@@ -65,6 +65,7 @@ export function toMaterial(row: MaterialWithSupplier, dir?: DirectoryEntry): Mat
     supplierRatingCount: dir?.rating_count ?? undefined,
     supplierPhone: dir?.phone_number ?? undefined,
     supplierSsm: dir?.ssm_number ?? undefined,
+    supplierDeliveryFee: dir?.flat_delivery_fee != null ? Number(dir.flat_delivery_fee) : undefined,
     supplierId: row.supplier_id,
     district: row.district ?? undefined,
     description: row.description ?? undefined,

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { WeeklyHours } from "@/lib/hours";
 import { listDirectoryHours } from "@/lib/api/hours";
+import { placeOrder } from "@/lib/api/orders";
+import { createProject } from "@/lib/api/projects";
 import type { RouteObject } from "react-router";
 import { useAppState } from "@/app/state/AppState";
 import { ContractorDashboard } from "@/features/dashboard/ContractorDashboard";
@@ -35,8 +37,10 @@ function Compare() {
 }
 function Cart() {
   const s = useAppState();
-  return <ContractorCart cart={s.cart} setCart={s.setCart} user={s.currentUser!} users={s.users} materials={s.materials} setMaterials={s.setMaterials}
-    orders={s.orders} setOrders={s.setOrders} projects={s.projects} setProjects={s.setProjects} setPage={usePageNav()} />;
+  return <ContractorCart cart={s.cart} setCart={s.setCart} user={s.currentUser!} materials={s.materials} projects={s.projects}
+    onPlaceOrder={async input => { const ids = await placeOrder(input); await Promise.all([s.refreshOrders(), s.refreshMaterials()]); return ids; }}
+    onCreateProject={async input => { const p = await createProject(input); await s.refreshOrders(); return p; }}
+    setPage={usePageNav()} />;
 }
 function Orders() {
   const s = useAppState();

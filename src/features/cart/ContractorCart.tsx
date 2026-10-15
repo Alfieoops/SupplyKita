@@ -2,24 +2,28 @@ import { useState } from "react";
 import { ShoppingCart, X, CheckCircle, AlertTriangle, ArrowRight, Folder, FolderPlus, CreditCard, Landmark } from "lucide-react";
 import { Input } from "@/app/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
-import type { PaymentMethod, User, Material, Order, CartItem, Project } from "@/types/domain";
+import type { PaymentMethod, User, Material, CartItem, Project } from "@/types/domain";
+import type { PlaceOrderInput } from "@/lib/api/orders";
+import type { ProjectInput } from "@/lib/api/projects";
+import { LocationPicker } from "@/features/profile/LocationPicker";
 import { fmt } from "@/lib/format";
-import { getStockStatus } from "@/lib/stock";
 
-export function ContractorCart({ cart, setCart, user, users, materials, setMaterials, orders, setOrders, projects, setProjects, setPage }: {
-  cart: CartItem[]; setCart: (c: CartItem[]) => void; user: User;
-  materials: Material[]; setMaterials: (materials: Material[]) => void;
-  users: User[];
-  orders: Order[]; setOrders: (o: Order[]) => void; projects: Project[]; setProjects: (projects: Project[]) => void; setPage: (p: string) => void;
+export function ContractorCart({ cart, setCart, user, materials, projects, onPlaceOrder, onCreateProject, setPage }: {
+  cart: CartItem[]; setCart: (c: CartItem[]) => void; user: User; materials: Material[]; projects: Project[];
+  onPlaceOrder: (input: PlaceOrderInput) => Promise<string[]>;
+  onCreateProject: (input: ProjectInput) => Promise<Project>;
+  setPage: (p: string) => void;
 }) {
-  const [selProject, setSelProject] = useState("");
+  const myProjects = projects.filter(p => p.contractorId === user.id && p.status !== "Completed");
+  const [selProject, setSelProject] = useState(() => (myProjects.find(p => p.isDefault) ?? myProjects[0])?.id ?? "");
   const [newProject, setNewProject] = useState({ name: "", location: "", district: "Kota Kinabalu", budget: "" });
+  const [newPin, setNewPin] = useState<{ lat?: number; lng?: number }>({});
   const [showNew, setShowNew] = useState(false);
-  const [purchaseOrderNo, setPurchaseOrderNo] = useState("PO-MBC-" + new Date().getFullYear());
+  const [purchaseOrderNo, setPurchaseOrderNo] = useState("PO-" + new Date().getFullYear() + "-");
   const [deliveryAddress, setDeliveryAddress] = useState(user.address || "");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Online Banking");
   const [stockError, setStockError] = useState("");
-  const myProjects = projects.filter(p => p.contractorId === user.id && p.status !== "Completed");
+  const [busy, setBusy] = useState(false);
   function updateQty(id: string, qty: number) {
     const material = materials.find(item => item.id === id);
     if (qty <= 0) setCart(cart.filter(c => c.material.id !== id));
@@ -28,93 +32,41 @@ export function ContractorCart({ cart, setCart, user, users, materials, setMater
       setStockError("");
     }
   }
-  const total = cart.reduce((s, c) => s + (materials.find(m => m.id === c.material.id)?.price ?? c.material.price) * c.qty, 0);
+  const current = (m: Material) => materials.find(x => x.id === m.id) ?? m;
+  // Estimate only: the database sets the final prices and delivery fees when the order is placed.
   const supplierBreakdown = Array.from(cart.reduce((groups, item) => {
-    const material = materials.find(candidate => candidate.id === item.material.id) || item.material;
-    const current = groups.get(material.supplier) || 0;
-    groups.set(material.supplier, current + material.price * item.qty);
+    const material = current(item.material);
+    const g = groups.get(material.supplier) ?? { items: 0, fee: material.supplierDeliveryFee ?? 0 };
+    groups.set(material.supplier, { ...g, items: g.items + material.price * item.qty });
     return groups;
-  }, new Map<string, number>()).entries());
-  function placeOrder() {
-    if (cart.length === 0) return;
-    if (!selProject && !showNew) { alert("Please select or create a project folder."); return; }
-    if (showNew && (!newProject.name.trim() || !newProject.location.trim() || Number(newProject.budget) <= 0)) {
-      alert("Please complete the new project name, location, and budget.");
-      return;
+  }, new Map<string, { items: number; fee: number }>()).entries());
+  const subtotal = supplierBreakdown.reduce((s, [, g]) => s + g.items, 0);
+  const deliveryTotal = supplierBreakdown.reduce((s, [, g]) => s + g.fee, 0);
+  const total = subtotal + deliveryTotal;
+
+  async function placeOrder() {
+    if (cart.length === 0 || busy) return;
+    setStockError("");
+    if (!showNew && !selProject) { setStockError("Choose a project folder for this order."); return; }
+    if (showNew && (!newProject.name.trim() || !newProject.location.trim() || !(Number(newProject.budget) > 0))) {
+      setStockError("Complete the new project's name, site location and budget."); return;
     }
-    if (!purchaseOrderNo.trim() || !deliveryAddress.trim()) { alert("Please complete the purchase order and delivery details."); return; }
-    const currentCart = cart.map(item => ({
-      ...item,
-      material: materials.find(material => material.id === item.material.id) || item.material,
-    }));
-    const unavailable = currentCart.filter(item => {
-      const current = materials.find(material => material.id === item.material.id);
-      return !current || current.qty < item.qty;
-    });
-    if (unavailable.length > 0) {
-      setStockError(unavailable.map(item => {
-        const available = materials.find(material => material.id === item.material.id)?.qty || 0;
-        return `${item.material.name}: ${available} ${item.material.unit} available`;
-      }).join(" · "));
-      return;
+    if (!purchaseOrderNo.trim() || !deliveryAddress.trim()) { setStockError("Enter the purchase order reference and delivery address."); return; }
+    setBusy(true);
+    try {
+      const projectId = showNew
+        ? (await onCreateProject({ name: newProject.name.trim(), location: newProject.location.trim(), district: newProject.district.trim() || "Kota Kinabalu",
+            budget: Number(newProject.budget), lat: newPin.lat, lng: newPin.lng })).id
+        : selProject;
+      await onPlaceOrder({ projectId, deliveryAddress: deliveryAddress.trim(), paymentMethod, poNumber: purchaseOrderNo.trim(),
+        items: cart.map(c => ({ materialId: c.material.id, qty: c.qty })) });
+      setCart([]);
+      setPage("c-orders");
+    } catch (e) {
+      setStockError(e instanceof Error ? e.message : "The order could not be placed.");
+    } finally {
+      setBusy(false);
     }
-    const existingProject = myProjects.find(p => p.id === selProject);
-    const projectId = showNew ? "p" + Date.now() : existingProject!.id;
-    const projectName = showNew ? newProject.name.trim() : existingProject!.name;
-    const procurementNumber = 1060 + orders.length;
-    const procurementId = "PR-" + procurementNumber;
-    const date = new Date();
-    const dueDate = new Date(date);
-    dueDate.setDate(date.getDate() + (paymentMethod === "Credit Terms (30 days)" ? 30 : 0));
-    const groups = new Map<string, CartItem[]>();
-    currentCart.forEach(item => {
-      const supplierId = item.material.supplierId || users.find(candidate =>
-        candidate.role === "supplier" && candidate.company === item.material.supplier
-      )?.id || "unknown";
-      groups.set(supplierId, [...(groups.get(supplierId) || []), item]);
-    });
-    const newOrders = Array.from(groups.entries()).map(([supplierId, items], index): Order => {
-      const supplierName = items[0].material.supplier;
-      const suffix = groups.size > 1 ? `-${index + 1}` : "";
-      const orderId = `ORD-${procurementNumber}${suffix}`;
-      const supplierTotal = items.reduce((sum, item) => sum + item.material.price * item.qty, 0);
-      return {
-        id: orderId, procurementId, supplierId, supplierName,
-        contractor: user.company, contractorId: user.id,
-        items: items.map(item => ({
-          materialId: item.material.id, supplierId, name: item.material.name,
-          qty: item.qty, unit: item.material.unit, price: item.material.price,
-        })),
-        total: supplierTotal, status: "Pending", date: date.toISOString().split("T")[0],
-        projectId, projectName,
-        invoiceNo: `INV-${date.getFullYear()}-${procurementNumber}${suffix}`,
-        purchaseOrderNo: `${purchaseOrderNo}${suffix}`, deliveryAddress, paymentMethod,
-        paymentStatus: paymentMethod === "Online Banking" ? "Paid" : paymentMethod === "Bank Transfer" ? "Pending verification" : "Unpaid",
-        dueDate: dueDate.toISOString().split("T")[0],
-      };
-    });
-    const orderedQuantities = new Map(currentCart.map(item => [item.material.id, item.qty]));
-    setMaterials(materials.map(material => {
-      const orderedQty = orderedQuantities.get(material.id);
-      if (!orderedQty) return material;
-      const qty = material.qty - orderedQty;
-      return { ...material, qty, status: getStockStatus(qty, material.minStock) };
-    }));
-    if (showNew) {
-      setProjects([...projects, {
-        id: projectId, name: projectName, location: newProject.location.trim(),
-        district: newProject.district.trim() || "Kota Kinabalu", status: "Active",
-        budget: Number(newProject.budget), spent: total, ordersCount: newOrders.length,
-        contractorId: user.id,
-      }]);
-    } else {
-      setProjects(projects.map(project => project.id === projectId ? {
-        ...project, spent: project.spent + total, ordersCount: project.ordersCount + newOrders.length,
-      } : project));
-    }
-    setOrders([...newOrders, ...orders]);
-    setCart([]);
-    setPage("c-orders");
   }
   if (cart.length === 0) {
     return (
@@ -161,14 +113,14 @@ export function ContractorCart({ cart, setCart, user, users, materials, setMater
       {stockError && (
         <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700">
           <AlertTriangle size={16} className="mt-0.5 flex-shrink-0" />
-          <div><p className="font-bold">Stock changed before confirmation</p><p className="text-xs mt-1">{stockError}</p></div>
+          <div><p className="font-bold">Order not placed</p><p className="text-xs mt-1">{stockError}</p></div>
         </div>
       )}
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
         <div className="flex items-center gap-2 mb-3"><Folder size={16} className="text-amber-600" /><h4 className="font-bold text-amber-900 text-sm">Link to Project Folder</h4><span className="text-xs text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full font-semibold">Required</span></div>
         <p className="text-xs text-amber-700 mb-3">Assign this order to a project for cost accounting purposes.</p>
         {!showNew && (
-          <select value={selProject} onChange={e => setSelProject(e.target.value)} className="w-full px-3 py-2 border border-amber-200 rounded-xl text-sm focus:outline-none bg-white mb-2">
+          <select id="cart-project" aria-label="Project folder" value={selProject} onChange={e => setSelProject(e.target.value)} className="w-full px-3 py-2 border border-amber-200 rounded-xl text-sm focus:outline-none bg-white mb-2">
             <option value="">Select a project...</option>
             {myProjects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
@@ -181,11 +133,12 @@ export function ContractorCart({ cart, setCart, user, users, materials, setMater
               className="col-span-2 w-full px-3 py-2 border border-amber-200 rounded-xl text-sm focus:outline-none bg-white" />
             <input value={newProject.district} onChange={e => setNewProject(project => ({ ...project, district: e.target.value }))} placeholder="District"
               className="w-full px-3 py-2 border border-amber-200 rounded-xl text-sm focus:outline-none bg-white" />
-            <input type="number" min="1" value={newProject.budget} onChange={e => setNewProject(project => ({ ...project, budget: e.target.value }))} placeholder="Budget (RM)"
+            <input type="number" min="1" aria-label="Budget (RM)" value={newProject.budget} onChange={e => setNewProject(project => ({ ...project, budget: e.target.value }))} placeholder="Budget (RM)"
               className="w-full px-3 py-2 border border-amber-200 rounded-xl text-sm focus:outline-none bg-white" />
           </div>
         )}
-        <button onClick={() => { setShowNew(v => !v); setSelProject(""); }} className="flex items-center gap-1.5 text-xs text-amber-700 font-bold hover:text-amber-900">
+        {showNew && <div className="mb-2"><LocationPicker value={newPin} onChange={p => setNewPin({ lat: p.lat, lng: p.lng })} /></div>}
+        <button onClick={() => { setShowNew(v => !v); setSelProject(showNew ? ((myProjects.find(p => p.isDefault) ?? myProjects[0])?.id ?? "") : ""); }} className="flex items-center gap-1.5 text-xs text-amber-700 font-bold hover:text-amber-900">
           <FolderPlus size={13} />{showNew ? "Use existing project" : "Create new project folder"}
         </button>
       </div>
@@ -201,27 +154,27 @@ export function ContractorCart({ cart, setCart, user, users, materials, setMater
               <span className="text-xs font-bold text-gray-600">Supplier payment split</span>
               <span className="text-xs text-gray-500">{supplierBreakdown.length} supplier{supplierBreakdown.length > 1 ? "s" : ""}</span>
             </div>
-            {supplierBreakdown.map(([supplierName, supplierTotal]) => (
+            {supplierBreakdown.map(([supplierName, g]) => (
               <div key={supplierName} className="flex items-center justify-between px-3 py-2.5 text-xs">
-                <span className="font-semibold text-gray-700">{supplierName}</span>
-                <span className="font-bold text-gray-900">{fmt(supplierTotal)}</span>
+                <span className="font-semibold text-gray-700">{supplierName}<span className="block font-normal text-gray-400">Delivery fee {fmt(g.fee)}</span></span>
+                <span className="font-bold text-gray-900">{fmt(g.items + g.fee)}</span>
               </div>
             ))}
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1.5">Purchase order reference</label>
-            <Input value={purchaseOrderNo} onChange={e => setPurchaseOrderNo(e.target.value)} placeholder="e.g. PO-MBC-2025-001" />
+            <label htmlFor="cart-po" className="block text-xs font-semibold text-gray-600 mb-1.5">Purchase order reference</label>
+            <Input id="cart-po" value={purchaseOrderNo} onChange={e => setPurchaseOrderNo(e.target.value)} placeholder="e.g. PO-MBC-2025-001" />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1.5">Delivery address</label>
-            <Input value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} placeholder="Project site delivery address" />
+            <label htmlFor="cart-address" className="block text-xs font-semibold text-gray-600 mb-1.5">Delivery address</label>
+            <Input id="cart-address" value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} placeholder="Project site delivery address" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1.5">Payment method</label>
             <Select value={paymentMethod} onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Payment method"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="Online Banking">Online Banking (demo instant payment)</SelectItem>
+                <SelectItem value="Online Banking">Online Banking (FPX, simulated)</SelectItem>
                 <SelectItem value="Bank Transfer">Bank Transfer (verification required)</SelectItem>
                 <SelectItem value="Credit Terms (30 days)">Credit Terms (30 days)</SelectItem>
               </SelectContent>
@@ -229,16 +182,16 @@ export function ContractorCart({ cart, setCart, user, users, materials, setMater
           </div>
           <div className="flex items-start gap-2 bg-slate-50 rounded-xl p-3 text-xs text-slate-600">
             <Landmark size={14} className="mt-0.5 flex-shrink-0" />
-            <span>{paymentMethod === "Online Banking" ? "This demo payment will be marked paid immediately." : paymentMethod === "Bank Transfer" ? "The supplier will verify the demo bank transfer." : "An invoice will be issued with a 30-day payment due date."}</span>
+            <span>{paymentMethod === "Online Banking" ? "Paid instantly (simulated FPX)." : paymentMethod === "Bank Transfer" ? "Upload your transfer slip from My Orders; the supplier verifies it before accepting." : "Due 30 days after ordering. The supplier can accept straight away."}</span>
           </div>
         </div>
       </div>
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
-        <div className="flex justify-between text-sm mb-2"><span className="text-gray-500">Subtotal</span><span className="font-semibold">{fmt(total)}</span></div>
-        <div className="flex justify-between text-sm mb-4"><span className="text-gray-500">Delivery</span><span className="text-green-600 font-semibold">To be confirmed</span></div>
+        <div className="flex justify-between text-sm mb-2"><span className="text-gray-500">Subtotal</span><span className="font-semibold">{fmt(subtotal)}</span></div>
+        <div className="flex justify-between text-sm mb-4"><span className="text-gray-500">Delivery fees</span><span className="font-semibold">{fmt(deliveryTotal)}</span></div>
         <div className="flex justify-between font-extrabold text-lg border-t border-gray-100 pt-4"><span>Total</span><span className="text-[#2C3E50]">{fmt(total)}</span></div>
-        <button onClick={placeOrder} className="w-full mt-4 py-3 bg-[#2C3E50] hover:bg-[#243342] text-white font-extrabold rounded-xl flex items-center justify-center gap-2 text-sm shadow-md">
-          <CheckCircle size={17} />Confirm Purchase &amp; Create Invoice
+        <button onClick={placeOrder} disabled={busy} className="w-full mt-4 py-3 bg-[#2C3E50] hover:bg-[#243342] text-white font-extrabold rounded-xl flex items-center justify-center gap-2 text-sm shadow-md disabled:opacity-60">
+          <CheckCircle size={17} />{busy ? "Placing order..." : <>Confirm Purchase &amp; Create Invoice</>}
         </button>
       </div>
     </div>

@@ -43,7 +43,7 @@ describe("toMaterial", () => {
       phone_number: "+6089", ssm_number: "2001", district: "Sandakan", category: null, flat_delivery_fee: 15,
     } as never);
     expect(m).toMatchObject({ supplier: "Sandakan Steel (dir)", supplierLat: 5.83, supplierLng: 118.11, supplierRating: 4.5,
-      supplierRatingCount: 2, supplierPhone: "+6089", supplierSsm: "2001" });
+      supplierRatingCount: 2, supplierPhone: "+6089", supplierSsm: "2001", supplierDeliveryFee: 15 });
   });
 
   it("keeps external image URLs and resolves storage paths", () => {
