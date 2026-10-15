@@ -756,8 +756,14 @@ export type Database = {
       }
     }
     Functions: {
+      accept_order: { Args: { p_order_id: number }; Returns: undefined }
       auth_role: { Args: never; Returns: string }
       can_see_order: { Args: { p_order_id: number }; Returns: boolean }
+      cancel_order: {
+        Args: { p_order_id: number; p_reason?: string }
+        Returns: undefined
+      }
+      confirm_delivery: { Args: { p_order_id: number }; Returns: undefined }
       is_active_user: { Args: never; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
       is_listable_supplier: {
@@ -765,8 +771,88 @@ export type Database = {
         Returns: boolean
       }
       is_trusted_write: { Args: never; Returns: boolean }
+      lock_order_for: {
+        Args: { p_order_id: number; p_role: string }
+        Returns: {
+          cancel_reason: string | null
+          contractor_company: string
+          contractor_id: string
+          contractor_phone: string | null
+          delivery_address: string
+          delivery_date: string | null
+          delivery_fee: number
+          driver_name: string | null
+          driver_phone: string | null
+          due_date: string | null
+          eta: string | null
+          invoice_number: string | null
+          order_date: string
+          order_id: number
+          order_status: string
+          payment_method: string
+          payment_status: string
+          po_number: string
+          procurement_id: number | null
+          project_id: number
+          project_name: string
+          quote_id: number | null
+          supplier_company: string
+          supplier_id: string
+          supplier_phone: string | null
+          supplier_ssm_number: string | null
+          total_amount: number
+          vehicle_no: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      log_order_status: {
+        Args: { p_order_id: number; p_status: string }
+        Returns: undefined
+      }
+      place_order: {
+        Args: {
+          p_delivery_address: string
+          p_items: Json
+          p_payment_method: string
+          p_po_number: string
+          p_project_id: number
+        }
+        Returns: {
+          order_ids: number[]
+          procurement_id: number
+        }[]
+      }
+      rate_order: {
+        Args: { p_comment?: string; p_order_id: number; p_score: number }
+        Returns: undefined
+      }
+      record_payment: { Args: { p_order_id: number }; Returns: undefined }
+      review_payment: {
+        Args: { p_approve: boolean; p_order_id: number; p_reason?: string }
+        Returns: undefined
+      }
       review_ssm: {
         Args: { p_approve: boolean; p_reason?: string; p_supplier_id: string }
+        Returns: undefined
+      }
+      ship_order: {
+        Args: {
+          p_delivery_date: string
+          p_driver_name: string
+          p_driver_phone: string
+          p_eta?: string
+          p_order_id: number
+          p_vehicle_no: string
+        }
+        Returns: undefined
+      }
+      submit_payment_slip: {
+        Args: { p_order_id: number; p_slip_path: string }
         Returns: undefined
       }
       submit_ssm: {
