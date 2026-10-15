@@ -31,7 +31,7 @@ function Inventory() {
     update: async (id, patch, photo) => { await updateMaterial(id, { ...patch, ...(await withPhoto(photo)) }); await refreshMaterials(); },
     remove: async id => { await deleteMaterial(id); await refreshMaterials(); },
   };
-  return <SupplierInventory materials={materials} user={currentUser!} actions={actions} />;
+  return <SupplierInventory materials={materials} user={currentUser!} actions={actions} initialSearch={useSearchParams()[0].get("q") ?? ""} />;
 }
 function Fulfillment() {
   const { orders, currentUser, refreshOrders, refreshMaterials } = useAppState();

@@ -32,7 +32,7 @@ function useDirectoryHours() {
 function Catalog() {
   const { materials, cart, setCart, compareList, setCompareList, projects, currentUser } = useAppState();
   return <ContractorCatalog materials={materials} cart={cart} setCart={setCart} compareList={compareList} setCompareList={setCompareList}
-    setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} />;
+    setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} initialSearch={useSearchParams()[0].get("q") ?? ""} />;
 }
 function Compare() {
   const { materials, compareList, setCompareList, cart, setCart, projects, currentUser } = useAppState();

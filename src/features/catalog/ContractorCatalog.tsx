@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Package, Search, Plus, CheckCircle, Building2, Filter, Scale } from "lucide-react";
 import type { Project } from "@/types/domain";
 import type { WeeklyHours } from "@/lib/hours";
@@ -12,15 +12,16 @@ import { StockBadge, DistrictBadge } from "@/components/badges";
 
 type SortBy = "Relevance" | "Nearest" | "Price low to high";
 
-export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage, projects, hours, userId }: {
+export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage, projects, hours, userId, initialSearch = "" }: {
   materials: Material[]; cart: CartItem[]; setCart: (c: CartItem[]) => void;
   compareList: string[]; setCompareList: (l: string[]) => void; setPage: (p: string) => void;
-  projects: Project[]; hours: Map<string, WeeklyHours>; userId: string;
+  projects: Project[]; hours: Map<string, WeeklyHours>; userId: string; initialSearch?: string;
 }) {
   const { project, choose, distanceTo } = useDistanceFrom(projects, userId);
   const [sortBy, setSortBy] = useState<SortBy>("Relevance");
   const [infoFor, setInfoFor] = useState<Material | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
+  useEffect(() => setSearch(initialSearch), [initialSearch]);
   const [catFilter, setCatFilter] = useState("All");
   const [supFilter, setSupFilter] = useState("All");
   const [distFilter, setDistFilter] = useState("All");

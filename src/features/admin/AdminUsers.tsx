@@ -1,10 +1,11 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Search, UserCheck, UserX } from "lucide-react";
 import type { Role, User } from "@/types/domain";
 import { SSMBadge } from "@/components/badges";
 
-export function AdminUsers({ users, setUsers }: { users: User[]; setUsers: (u: User[]) => void }) {
-  const [search, setSearch] = useState("");
+export function AdminUsers({ users, setUsers, initialSearch = "" }: { users: User[]; setUsers: (u: User[]) => void; initialSearch?: string }) {
+  const [search, setSearch] = useState(initialSearch);
+  useEffect(() => setSearch(initialSearch), [initialSearch]);
   const [roleFilter, setRoleFilter] = useState<"all" | Role>("all");
   const filtered = useMemo(() => users.filter(u => {
     const ms = u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase()) || u.company.toLowerCase().includes(search.toLowerCase());

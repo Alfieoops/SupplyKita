@@ -4,6 +4,13 @@ import { useAppState } from "@/app/state/AppState";
 import { NotificationBell } from "./NotificationBell";
 import type { User } from "@/types/domain";
 
+// Where the top-bar search sends each role.
+const SEARCH = {
+  contractor: { path: "/contractor/catalog", placeholder: "Search materials..." },
+  supplier: { path: "/supplier/inventory", placeholder: "Search your inventory..." },
+  admin: { path: "/admin/users", placeholder: "Search users..." },
+} as const;
+
 export function TopBar({ title, user, cartCount, setPage, onMenu }: { title: string; user: User; cartCount: number; setPage: (p: string) => void; onMenu: () => void }) {
   const { notifications, markRead } = useAppState();
   const navigate = useNavigate();
@@ -14,7 +21,12 @@ export function TopBar({ title, user, cartCount, setPage, onMenu }: { title: str
       <div className="flex-1" />
       <div className="relative hidden md:flex items-center">
         <Search size={14} className="absolute left-3 text-gray-400" />
-        <input placeholder="Search materials, orders..." className="pl-8 pr-3 py-1.5 text-sm bg-[#F4F7F6] border border-gray-200 rounded-lg w-52 focus:outline-none" />
+        <input type="search" aria-label="Search" placeholder={SEARCH[user.role].placeholder}
+          onKeyDown={e => {
+            const q = e.currentTarget.value.trim();
+            if (e.key === "Enter" && q) navigate(`${SEARCH[user.role].path}?q=${encodeURIComponent(q)}`);
+          }}
+          className="pl-8 pr-3 py-1.5 text-sm bg-[#F4F7F6] border border-gray-200 rounded-lg w-52 focus:outline-none" />
       </div>
       <NotificationBell notifications={notifications} onMarkRead={ids => { markRead(ids).catch(() => {}); }}
         onOpen={n => { if (!n.readAt) markRead([n.id]).catch(() => {}); if (n.link) navigate(n.link); }} />
