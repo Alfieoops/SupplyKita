@@ -10,7 +10,7 @@ const NAV: Record<"Supplier" | "Contractor" | "Admin", PageId[]> = {
 const quickLogin = (page: Page, role: keyof typeof NAV) =>
   page.getByRole("button", { name: role, exact: true }).click();
 
-// Client-side navigation: a full page.goto would reload and drop the in-memory login.
+// Client-side navigation without a reload (used to reach /login while signed in).
 const pushPath = (page: Page, path: string) =>
   page.evaluate(p => { history.pushState({}, "", p); dispatchEvent(new PopStateEvent("popstate")); }, path);
 
@@ -30,8 +30,18 @@ test("contractor cannot open admin pages", async ({ page }) => {
   await page.goto("/");
   await quickLogin(page, "Contractor");
   await expect(page).toHaveURL("/contractor");
-  await pushPath(page, "/admin/users");
+  await page.goto("/admin/users");
   await expect(page).toHaveURL("/contractor");
+});
+
+test("session survives reload", async ({ page }) => {
+  await page.goto("/");
+  await quickLogin(page, "Supplier");
+  await expect(page).toHaveURL("/supplier");
+  await page.goto("/supplier/inventory");
+  await page.reload();
+  await expect(page).toHaveURL("/supplier/inventory");
+  await expect(page.locator("header h1")).toHaveText("Inventory Command Center");
 });
 
 test("deep link survives login", async ({ page }) => {

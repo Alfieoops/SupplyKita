@@ -1,5 +1,7 @@
 import type { RouteObject } from "react-router";
+import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
+import { setUserStatus } from "@/lib/api/users";
 import { AdminDashboard } from "@/features/dashboard/AdminDashboard";
 import { AdminVerification } from "@/features/ssm/AdminVerification";
 import { AdminUsers } from "@/features/admin/AdminUsers";
@@ -14,8 +16,14 @@ function Verification() {
   return <AdminVerification users={users} setUsers={setUsers} />;
 }
 function Users() {
-  const { users, setUsers } = useAppState();
-  return <AdminUsers users={users} setUsers={setUsers} />;
+  const { users, setUsers, refreshUsers } = useAppState();
+  // AdminUsers hands back the whole list; persist the one account whose status changed.
+  async function save(next: User[]) {
+    const changed = next.find(n => users.find(u => u.id === n.id)?.status !== n.status);
+    setUsers(next);
+    if (changed) { await setUserStatus(changed.id, changed.status); await refreshUsers(); }
+  }
+  return <AdminUsers users={users} setUsers={save} />;
 }
 function Reports() {
   const { orders } = useAppState();

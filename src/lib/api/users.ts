@@ -3,7 +3,8 @@ import { supabase } from "@/lib/supabase";
 import { check } from "./errors";
 import { toUser, type UserWithRole } from "./mappers";
 
-const USER_SELECT = "*, suppliers(*), contractors(*), admins(*)";
+// suppliers links to users twice (supplier_id and ssm_reviewed_by), so name the join.
+const USER_SELECT = "*, suppliers!suppliers_supplier_id_fkey(*), contractors(*), admins(*)";
 
 // RLS decides the rows: admins see everyone, other users see themselves.
 export async function listUsers(): Promise<User[]> {
