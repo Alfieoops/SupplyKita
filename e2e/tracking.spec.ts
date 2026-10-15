@@ -1,9 +1,6 @@
-import { execSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 
-// Uses seeded order ORD-1039 (Shipped, Hill Top Renovation) and restores the seed afterwards.
-test.afterAll(() => { execSync("npm run db:seed", { stdio: "ignore" }); });
-
+// Uses seeded order ORD-1039 (Shipped, Hill Top Renovation); global setup re-seeds it each run.
 test("contractor sees the driver, confirms delivery and rates", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email address").fill("contractor3@supplykita.com");

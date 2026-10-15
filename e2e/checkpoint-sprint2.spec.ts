@@ -1,12 +1,9 @@
-import { execSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
 import { asUser } from "./db";
 
 const fixture = (name: string) => new URL(`./fixtures/${name}`, import.meta.url).pathname;
 const po = `E2E-CP2-${Date.now()}`;
 
-// Put stock and orders back the way the seed defines them.
-test.afterAll(() => { execSync("npm run db:clean-tests && npm run db:seed", { stdio: "ignore" }); });
 
 async function login(page: Page, role: "Supplier" | "Contractor") {
   if (await page.getByRole("button", { name: "Sign Out" }).isVisible()) {

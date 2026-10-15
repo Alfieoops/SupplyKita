@@ -365,8 +365,12 @@ insert into public.order_status_history (order_id, status, changed_by, changed_a
 insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1033, 'Shipped', '00000000-0000-0000-0000-000000000001', (now() - interval '8 days') + interval '2 days');
 insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1033, 'Delivered', '00000000-0000-0000-0000-000000000002', (now() - interval '8 days') + interval '3 days');
 insert into public.payments (order_id, method, amount, status, created_at) values (1033, 'Online Banking', 1260, 'Verified', (now() - interval '8 days'));
-select setval(pg_get_serial_sequence('public.projects', 'project_id'), greatest((select max(project_id) from public.projects), 999));
-select setval(pg_get_serial_sequence('public.procurements', 'procurement_id'), greatest((select max(procurement_id) from public.procurements), 999));
-select setval(pg_get_serial_sequence('public.orders', 'order_id'), greatest((select max(order_id) from public.orders), 999));
-select setval(pg_get_serial_sequence('public.materials', 'material_id'), greatest((select max(material_id) from public.materials), 999));
+select setval(pg_get_serial_sequence('public.projects', 'project_id'), greatest((select max(project_id) from public.projects), 999,
+  coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.projects', 'project_id'), '.', 2)), 0)));
+select setval(pg_get_serial_sequence('public.procurements', 'procurement_id'), greatest((select max(procurement_id) from public.procurements), 999,
+  coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.procurements', 'procurement_id'), '.', 2)), 0)));
+select setval(pg_get_serial_sequence('public.orders', 'order_id'), greatest((select max(order_id) from public.orders), 999,
+  coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.orders', 'order_id'), '.', 2)), 0)));
+select setval(pg_get_serial_sequence('public.materials', 'material_id'), greatest((select max(material_id) from public.materials), 999,
+  coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.materials', 'material_id'), '.', 2)), 0)));
 commit;

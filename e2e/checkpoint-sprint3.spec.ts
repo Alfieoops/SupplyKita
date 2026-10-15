@@ -1,9 +1,7 @@
-import { execSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import { fmt } from "../src/lib/format";
 import { asUser } from "./db";
 
-test.afterAll(() => { execSync("npm run db:clean-tests && npm run db:seed", { stdio: "ignore" }); });
 
 test("an accepted order shows up in the supplier's revenue and both bells", async ({ page }) => {
   test.setTimeout(90_000);

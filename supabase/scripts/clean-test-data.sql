@@ -6,3 +6,7 @@ delete from public.orders where po_number like 'E2E-%';
 --    projects, opening hours, materials, orders and ratings go with them through ON DELETE CASCADE.
 --    Files they uploaded stay in Storage: Supabase does not allow deleting storage rows from SQL.
 delete from auth.users where email like '%@test.supplykita.dev';
+-- 3. Notifications about orders that no longer exist (their links would lead nowhere).
+delete from public.notifications n
+where n.link ~ 'order=ORD-[0-9]+'
+  and not exists (select 1 from public.orders o where o.order_id = substring(n.link from 'order=ORD-([0-9]+)')::bigint);
