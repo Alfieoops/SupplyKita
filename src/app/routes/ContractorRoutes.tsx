@@ -13,6 +13,9 @@ import { ContractorOrders, type ContractorOrderActions } from "@/features/orders
 import { RatingModal } from "@/features/orders/RatingModal";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { usePageNav } from "./usePageNav";
+import { getContractorReport } from "@/lib/api/reports";
+import { useReport } from "@/features/reports/useReport";
+import { ContractorReports } from "@/features/reports/ContractorReports";
 
 function Dashboard() {
   const { orders, currentUser, projects, refreshOrders } = useAppState();
@@ -73,6 +76,11 @@ function Invoices() {
   return <InvoicesPage orders={orders} user={currentUser!} setPage={usePageNav()} />;
 }
 
+function Reports() {
+  const r = useReport(getContractorReport);
+  return <ContractorReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
+}
+
 export const contractorRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
   { path: "catalog", element: <Catalog /> },
@@ -80,4 +88,5 @@ export const contractorRoutes: RouteObject[] = [
   { path: "cart", element: <Cart /> },
   { path: "orders", element: <Orders /> },
   { path: "invoices", element: <Invoices /> },
+  { path: "reports", element: <Reports /> },
 ];

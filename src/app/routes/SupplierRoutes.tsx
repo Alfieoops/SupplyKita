@@ -13,6 +13,9 @@ import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { SupplierSSM } from "@/features/ssm/SupplierSSM";
 import { SupplierProfile } from "@/features/profile/SupplierProfile";
 import { usePageNav } from "./usePageNav";
+import { getSupplierReport } from "@/lib/api/reports";
+import { useReport } from "@/features/reports/useReport";
+import { SupplierReports } from "@/features/reports/SupplierReports";
 import { submitSsm } from "@/lib/api/ssm";
 
 function Dashboard() {
@@ -63,11 +66,17 @@ function Profile() {
   );
 }
 
+function Reports() {
+  const r = useReport(getSupplierReport);
+  return <SupplierReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
+}
+
 export const supplierRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
   { path: "inventory", element: <Inventory /> },
   { path: "fulfillment", element: <Fulfillment /> },
   { path: "invoices", element: <Invoices /> },
+  { path: "reports", element: <Reports /> },
   { path: "ssm", element: <SSM /> },
   { path: "profile", element: <Profile /> },
 ];

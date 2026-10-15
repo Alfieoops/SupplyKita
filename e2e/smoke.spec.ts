@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { PAGE_PATHS, PAGE_TITLES, type PageId } from "../src/app/routes/paths";
 
 const NAV: Record<"Supplier" | "Contractor" | "Admin", PageId[]> = {
-  Supplier: ["s-dashboard", "s-inventory", "s-fulfillment", "s-invoices", "s-ssm", "s-profile"],
-  Contractor: ["c-dashboard", "c-catalog", "c-compare", "c-cart", "c-orders", "c-invoices"],
+  Supplier: ["s-dashboard", "s-inventory", "s-fulfillment", "s-invoices", "s-reports", "s-ssm", "s-profile"],
+  Contractor: ["c-dashboard", "c-catalog", "c-compare", "c-cart", "c-orders", "c-invoices", "c-reports"],
   Admin: ["a-dashboard", "a-verification", "a-users", "a-reports"],
 };
 
