@@ -6,3 +6,7 @@ Web-based material supply management system connecting construction suppliers an
 - `npm test`: unit tests (Vitest)
 - `npm run e2e`: browser tests (Playwright)
 - `npm run typecheck`: TypeScript check
+- `npm run test:db`: database tests against the linked Supabase project (creates `@test.supplykita.dev` accounts)
+- `npm run db:push` / `npm run db:types`: apply migrations / regenerate `src/types/database.ts`
+- `npm run db:seed`: (re)apply demo accounts and materials from `src/app/state/seed.ts`
+- `npm run db:clean-tests`: delete all `@test.supplykita.dev` accounts and their data

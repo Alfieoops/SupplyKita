@@ -13,7 +13,8 @@
     "test:db": "vitest run --project db",
     "db:push": "supabase db push",
     "db:types": "supabase gen types typescript --linked > src/types/database.ts",
-    "db:seed": "tsx scripts/gen-seed.ts && supabase db query --linked -f supabase/seed.sql > /dev/null && echo Seeded"
+    "db:seed": "tsx scripts/gen-seed.ts && supabase db query --linked -f supabase/seed.sql > /dev/null && echo Seeded",
+    "db:clean-tests": "supabase db query --linked -f supabase/scripts/clean-test-data.sql > /dev/null && echo 'Removed test accounts (@test.supplykita.dev)'"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "1.2.3",
