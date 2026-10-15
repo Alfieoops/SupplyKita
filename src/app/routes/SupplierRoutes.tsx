@@ -1,4 +1,8 @@
+import { useEffect, useState } from "react";
 import type { RouteObject } from "react-router";
+import type { WeeklyHours } from "@/lib/hours";
+import { getHours, saveHours } from "@/lib/api/hours";
+import { updateSupplierProfile } from "@/lib/api/users";
 import { useAppState } from "@/app/state/AppState";
 import { SupplierDashboard } from "@/features/dashboard/SupplierDashboard";
 import { SupplierInventory } from "@/features/inventory/SupplierInventory";
@@ -30,8 +34,15 @@ function SSM() {
   return <SupplierSSM user={currentUser!} onSubmit={async (regNo, file) => { await submitSsm(regNo, file); await refreshUsers(); }} />;
 }
 function Profile() {
-  const { currentUser, users, setUsers } = useAppState();
-  return <SupplierProfile user={currentUser!} users={users} setUsers={setUsers} />;
+  const { currentUser, refreshUsers } = useAppState();
+  const [hours, setHours] = useState<WeeklyHours | null>(null);
+  const userId = currentUser!.id;
+  useEffect(() => { getHours(userId).then(setHours); }, [userId]);
+  return (
+    <SupplierProfile user={currentUser!} hours={hours}
+      onSave={async patch => { await updateSupplierProfile(userId, patch); await refreshUsers(); }}
+      onSaveHours={async week => { await saveHours(week); setHours(week); }} />
+  );
 }
 
 export const supplierRoutes: RouteObject[] = [

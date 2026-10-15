@@ -13,6 +13,7 @@ export interface User {
   phone?: string; address?: string; category?: string;
   ssmStatus?: SSMStatus; ssmRegNo?: string; ssmUploadDate?: string;
   ssmDocPath?: string; ssmRejectReason?: string;
+  district?: string; lat?: number; lng?: number; flatDeliveryFee?: number;
 }
 
 export interface Material {

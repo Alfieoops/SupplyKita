@@ -30,6 +30,10 @@ export function toUser(row: UserWithRole): User {
     ssmUploadDate: s?.ssm_submitted_at ? s.ssm_submitted_at.slice(0, 10) : undefined,
     ssmDocPath: s?.ssm_doc_path ?? undefined,
     ssmRejectReason: s?.ssm_reject_reason ?? undefined,
+    district: s?.district ?? c?.district ?? undefined,
+    lat: s?.lat ?? undefined,
+    lng: s?.lng ?? undefined,
+    flatDeliveryFee: s?.flat_delivery_fee != null ? Number(s.flat_delivery_fee) : undefined,
   };
 }
 
