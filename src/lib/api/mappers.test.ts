@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { toMaterial, toUser } from "./mappers";
+
+const baseUser = { user_id: "u-4", username: "Rozita Hassan", email: "s2@x.com", phone_number: "+6088", status: "Active", created_at: "2024-01-01T00:00:00Z" };
+
+describe("toUser", () => {
+  it("maps a pending supplier", () => {
+    const u = toUser({
+      ...baseUser, role: "supplier",
+      suppliers: { supplier_id: "u-4", company_name: "Sabah Cement Trading", ssm_number: "2005", business_address: "Kota Belud",
+        verify_status: "Pending", ssm_submitted_at: "2024-01-10T00:00:00+00:00", category: null } as never,
+    });
+    expect(u).toMatchObject({ id: "u-4", name: "Rozita Hassan", company: "Sabah Cement Trading", role: "supplier",
+      ssmStatus: "Pending", ssmRegNo: "2005", ssmUploadDate: "2024-01-10", address: "Kota Belud", phone: "+6088" });
+  });
+
+  it("gives admins the platform company name", () => {
+    const u = toUser({ ...baseUser, role: "admin", admins: { admin_id: "u-4", full_name: "Nurul" } as never });
+    expect(u.company).toBe("SupplyKita Sdn Bhd");
+  });
+
+  it("reads a contractor's office address", () => {
+    const u = toUser({ ...baseUser, role: "contractor", contractors: [{ company_name: "Maju Bina", office_address: "KK" }] as never });
+    expect(u).toMatchObject({ company: "Maju Bina", address: "KK" });
+  });
+});
+
+describe("toMaterial", () => {
+  const row = { material_id: 2, supplier_id: "u-6", name: "Steel Rebar 12mm", category: "Steel", unit_price: 28, stock_level: 45,
+    uom: "length", min_stock: 100, district: "Sandakan", image_path: "https://images.example/rebar.jpg", is_active: true,
+    description: null, grade: null, weight: null, created_at: "", suppliers: { company_name: "Sandakan Steel" } };
+
+  it("computes status and string id", () => {
+    expect(toMaterial(row as never)).toMatchObject({ id: "2", qty: 45, unit: "length", price: 28, status: "Low",
+      supplier: "Sandakan Steel", supplierId: "u-6", minStock: 100 });
+  });
+
+  it("keeps external image URLs and resolves storage paths", () => {
+    expect(toMaterial(row as never).image).toBe("https://images.example/rebar.jpg");
+    expect(toMaterial({ ...row, image_path: "u-6/a.png" } as never).image).toMatch(/\/storage\/v1\/object\/public\/material-images\/u-6\/a\.png$/);
+  });
+});
