@@ -2,10 +2,19 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import type { Order } from "@/types/domain";
 
-export function RatingModal({ orderId, onClose, onSubmit }: { orderId: string; onClose: () => void; onSubmit: (rating: number, comment: string) => void }) {
+export function RatingModal({ orderId, onClose, onSubmit }: { orderId: string; onClose: () => void; onSubmit: (rating: number, comment: string) => Promise<void> | void }) {
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [comment, setComment] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  async function submit() {
+    if (rating === 0 || saving) return;
+    setSaving(true); setError("");
+    try { await onSubmit(rating, comment); }
+    catch (e) { setError(e instanceof Error ? e.message : "Your rating could not be saved."); }
+    finally { setSaving(false); }
+  }
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm">
@@ -33,11 +42,12 @@ export function RatingModal({ orderId, onClose, onSubmit }: { orderId: string; o
             <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} placeholder="Share your experience with this supplier..."
               className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none resize-none" />
           </div>
+          {error && <p className="text-sm text-red-600 text-center">{error}</p>}
           <div className="flex gap-3">
             <button onClick={onClose} className="flex-1 py-2.5 border border-gray-200 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors">Skip</button>
-            <button onClick={() => { if (rating > 0) onSubmit(rating, comment); }} disabled={rating === 0}
+            <button onClick={submit} disabled={rating === 0 || saving}
               className="flex-1 py-2.5 bg-[#2C3E50] text-white text-sm font-semibold rounded-xl hover:bg-[#243342] transition-colors disabled:opacity-40">
-              Submit Rating
+              {saving ? "Saving..." : "Submit Rating"}
             </button>
           </div>
         </div>
