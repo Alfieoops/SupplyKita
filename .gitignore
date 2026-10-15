@@ -20,3 +20,10 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Local
+.superpowers/
+test-results/
+playwright-report/
+.claude/settings.local.json
+.playwright-mcp/

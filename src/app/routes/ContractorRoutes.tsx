@@ -1,0 +1,56 @@
+import { useState } from "react";
+import type { RouteObject } from "react-router";
+import { useAppState } from "@/app/state/AppState";
+import { ContractorDashboard } from "@/features/dashboard/ContractorDashboard";
+import { ContractorCatalog } from "@/features/catalog/ContractorCatalog";
+import { ContractorCompare } from "@/features/catalog/ContractorCompare";
+import { ContractorCart } from "@/features/cart/ContractorCart";
+import { ContractorOrders } from "@/features/orders/ContractorOrders";
+import { RatingModal } from "@/features/orders/RatingModal";
+import { InvoicesPage } from "@/features/invoices/InvoicesPage";
+import { usePageNav } from "./usePageNav";
+
+function Dashboard() {
+  const { orders, currentUser, projects, setProjects } = useAppState();
+  return <ContractorDashboard orders={orders} user={currentUser!} projects={projects} setProjects={setProjects} setPage={usePageNav()} />;
+}
+function Catalog() {
+  const { materials, cart, setCart, compareList, setCompareList } = useAppState();
+  return <ContractorCatalog materials={materials} cart={cart} setCart={setCart} compareList={compareList} setCompareList={setCompareList} setPage={usePageNav()} />;
+}
+function Compare() {
+  const { materials, compareList, setCompareList, cart, setCart } = useAppState();
+  return <ContractorCompare materials={materials} compareList={compareList} setCompareList={setCompareList} cart={cart} setCart={setCart} setPage={usePageNav()} />;
+}
+function Cart() {
+  const s = useAppState();
+  return <ContractorCart cart={s.cart} setCart={s.setCart} user={s.currentUser!} users={s.users} materials={s.materials} setMaterials={s.setMaterials}
+    orders={s.orders} setOrders={s.setOrders} projects={s.projects} setProjects={s.setProjects} setPage={usePageNav()} />;
+}
+function Orders() {
+  const s = useAppState();
+  const [ratingOrderId, setRatingOrderId] = useState<string | null>(null);
+  return (
+    <>
+      <ContractorOrders orders={s.orders} user={s.currentUser!} materials={s.materials} setMaterials={s.setMaterials}
+        projects={s.projects} setProjects={s.setProjects} setOrders={s.setOrders} onRate={setRatingOrderId} />
+      {ratingOrderId && (
+        <RatingModal orderId={ratingOrderId} onClose={() => setRatingOrderId(null)}
+          onSubmit={(r, c) => { s.rateOrder(ratingOrderId, r, c); setRatingOrderId(null); }} />
+      )}
+    </>
+  );
+}
+function Invoices() {
+  const { orders, materials, users, currentUser, setOrders } = useAppState();
+  return <InvoicesPage orders={orders} materials={materials} users={users} user={currentUser!} setOrders={setOrders} />;
+}
+
+export const contractorRoutes: RouteObject[] = [
+  { index: true, element: <Dashboard /> },
+  { path: "catalog", element: <Catalog /> },
+  { path: "compare", element: <Compare /> },
+  { path: "cart", element: <Cart /> },
+  { path: "orders", element: <Orders /> },
+  { path: "invoices", element: <Invoices /> },
+];
