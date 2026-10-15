@@ -12,7 +12,7 @@ describe("AppState", () => {
     let err: string | null = "unset";
     act(() => { err = result.current.login("supplier@supplykita.com", "demo123"); });
     expect(err).toBeNull();
-    expect(result.current.currentUser?.id).toBe("u1");
+    expect(result.current.currentUser?.id).toBe("00000000-0000-0000-0000-000000000001");
   });
 
   it("rejects a wrong password", () => {
@@ -29,14 +29,14 @@ describe("AppState", () => {
   it("returns the live user after the users list changes", () => {
     const { result } = setup();
     act(() => { result.current.login("supplier@supplykita.com", "demo123"); });
-    act(() => { result.current.setUsers(result.current.users.map(u => u.id === "u1" ? { ...u, name: "Renamed" } : u)); });
+    act(() => { result.current.setUsers(result.current.users.map(u => u.id === "00000000-0000-0000-0000-000000000001" ? { ...u, name: "Renamed" } : u)); });
     expect(result.current.currentUser?.name).toBe("Renamed");
   });
 
   it("clears the cart and compare list on logout", () => {
     const { result } = setup();
     act(() => { result.current.login("contractor@supplykita.com", "demo123"); });
-    act(() => { result.current.setCart([{ material: result.current.materials[0], qty: 1 }]); result.current.setCompareList(["m1"]); });
+    act(() => { result.current.setCart([{ material: result.current.materials[0], qty: 1 }]); result.current.setCompareList(["1"]); });
     act(() => { result.current.logout(); });
     expect(result.current.cart).toEqual([]);
     expect(result.current.compareList).toEqual([]);

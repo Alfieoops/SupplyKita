@@ -22,9 +22,16 @@ export async function signUpFresh(role: "supplier" | "contractor") {
   return { client, userId: data.user!.id, email };
 }
 
-export async function signInAs(email: string, password = "demo123") {
-  const client = newClient();
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-  return client;
+// Supabase rate-limits sign-ins, so each demo account signs in once per test file.
+const signedIn = new Map<string, Promise<SupabaseClient<Database>>>();
+export function signInAs(email: string, password = "demo123"): Promise<SupabaseClient<Database>> {
+  if (!signedIn.has(email)) {
+    signedIn.set(email, (async () => {
+      const client = newClient();
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) { signedIn.delete(email); throw error; }
+      return client;
+    })());
+  }
+  return signedIn.get(email)!;
 }

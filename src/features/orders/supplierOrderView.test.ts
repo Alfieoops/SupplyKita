@@ -3,7 +3,7 @@ import { getSupplierOrderView } from "./supplierOrderView";
 import { INITIAL_MATERIALS, INITIAL_ORDERS, INITIAL_USERS } from "@/app/state/seed";
 
 describe("getSupplierOrderView", () => {
-  const u1 = INITIAL_USERS.find(u => u.id === "u1")!;
+  const u1 = INITIAL_USERS.find(u => u.id === "00000000-0000-0000-0000-000000000001")!;
 
   it("returns only the supplier's own orders", () => {
     const view = getSupplierOrderView(INITIAL_ORDERS, INITIAL_MATERIALS, u1);
