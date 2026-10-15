@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getAdminReport, type AdminReport } from "@/lib/api/reports";
+import { useReport } from "@/features/reports/useReport";
 import type { RouteObject } from "react-router";
 import { AlertTriangle } from "lucide-react";
 import type { User } from "@/types/domain";
@@ -11,8 +13,10 @@ import { AdminUsers } from "@/features/admin/AdminUsers";
 import { AdminReports } from "@/features/reports/AdminReports";
 
 function Dashboard() {
-  const { users, orders } = useAppState();
-  return <AdminDashboard users={users} orders={orders} />;
+  const { users } = useAppState();
+  const [report, setReport] = useState<AdminReport | null>(null);
+  useEffect(() => { getAdminReport({ from: null, to: null }).then(setReport).catch(() => setReport(null)); }, []);
+  return <AdminDashboard users={users} report={report} />;
 }
 function Verification() {
   const { users, refreshUsers } = useAppState();
@@ -44,8 +48,8 @@ function Users() {
   );
 }
 function Reports() {
-  const { orders } = useAppState();
-  return <AdminReports orders={orders} />;
+  const r = useReport(getAdminReport);
+  return <AdminReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
 }
 
 export const adminRoutes: RouteObject[] = [
