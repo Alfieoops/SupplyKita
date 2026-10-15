@@ -1109,6 +1109,19 @@ export type Database = {
       }
       is_seeding: { Args: never; Returns: boolean }
       is_trusted_write: { Args: never; Returns: boolean }
+      list_conversations: {
+        Args: never
+        Returns: {
+          contractor_company: string
+          contractor_id: string
+          conversation_id: number
+          last_body: string
+          last_message_at: string
+          supplier_company: string
+          supplier_id: string
+          unread: number
+        }[]
+      }
       lock_order_for: {
         Args: { p_order_id: number; p_role: string }
         Returns: {

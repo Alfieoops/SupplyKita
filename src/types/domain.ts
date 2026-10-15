@@ -54,3 +54,20 @@ export interface Project {
   ordersCount: number; contractorId: string;
   lat?: number; lng?: number; isDefault?: boolean;
 }
+
+export interface Conversation {
+  id: string; supplierId: string; contractorId: string; otherParty: string;
+  lastMessageAt?: string; lastBody?: string; unread: number;
+}
+export interface Message {
+  id: string; conversationId: string; senderId?: string; kind: "text" | "quote" | "order_event"; body?: string;
+  attachmentPath?: string; quoteId?: string; orderId?: string; readAt?: string; createdAt: string;
+}
+export type QuoteStatus = "requested" | "offered" | "countered" | "accepted" | "declined" | "expired";
+export interface QuoteLine { materialId: string; name: string; uom: string; quantity: number; unitPrice?: number; targetPrice?: number }
+export interface QuoteRevision { round: number; proposedBy: string; items: QuoteLine[]; deliveryFee?: number; leadTimeDays?: number; note?: string; createdAt: string }
+export interface Quote {
+  id: string; conversationId: string; supplierId: string; contractorId: string; projectId: string; deliveryAddress: string;
+  paymentMethod: PaymentMethod; status: QuoteStatus; neededBy?: string; validUntil?: string; orderId?: string;
+  revisions: QuoteRevision[]; total?: number;
+}

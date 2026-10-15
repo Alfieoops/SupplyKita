@@ -61,6 +61,17 @@ describe("messaging", () => {
     expect(data!.filter(m => m.sender_id === S.userId).every(m => !m.read_at)).toBe(true);
   });
 
+  it("lists conversations with both company names, the last message and unread count", async () => {
+    await C.client.rpc("send_message", { p_conversation_id: conv, p_body: "Latest from contractor" });
+    const { data, error } = await S.client.rpc("list_conversations");
+    expect(error).toBeNull();
+    const row = (data as { conversation_id: number; contractor_company: string; supplier_company: string; unread: number; last_body: string }[])
+      .find(r => r.conversation_id === conv)!;
+    expect(row).toMatchObject({ contractor_company: "Test contractor Co", supplier_company: "Test supplier Co", last_body: "Latest from contractor" });
+    expect(row.unread).toBeGreaterThan(0);
+    expect(((await O.client.rpc("list_conversations")).data as unknown[]).length).toBe(0);
+  });
+
   it("placing an order opens the conversation and posts order events", async () => {
     const S2 = await verifiedSupplier(admin);
     const mat = await addMaterial(S2);
