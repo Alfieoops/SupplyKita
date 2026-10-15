@@ -1,0 +1,72 @@
+import { expect, test, type Page } from "@playwright/test";
+import { PAGE_PATHS, PAGE_TITLES, type PageId } from "../src/app/routes/paths";
+
+const NAV: Record<"Supplier" | "Contractor" | "Admin", PageId[]> = {
+  Supplier: ["s-dashboard", "s-inventory", "s-fulfillment", "s-invoices", "s-ssm", "s-profile"],
+  Contractor: ["c-dashboard", "c-catalog", "c-compare", "c-cart", "c-orders", "c-invoices"],
+  Admin: ["a-dashboard", "a-verification", "a-users", "a-reports"],
+};
+
+const quickLogin = (page: Page, role: keyof typeof NAV) =>
+  page.getByRole("button", { name: role, exact: true }).click();
+
+// Client-side navigation: a full page.goto would reload and drop the in-memory login.
+const pushPath = (page: Page, path: string) =>
+  page.evaluate(p => { history.pushState({}, "", p); dispatchEvent(new PopStateEvent("popstate")); }, path);
+
+for (const role of Object.keys(NAV) as (keyof typeof NAV)[]) {
+  test(`${role} can open every page`, async ({ page }) => {
+    await page.goto("/");
+    await quickLogin(page, role);
+    for (const [i, id] of NAV[role].entries()) {
+      await page.locator("aside nav button").nth(i).click();
+      await expect(page).toHaveURL(PAGE_PATHS[id]);
+      await expect(page.locator("header h1")).toHaveText(PAGE_TITLES[id]);
+    }
+  });
+}
+
+test("contractor cannot open admin pages", async ({ page }) => {
+  await page.goto("/");
+  await quickLogin(page, "Contractor");
+  await expect(page).toHaveURL("/contractor");
+  await pushPath(page, "/admin/users");
+  await expect(page).toHaveURL("/contractor");
+});
+
+test("deep link survives login", async ({ page }) => {
+  await page.goto("/supplier/inventory");
+  await expect(page).toHaveURL("/login");
+  await quickLogin(page, "Supplier");
+  await expect(page).toHaveURL("/supplier/inventory");
+});
+
+test("back button works", async ({ page }) => {
+  await page.goto("/");
+  await quickLogin(page, "Contractor");
+  await page.getByRole("button", { name: "Browse Catalog" }).click();
+  await page.locator("aside nav button", { hasText: "Cart" }).click();
+  await expect(page).toHaveURL("/contractor/cart");
+  await page.goBack();
+  await expect(page).toHaveURL("/contractor/catalog");
+});
+
+test("cart badge updates", async ({ page }) => {
+  await page.goto("/");
+  await quickLogin(page, "Contractor");
+  await page.getByRole("button", { name: "Browse Catalog" }).click();
+  await page.locator("main button", { hasText: /add to cart/i }).first().click();
+  await expect(page.locator("aside nav button", { hasText: "Cart" })).toContainText("1");
+});
+
+test("unknown route when logged out goes to login", async ({ page }) => {
+  await page.goto("/nope");
+  await expect(page).toHaveURL("/login");
+});
+
+test("register link opens sign-up", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Register now" }).click();
+  await expect(page).toHaveURL("/signup");
+  await expect(page.getByRole("heading", { name: "Create Account" })).toBeVisible();
+});

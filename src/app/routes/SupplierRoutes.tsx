@@ -1,0 +1,43 @@
+import type { RouteObject } from "react-router";
+import { useAppState } from "@/app/state/AppState";
+import { SupplierDashboard } from "@/features/dashboard/SupplierDashboard";
+import { SupplierInventory } from "@/features/inventory/SupplierInventory";
+import { SupplierFulfillment } from "@/features/orders/SupplierFulfillment";
+import { InvoicesPage } from "@/features/invoices/InvoicesPage";
+import { SupplierSSM } from "@/features/ssm/SupplierSSM";
+import { SupplierProfile } from "@/features/profile/SupplierProfile";
+import { usePageNav } from "./usePageNav";
+
+function Dashboard() {
+  const { orders, materials, currentUser } = useAppState();
+  return <SupplierDashboard orders={orders} materials={materials} user={currentUser!} setPage={usePageNav()} />;
+}
+function Inventory() {
+  const { materials, setMaterials, currentUser } = useAppState();
+  return <SupplierInventory materials={materials} setMaterials={setMaterials} user={currentUser!} />;
+}
+function Fulfillment() {
+  const { orders, materials, setOrders, currentUser } = useAppState();
+  return <SupplierFulfillment orders={orders} materials={materials} setOrders={setOrders} currentUser={currentUser!} />;
+}
+function Invoices() {
+  const { orders, materials, users, currentUser, setOrders } = useAppState();
+  return <InvoicesPage orders={orders} materials={materials} users={users} user={currentUser!} setOrders={setOrders} />;
+}
+function SSM() {
+  const { currentUser, users, setUsers } = useAppState();
+  return <SupplierSSM user={currentUser!} users={users} setUsers={setUsers} />;
+}
+function Profile() {
+  const { currentUser, users, setUsers } = useAppState();
+  return <SupplierProfile user={currentUser!} users={users} setUsers={setUsers} />;
+}
+
+export const supplierRoutes: RouteObject[] = [
+  { index: true, element: <Dashboard /> },
+  { path: "inventory", element: <Inventory /> },
+  { path: "fulfillment", element: <Fulfillment /> },
+  { path: "invoices", element: <Invoices /> },
+  { path: "ssm", element: <SSM /> },
+  { path: "profile", element: <Profile /> },
+];

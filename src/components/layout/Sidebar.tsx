@@ -1,11 +1,12 @@
 import { Package, ShoppingCart, LayoutDashboard, Users, LogOut, X, Truck, BarChart2, Building2, Box, Menu, Shield, Scale, Receipt, ClipboardList, Home } from "lucide-react";
 import type { User } from "@/types/domain";
-import { INITIAL_USERS } from "@/app/state/seed";
+import { useAppState } from "@/app/state/AppState";
 
 export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount, open, setOpen }: {
   user: User; page: string; setPage: (p: string) => void; onLogout: () => void;
   cartCount: number; compareCount: number; open: boolean; setOpen: (v: boolean) => void;
 }) {
+  const { users } = useAppState();
   const supplierNav = [
     { id: "s-dashboard", label: "Dashboard", icon: <LayoutDashboard size={16} /> },
     { id: "s-inventory", label: "Inventory", icon: <Package size={16} /> },
@@ -24,7 +25,7 @@ export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount
   ];
   const adminNav = [
     { id: "a-dashboard", label: "Dashboard", icon: <LayoutDashboard size={16} /> },
-    { id: "a-verification", label: "Verification Queue", icon: <Shield size={16} />, badge: INITIAL_USERS.filter(u => u.ssmStatus === "Pending").length },
+    { id: "a-verification", label: "Verification Queue", icon: <Shield size={16} />, badge: users.filter(u => u.ssmStatus === "Pending").length },
     { id: "a-users", label: "User Management", icon: <Users size={16} /> },
     { id: "a-reports", label: "Reports", icon: <BarChart2 size={16} /> },
   ];
