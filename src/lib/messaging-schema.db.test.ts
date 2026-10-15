@@ -19,5 +19,12 @@ describe("messaging tables", () => {
     expect(msg.error).not.toBeNull();
   });
 
-  it.todo("outsider sees no conversations, messages or quotes (enabled in Task 2)");
+  it("outsider sees no conversations, messages or quotes", async () => {
+    const id = (await C.client.rpc("start_conversation", { p_supplier_id: S.userId })).data as number;
+    await C.client.rpc("send_message", { p_conversation_id: id, p_body: "private" });
+    for (const table of ["conversations", "messages", "quotes"] as const) {
+      const { data } = await O.client.from(table).select("*");
+      expect(data).toEqual([]);
+    }
+  });
 });

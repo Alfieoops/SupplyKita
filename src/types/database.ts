@@ -1069,6 +1069,10 @@ export type Database = {
         Returns: undefined
       }
       confirm_delivery: { Args: { p_order_id: number }; Returns: undefined }
+      ensure_conversation: {
+        Args: { p_contractor: string; p_supplier: string }
+        Returns: number
+      }
       in_range: {
         Args: { p_from: string; p_to: string; p_ts: string }
         Returns: boolean
@@ -1128,6 +1132,10 @@ export type Database = {
         Args: { p_order_id: number; p_status: string }
         Returns: undefined
       }
+      mark_conversation_read: {
+        Args: { p_conversation_id: number }
+        Returns: undefined
+      }
       mark_notifications_read: {
         Args: { p_ids?: number[] }
         Returns: undefined
@@ -1156,6 +1164,16 @@ export type Database = {
           procurement_id: number
         }[]
       }
+      post_event: {
+        Args: {
+          p_body: string
+          p_conversation: number
+          p_kind: string
+          p_order: number
+          p_quote: number
+        }
+        Returns: undefined
+      }
       public_stats: { Args: never; Returns: Json }
       rate_order: {
         Args: { p_comment?: string; p_order_id: number; p_score: number }
@@ -1179,6 +1197,15 @@ export type Database = {
         Args: { p_approve: boolean; p_reason?: string; p_supplier_id: string }
         Returns: undefined
       }
+      send_message: {
+        Args: {
+          p_attachment_path?: string
+          p_body: string
+          p_conversation_id: number
+          p_order_id?: number
+        }
+        Returns: number
+      }
       ship_order: {
         Args: {
           p_delivery_date: string
@@ -1190,6 +1217,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      start_conversation: { Args: { p_supplier_id: string }; Returns: number }
       submit_payment_slip: {
         Args: { p_order_id: number; p_slip_path: string }
         Returns: undefined
