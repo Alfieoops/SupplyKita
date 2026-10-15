@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { RouteObject } from "react-router";
+import { useSearchParams, type RouteObject } from "react-router";
 import type { WeeklyHours } from "@/lib/hours";
 import { getHours, saveHours } from "@/lib/api/hours";
 import { updateSupplierProfile } from "@/lib/api/users";
@@ -41,7 +41,7 @@ function Fulfillment() {
     recordPayment: id => then(recordPayment(id)),
     openSlip: getPaymentSlipUrl,
   };
-  return <SupplierFulfillment orders={orders} currentUser={currentUser!} actions={actions} />;
+  return <SupplierFulfillment orders={orders} currentUser={currentUser!} actions={actions} initialOrderId={useSearchParams()[0].get("order") ?? undefined} />;
 }
 function Invoices() {
   const { orders, currentUser } = useAppState();

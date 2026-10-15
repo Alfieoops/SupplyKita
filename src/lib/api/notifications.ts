@@ -22,8 +22,10 @@ export async function markNotificationsRead(ids?: string[]): Promise<void> {
 
 // Live inserts for this user. Realtime applies Row-Level Security, so only their rows arrive.
 export function subscribeToNotifications(userId: string, onInsert: (n: AppNotification) => void): () => void {
+  // A unique channel name per subscription: re-subscribing (e.g. React's dev double-mount) while
+  // the previous channel is still closing would otherwise reuse the closing channel.
   const channel = supabase
-    .channel(`notifications:${userId}`)
+    .channel(`notifications:${userId}:${crypto.randomUUID()}`)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
       payload => onInsert(toNotification(payload.new as Tables<"notifications">)))
     .subscribe();

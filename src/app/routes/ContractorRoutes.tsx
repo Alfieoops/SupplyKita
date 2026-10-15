@@ -3,7 +3,7 @@ import type { WeeklyHours } from "@/lib/hours";
 import { listDirectoryHours } from "@/lib/api/hours";
 import { cancelOrder, confirmDelivery, placeOrder, uploadPaymentSlip } from "@/lib/api/orders";
 import { createProject } from "@/lib/api/projects";
-import type { RouteObject } from "react-router";
+import { useSearchParams, type RouteObject } from "react-router";
 import { useAppState } from "@/app/state/AppState";
 import { ContractorDashboard } from "@/features/dashboard/ContractorDashboard";
 import { ContractorCatalog } from "@/features/catalog/ContractorCatalog";
@@ -51,6 +51,7 @@ function Cart() {
 function Orders() {
   const s = useAppState();
   const [ratingOrderId, setRatingOrderId] = useState<string | null>(null);
+  const [params] = useSearchParams();
   const refresh = () => Promise.all([s.refreshOrders(), s.refreshMaterials()]).then(() => {});
   const actions: ContractorOrderActions = {
     cancel: id => cancelOrder(id).then(refresh),
@@ -59,7 +60,7 @@ function Orders() {
   };
   return (
     <>
-      <ContractorOrders orders={s.orders} user={s.currentUser!} actions={actions} onRate={setRatingOrderId} />
+      <ContractorOrders orders={s.orders} user={s.currentUser!} actions={actions} onRate={setRatingOrderId} initialOrderId={params.get("order") ?? undefined} />
       {ratingOrderId && (
         <RatingModal orderId={ratingOrderId} onClose={() => setRatingOrderId(null)}
           onSubmit={async (r, c) => { await s.rateOrder(ratingOrderId, r, c); setRatingOrderId(null); }} />
