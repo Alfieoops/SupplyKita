@@ -39,13 +39,322 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      admins: {
+        Row: {
+          admin_id: string
+          department: string | null
+          employee_id: string | null
+          full_name: string
+        }
+        Insert: {
+          admin_id: string
+          department?: string | null
+          employee_id?: string | null
+          full_name: string
+        }
+        Update: {
+          admin_id?: string
+          department?: string | null
+          employee_id?: string | null
+          full_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admins_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      contractors: {
+        Row: {
+          company_name: string
+          contractor_id: string
+          district: string | null
+          office_address: string | null
+          pic_name: string | null
+        }
+        Insert: {
+          company_name: string
+          contractor_id: string
+          district?: string | null
+          office_address?: string | null
+          pic_name?: string | null
+        }
+        Update: {
+          company_name?: string
+          contractor_id?: string
+          district?: string | null
+          office_address?: string | null
+          pic_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contractors_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      materials: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          district: string | null
+          grade: string | null
+          image_path: string | null
+          is_active: boolean
+          material_id: number
+          min_stock: number
+          name: string
+          stock_level: number
+          supplier_id: string
+          unit_price: number
+          uom: string
+          weight: string | null
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string | null
+          district?: string | null
+          grade?: string | null
+          image_path?: string | null
+          is_active?: boolean
+          material_id?: number
+          min_stock?: number
+          name: string
+          stock_level?: number
+          supplier_id: string
+          unit_price: number
+          uom: string
+          weight?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          district?: string | null
+          grade?: string | null
+          image_path?: string | null
+          is_active?: boolean
+          material_id?: number
+          min_stock?: number
+          name?: string
+          stock_level?: number
+          supplier_id?: string
+          unit_price?: number
+          uom?: string
+          weight?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "materials_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["supplier_id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          budget: number
+          contractor_id: string
+          district: string | null
+          end_date: string | null
+          is_default: boolean
+          lat: number | null
+          lng: number | null
+          project_id: number
+          project_name: string
+          site_location: string | null
+          start_date: string | null
+          status: string
+        }
+        Insert: {
+          budget?: number
+          contractor_id: string
+          district?: string | null
+          end_date?: string | null
+          is_default?: boolean
+          lat?: number | null
+          lng?: number | null
+          project_id?: number
+          project_name: string
+          site_location?: string | null
+          start_date?: string | null
+          status?: string
+        }
+        Update: {
+          budget?: number
+          contractor_id?: string
+          district?: string | null
+          end_date?: string | null
+          is_default?: boolean
+          lat?: number | null
+          lng?: number | null
+          project_id?: number
+          project_name?: string
+          site_location?: string | null
+          start_date?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["contractor_id"]
+          },
+        ]
+      }
+      supplier_hours: {
+        Row: {
+          closes_at: string | null
+          is_closed: boolean
+          opens_at: string | null
+          supplier_id: string
+          weekday: number
+        }
+        Insert: {
+          closes_at?: string | null
+          is_closed?: boolean
+          opens_at?: string | null
+          supplier_id: string
+          weekday: number
+        }
+        Update: {
+          closes_at?: string | null
+          is_closed?: boolean
+          opens_at?: string | null
+          supplier_id?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_hours_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["supplier_id"]
+          },
+        ]
+      }
+      suppliers: {
+        Row: {
+          avg_rating: number | null
+          business_address: string | null
+          category: string | null
+          company_name: string
+          district: string | null
+          flat_delivery_fee: number
+          lat: number | null
+          lng: number | null
+          ssm_doc_path: string | null
+          ssm_number: string | null
+          ssm_reject_reason: string | null
+          ssm_reviewed_by: string | null
+          ssm_submitted_at: string | null
+          supplier_id: string
+          verify_status: string
+        }
+        Insert: {
+          avg_rating?: number | null
+          business_address?: string | null
+          category?: string | null
+          company_name: string
+          district?: string | null
+          flat_delivery_fee?: number
+          lat?: number | null
+          lng?: number | null
+          ssm_doc_path?: string | null
+          ssm_number?: string | null
+          ssm_reject_reason?: string | null
+          ssm_reviewed_by?: string | null
+          ssm_submitted_at?: string | null
+          supplier_id: string
+          verify_status?: string
+        }
+        Update: {
+          avg_rating?: number | null
+          business_address?: string | null
+          category?: string | null
+          company_name?: string
+          district?: string | null
+          flat_delivery_fee?: number
+          lat?: number | null
+          lng?: number | null
+          ssm_doc_path?: string | null
+          ssm_number?: string | null
+          ssm_reject_reason?: string | null
+          ssm_reviewed_by?: string | null
+          ssm_submitted_at?: string | null
+          supplier_id?: string
+          verify_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suppliers_ssm_reviewed_by_fkey"
+            columns: ["ssm_reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "suppliers_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      users: {
+        Row: {
+          created_at: string
+          email: string
+          phone_number: string | null
+          role: string
+          status: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          phone_number?: string | null
+          role: string
+          status?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          phone_number?: string | null
+          role?: string
+          status?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      auth_role: { Args: never; Returns: string }
+      is_active_user: { Args: never; Returns: boolean }
+      is_admin: { Args: never; Returns: boolean }
+      is_trusted_write: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
