@@ -54,10 +54,14 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
     if (!purchaseOrderNo.trim() || !deliveryAddress.trim()) { setStockError("Enter the purchase order reference and delivery address."); return; }
     setBusy(true);
     try {
-      const projectId = showNew
-        ? (await onCreateProject({ name: newProject.name.trim(), location: newProject.location.trim(), district: newProject.district.trim() || "Kota Kinabalu",
-            budget: Number(newProject.budget), lat: newPin.lat, lng: newPin.lng })).id
-        : selProject;
+      let projectId = selProject;
+      if (showNew) {
+        projectId = (await onCreateProject({ name: newProject.name.trim(), location: newProject.location.trim(), district: newProject.district.trim() || "Kota Kinabalu",
+          budget: Number(newProject.budget), lat: newPin.lat, lng: newPin.lng })).id;
+        // The folder now exists: select it so a retry doesn't create it again.
+        setSelProject(projectId);
+        setShowNew(false);
+      }
       await onPlaceOrder({ projectId, deliveryAddress: deliveryAddress.trim(), paymentMethod, poNumber: purchaseOrderNo.trim(),
         items: cart.map(c => ({ materialId: c.material.id, qty: c.qty })) });
       setCart([]);

@@ -39,7 +39,12 @@ function Compare() {
 function Cart() {
   const s = useAppState();
   return <ContractorCart cart={s.cart} setCart={s.setCart} user={s.currentUser!} materials={s.materials} projects={s.projects}
-    onPlaceOrder={async input => { const ids = await placeOrder(input); await Promise.all([s.refreshOrders(), s.refreshMaterials()]); return ids; }}
+    onPlaceOrder={async input => {
+      const ids = await placeOrder(input);
+      // The order exists now; a failed reload must not look like a failed order (a retry would order twice).
+      await Promise.all([s.refreshOrders(), s.refreshMaterials()]).catch(() => {});
+      return ids;
+    }}
     onCreateProject={async input => { const p = await createProject(input); await s.refreshOrders(); return p; }}
     setPage={usePageNav()} />;
 }
