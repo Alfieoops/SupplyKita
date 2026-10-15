@@ -91,7 +91,9 @@ for (const o of INITIAL_ORDERS) {
   const projectName = o.projectId ? INITIAL_PROJECTS.find(p => p.id === o.projectId)!.name : "General / Head Office";
   const shipped = o.status === "Shipped" || o.status === "Delivered";
   const total = o.items.reduce((sum, i) => sum + i.qty * i.price, 0);
-  const due = o.paymentMethod === "Credit Terms (30 days)" ? `(${at})::date + 30` : `(${at})::date`;
+  // Calendar dates are Malaysian, like the app's (a plain ::date would use the server's UTC date).
+  const localDate = `((${at}) at time zone 'Asia/Kuching')::date`;
+  const due = o.paymentMethod === "Credit Terms (30 days)" ? `${localDate} + 30` : localDate;
   out.push(`insert into public.procurements (procurement_id, contractor_id, project_id, delivery_address, payment_method, created_at)
 values (${proc}, ${q(o.contractorId)}, ${project}, ${q(o.deliveryAddress ?? contractor.address ?? "Site office")}, ${q(o.paymentMethod)}, ${at})
 on conflict (procurement_id) do update set project_id = excluded.project_id, created_at = excluded.created_at;`);
@@ -102,7 +104,7 @@ on conflict (procurement_id) do update set project_id = excluded.project_id, cre
 values (${id}, ${proc}, ${q(o.contractorId)}, ${q(o.supplierId)}, ${project}, ${at}, ${total}, ${q(o.status)}, ${q(o.paymentStatus)},
   ${q(o.paymentMethod)}, ${q(o.purchaseOrderNo)}, 'INV-' || extract(year from ${at})::int || '-${id}', ${due},
   ${q(o.deliveryAddress ?? contractor.address ?? "Site office")}, 0,
-  ${shipped ? `(${at})::date + 3` : "null"}, ${shipped ? "'Rahman Ali'" : "null"}, ${shipped ? "'013-881 2345'" : "null"},
+  ${shipped ? `${localDate} + 3` : "null"}, ${shipped ? "'Rahman Ali'" : "null"}, ${shipped ? "'013-881 2345'" : "null"},
   ${shipped ? "'SAA 4521 B'" : "null"}, ${shipped ? "'2–4 pm'" : "null"}, null,
   ${q(contractor.company)}, ${q(contractor.phone)}, ${q(supplier.company)}, ${q(supplier.phone)}, ${q(supplier.ssmRegNo)}, ${q(projectName)})
 on conflict (order_id) do update set order_date = excluded.order_date, total_amount = excluded.total_amount,
