@@ -37,6 +37,15 @@ describe("toMaterial", () => {
       supplier: "Sandakan Steel", supplierId: "u-6", minStock: 100 });
   });
 
+  it("takes supplier details from the directory when the supplier row is hidden", () => {
+    const m = toMaterial({ ...row, suppliers: null } as never, {
+      supplier_id: "u-6", company_name: "Sandakan Steel (dir)", lat: 5.83, lng: 118.11, avg_rating: 4.5, rating_count: 2,
+      phone_number: "+6089", ssm_number: "2001", district: "Sandakan", category: null, flat_delivery_fee: 15,
+    } as never);
+    expect(m).toMatchObject({ supplier: "Sandakan Steel (dir)", supplierLat: 5.83, supplierLng: 118.11, supplierRating: 4.5,
+      supplierRatingCount: 2, supplierPhone: "+6089", supplierSsm: "2001" });
+  });
+
   it("keeps external image URLs and resolves storage paths", () => {
     expect(toMaterial(row as never).image).toBe("https://images.example/rebar.jpg");
     expect(toMaterial({ ...row, image_path: "u-6/a.png" } as never).image).toMatch(/\/storage\/v1\/object\/public\/material-images\/u-6\/a\.png$/);

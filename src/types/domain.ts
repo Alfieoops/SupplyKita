@@ -22,6 +22,8 @@ export interface Material {
   supplierId?: string;
   image?: string; district?: string; description?: string;
   grade?: string; weight?: string; minStock?: number;
+  supplierLat?: number; supplierLng?: number; supplierRating?: number; supplierRatingCount?: number;
+  supplierPhone?: string; supplierSsm?: string;
 }
 
 export interface OrderItem {

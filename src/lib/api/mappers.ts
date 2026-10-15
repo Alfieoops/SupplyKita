@@ -43,9 +43,12 @@ export function materialImageUrl(path: string | null): string | undefined {
   return supabase.storage.from("material-images").getPublicUrl(path).data.publicUrl;
 }
 
-export type MaterialWithSupplier = Tables<"materials"> & { suppliers: { company_name: string } | { company_name: string }[] | null };
+export type MaterialWithSupplier = Tables<"materials"> & { suppliers?: { company_name: string } | { company_name: string }[] | null };
+export type DirectoryEntry = Tables<"supplier_directory">;
 
-export function toMaterial(row: MaterialWithSupplier): Material {
+// The supplier's own row is embedded for their own stock; everyone else's details come
+// from supplier_directory (catalogue-safe fields of listable suppliers).
+export function toMaterial(row: MaterialWithSupplier, dir?: DirectoryEntry): Material {
   return {
     id: String(row.material_id),
     name: row.name,
@@ -55,7 +58,13 @@ export function toMaterial(row: MaterialWithSupplier): Material {
     price: Number(row.unit_price),
     minStock: row.min_stock,
     status: getStockStatus(row.stock_level, row.min_stock),
-    supplier: one(row.suppliers)?.company_name ?? "",
+    supplier: one(row.suppliers)?.company_name ?? dir?.company_name ?? "",
+    supplierLat: dir?.lat ?? undefined,
+    supplierLng: dir?.lng ?? undefined,
+    supplierRating: dir?.avg_rating != null ? Number(dir.avg_rating) : undefined,
+    supplierRatingCount: dir?.rating_count ?? undefined,
+    supplierPhone: dir?.phone_number ?? undefined,
+    supplierSsm: dir?.ssm_number ?? undefined,
     supplierId: row.supplier_id,
     district: row.district ?? undefined,
     description: row.description ?? undefined,
