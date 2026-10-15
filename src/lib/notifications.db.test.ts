@@ -57,6 +57,30 @@ describe("notifications", () => {
     expect((await mine(F)).map(x => x.type)).toContain("ssm_verified");
   });
 
+  it("a contractor's cancellation tells the supplier", async () => {
+    const id = await placeOrder(C, [{ material_id: mat, quantity: 1 }]);
+    await C.client.rpc("cancel_order", { p_order_id: id });
+    expect((await mine(S)).some(x => x.type === "order_cancelled" && x.title === `Order ORD-${id} cancelled`)).toBe(true);
+    expect((await mine(C)).some(x => x.type === "order_cancelled" && x.title === `Order ORD-${id} cancelled`)).toBe(false);
+  });
+
+  it("a supplier's cancellation tells the contractor why", async () => {
+    const id = await placeOrder(C, [{ material_id: mat, quantity: 1 }]);
+    await S.client.rpc("cancel_order", { p_order_id: id, p_reason: "Lorry unavailable" });
+    const n = (await mine(C)).find(x => x.type === "order_cancelled" && x.title === `Order ORD-${id} cancelled`);
+    expect(n!.body).toContain("Lorry unavailable");
+  });
+
+  it("delivery, recorded payment and a rating reach the right people", async () => {
+    // `first` was accepted and shipped earlier (credit terms, unpaid).
+    await C.client.rpc("confirm_delivery", { p_order_id: first });
+    expect((await mine(S)).some(x => x.type === "order_delivered" && x.title === `Order ORD-${first} delivered`)).toBe(true);
+    await S.client.rpc("record_payment", { p_order_id: first });
+    expect((await mine(C)).some(x => x.type === "payment_verified" && x.title === `Payment for ORD-${first} verified`)).toBe(true);
+    await C.client.rpc("rate_order", { p_order_id: first, p_score: 4, p_comment: "Good" });
+    expect((await mine(S)).some(x => x.type === "rating_received" && x.title === "New 4★ review")).toBe(true);
+  });
+
   it("others cannot read my notifications", async () => {
     const { data } = await O.client.from("notifications").select("*").eq("user_id", S.userId);
     expect(data).toEqual([]);

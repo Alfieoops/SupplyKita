@@ -10,6 +10,8 @@ export function useReport<T>(load: (range: DateRange) => Promise<T>, initial: Ra
   const [error, setError] = useState("");
   useEffect(() => {
     let live = true;
+    // Drop the previous range's figures so they can't be shown or exported under the new range.
+    setData(null);
     setError("");
     load(range).then(d => { if (live) setData(d); }).catch(e => { if (live) setError(e instanceof Error ? e.message : "The report could not be loaded."); });
     return () => { live = false; };
