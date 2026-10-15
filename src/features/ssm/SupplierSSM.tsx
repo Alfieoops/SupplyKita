@@ -1,19 +1,25 @@
 import { useState } from "react";
-import { CheckCircle, Upload, Shield, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle, Upload, Shield, XCircle } from "lucide-react";
 import type { SSMStatus, User } from "@/types/domain";
 import { SSMBadge } from "@/components/badges";
 
-export function SupplierSSM({ user, users, setUsers }: { user: User; users: User[]; setUsers: (u: User[]) => void }) {
+export function SupplierSSM({ user, onSubmit }: { user: User; onSubmit: (regNo: string, file: File) => Promise<void> }) {
   const [uploading, setUploading] = useState(false);
   const [regNo, setRegNo] = useState(user.ssmRegNo || "");
-  const liveUser = users.find(u2 => u2.id === user.id) || user;
-  function handleUpload() {
-    if (!regNo.trim()) return;
-    setUploading(true);
-    setTimeout(() => {
-      setUsers(users.map(u2 => u2.id === user.id ? { ...u2, ssmStatus: "Pending", ssmRegNo: regNo, ssmUploadDate: new Date().toISOString().split("T")[0] } : u2));
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState("");
+  const liveUser = user;
+  async function handleUpload() {
+    if (!regNo.trim() || !file) return;
+    setUploading(true); setError("");
+    try {
+      await onSubmit(regNo.trim(), file);
+      setFile(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Upload failed. Please try again.");
+    } finally {
       setUploading(false);
-    }, 1200);
+    }
   }
   const currentStatus = liveUser.ssmStatus || "Not Submitted";
   const steps = [
@@ -53,7 +59,7 @@ export function SupplierSSM({ user, users, setUsers }: { user: User; users: User
         {currentStatus === "Rejected" && (
           <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-5 flex items-start gap-3">
             <XCircle size={18} className="text-red-500 flex-shrink-0 mt-0.5" />
-            <div><p className="text-sm font-bold text-red-800">Document Rejected</p><p className="text-xs text-red-600 mt-1">Please re-upload a clear, valid copy of your SSM certificate.</p></div>
+            <div><p className="text-sm font-bold text-red-800">Document Rejected</p><p className="text-xs text-red-600 mt-1">{liveUser.ssmRejectReason ? `Reason: ${liveUser.ssmRejectReason}. ` : ""}Please re-upload a clear, valid copy of your SSM certificate.</p></div>
           </div>
         )}
         {currentStatus === "Verified" && (
@@ -67,12 +73,15 @@ export function SupplierSSM({ user, users, setUsers }: { user: User; users: User
             <div><label className="block text-sm font-semibold text-gray-700 mb-1.5">SSM Registration Number</label>
               <input value={regNo} onChange={e => setRegNo(e.target.value)} placeholder="e.g. 202301012345"
                 className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none" /></div>
-            <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-yellow-400/60 transition-colors cursor-pointer bg-gray-50">
+            <label className="block border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-yellow-400/60 transition-colors cursor-pointer bg-gray-50">
+              <input type="file" accept="application/pdf,image/jpeg,image/png" className="sr-only" aria-label="SSM certificate file"
+                onChange={e => { setFile(e.target.files?.[0] ?? null); setError(""); }} />
               <Upload size={28} className="mx-auto mb-3 text-gray-300" />
-              <p className="text-sm font-semibold text-gray-600">Click to upload SSM Certificate</p>
-              <p className="text-xs text-gray-400 mt-1">PDF, JPG or PNG · Max 5MB</p>
-            </div>
-            <button onClick={handleUpload} disabled={uploading || !regNo.trim()}
+              <p className="text-sm font-semibold text-gray-600">{file ? file.name : "Click to upload SSM Certificate"}</p>
+              <p className="text-xs text-gray-400 mt-1">{file ? `${(file.size / 1024 / 1024).toFixed(1)} MB · click to change` : "PDF, JPG or PNG · Max 5MB"}</p>
+            </label>
+            {error && <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-xl border border-red-100"><AlertTriangle size={14} />{error}</div>}
+            <button onClick={handleUpload} disabled={uploading || !regNo.trim() || !file}
               className="w-full py-3 bg-[#2C3E50] hover:bg-[#243342] text-white font-bold rounded-xl flex items-center justify-center gap-2 disabled:opacity-50">
               {uploading ? "Uploading..." : <><Upload size={16} />Submit for Verification</>}
             </button>

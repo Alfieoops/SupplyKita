@@ -12,6 +12,7 @@ export interface User {
   name: string; company: string; role: Role; status: UserStatus;
   phone?: string; address?: string; category?: string;
   ssmStatus?: SSMStatus; ssmRegNo?: string; ssmUploadDate?: string;
+  ssmDocPath?: string; ssmRejectReason?: string;
 }
 
 export interface Material {

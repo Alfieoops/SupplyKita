@@ -354,7 +354,19 @@ export type Database = {
       auth_role: { Args: never; Returns: string }
       is_active_user: { Args: never; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
+      is_listable_supplier: {
+        Args: { p_supplier_id: string }
+        Returns: boolean
+      }
       is_trusted_write: { Args: never; Returns: boolean }
+      review_ssm: {
+        Args: { p_approve: boolean; p_reason?: string; p_supplier_id: string }
+        Returns: undefined
+      }
+      submit_ssm: {
+        Args: { p_doc_path: string; p_ssm_number: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

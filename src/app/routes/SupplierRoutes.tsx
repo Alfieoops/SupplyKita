@@ -7,6 +7,7 @@ import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { SupplierSSM } from "@/features/ssm/SupplierSSM";
 import { SupplierProfile } from "@/features/profile/SupplierProfile";
 import { usePageNav } from "./usePageNav";
+import { submitSsm } from "@/lib/api/ssm";
 
 function Dashboard() {
   const { orders, materials, currentUser } = useAppState();
@@ -25,8 +26,8 @@ function Invoices() {
   return <InvoicesPage orders={orders} materials={materials} users={users} user={currentUser!} setOrders={setOrders} />;
 }
 function SSM() {
-  const { currentUser, users, setUsers } = useAppState();
-  return <SupplierSSM user={currentUser!} users={users} setUsers={setUsers} />;
+  const { currentUser, refreshUsers } = useAppState();
+  return <SupplierSSM user={currentUser!} onSubmit={async (regNo, file) => { await submitSsm(regNo, file); await refreshUsers(); }} />;
 }
 function Profile() {
   const { currentUser, users, setUsers } = useAppState();

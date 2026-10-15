@@ -2,6 +2,7 @@ import type { RouteObject } from "react-router";
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
 import { setUserStatus } from "@/lib/api/users";
+import { getSsmDocUrl, reviewSsm } from "@/lib/api/ssm";
 import { AdminDashboard } from "@/features/dashboard/AdminDashboard";
 import { AdminVerification } from "@/features/ssm/AdminVerification";
 import { AdminUsers } from "@/features/admin/AdminUsers";
@@ -12,8 +13,9 @@ function Dashboard() {
   return <AdminDashboard users={users} orders={orders} />;
 }
 function Verification() {
-  const { users, setUsers } = useAppState();
-  return <AdminVerification users={users} setUsers={setUsers} />;
+  const { users, refreshUsers } = useAppState();
+  return <AdminVerification users={users} openDocument={getSsmDocUrl}
+    onReview={async (id, approve, reason) => { await reviewSsm(id, approve, reason); await refreshUsers(); }} />;
 }
 function Users() {
   const { users, setUsers, refreshUsers } = useAppState();

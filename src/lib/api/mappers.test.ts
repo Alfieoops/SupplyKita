@@ -8,10 +8,12 @@ describe("toUser", () => {
     const u = toUser({
       ...baseUser, role: "supplier",
       suppliers: { supplier_id: "u-4", company_name: "Sabah Cement Trading", ssm_number: "2005", business_address: "Kota Belud",
-        verify_status: "Pending", ssm_submitted_at: "2024-01-10T00:00:00+00:00", category: null } as never,
+        verify_status: "Pending", ssm_submitted_at: "2024-01-10T00:00:00+00:00", category: null,
+        ssm_doc_path: "u-4/cert.pdf", ssm_reject_reason: "Blurry" } as never,
     });
     expect(u).toMatchObject({ id: "u-4", name: "Rozita Hassan", company: "Sabah Cement Trading", role: "supplier",
-      ssmStatus: "Pending", ssmRegNo: "2005", ssmUploadDate: "2024-01-10", address: "Kota Belud", phone: "+6088" });
+      ssmStatus: "Pending", ssmRegNo: "2005", ssmUploadDate: "2024-01-10", address: "Kota Belud", phone: "+6088",
+      ssmDocPath: "u-4/cert.pdf", ssmRejectReason: "Blurry" });
   });
 
   it("gives admins the platform company name", () => {
