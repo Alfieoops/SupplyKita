@@ -120,6 +120,26 @@ describe("quotations", () => {
     expect((await respond(S, q, 0)).error).not.toBeNull();
   });
 
+  it("refuses the same material twice in one request", async () => {
+    const { error } = await C.client.rpc("request_quote", {
+      p_supplier_id: S.userId, p_project_id: project, p_delivery_address: "Site", p_payment_method: "Credit Terms (30 days)",
+      p_needed_by: inDays(14), p_items: [{ material_id: mat, quantity: 10 }, { material_id: mat, quantity: 5 }] as unknown as Json,
+    });
+    expect(error?.message).toMatch(/once/i);
+  });
+
+  it("a bank-transfer acceptance still checks stock", async () => {
+    const small = await addMaterial(S, { stock: 2, price: 20 });
+    const { data: q } = await C.client.rpc("request_quote", {
+      p_supplier_id: S.userId, p_project_id: project, p_delivery_address: "Site", p_payment_method: "Bank Transfer",
+      p_needed_by: inDays(14), p_items: [{ material_id: small, quantity: 5 }] as unknown as Json,
+    });
+    await S.client.rpc("respond_quote", { p_quote_id: q as number, p_items: [{ material_id: small, unit_price: 19 }] as unknown as Json,
+      p_delivery_fee: 0, p_lead_time_days: 1, p_valid_until: inDays(7) });
+    const { error } = await C.client.rpc("accept_quote", { p_quote_id: q as number });
+    expect(error?.message).toMatch(/only 2/);
+  });
+
   it("declining closes the quote", async () => {
     const q = await request();
     await respond(S, q, 19);

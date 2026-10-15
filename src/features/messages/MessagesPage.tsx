@@ -24,13 +24,18 @@ export function MessagesPage({ me, conversations, initialConversationId, onSelec
   const bottom = useRef<HTMLDivElement>(null);
   const orderLink = (orderId?: string) => orderId ? `/${me.role}/${me.role === "supplier" ? "fulfillment" : "orders"}?order=${orderId}` : undefined;
 
+  // The conversation on screen right now; answers for any other one are ignored.
+  const showing = useRef<string | undefined>(selId);
+  showing.current = selId;
   async function reload() {
-    if (!selId) return;
-    const [list, qs] = await Promise.all([listMessages(selId).catch(() => null), listQuotes(selId).catch(() => null)]);
+    const id = selId;
+    if (!id) return;
+    const [list, qs] = await Promise.all([listMessages(id).catch(() => null), listQuotes(id).catch(() => null)]);
+    if (showing.current !== id) return;
     if (list) setMessages(list);
     if (qs) setQuotes(qs);
     if (list?.some(m => m.kind === "text" && m.senderId !== me.id && !m.readAt)) {
-      await markConversationRead(selId).catch(() => {});
+      await markConversationRead(id).catch(() => {});
       onRead();
     }
   }

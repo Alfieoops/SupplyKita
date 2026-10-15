@@ -114,7 +114,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toast(n.title, { description: n.body });
       const reload = n.type === "stock_low" ? refreshMaterials : n.type.startsWith("ssm_") ? refreshUsers : refreshOrders;
       reload().catch(() => {});
-      if (n.type === "message_received" || n.type.startsWith("quote_")) refreshConversations().catch(() => {});
+      if (n.type === "message_received" || n.type === "order_placed" || n.type.startsWith("quote_")) refreshConversations().catch(() => {});
     });
   }, [currentUserId]); // eslint-disable-line react-hooks/exhaustive-deps
 

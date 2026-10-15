@@ -54,7 +54,7 @@ function Cart() {
     onPlaceOrder={async input => {
       const ids = await placeOrder(input);
       // The order exists now; a failed reload must not look like a failed order (a retry would order twice).
-      await Promise.all([s.refreshOrders(), s.refreshMaterials()]).catch(() => {});
+      await Promise.all([s.refreshOrders(), s.refreshMaterials(), s.refreshConversations()]).catch(() => {});
       return ids;
     }}
     onCreateProject={async input => { const p = await createProject(input); await s.refreshOrders(); return p; }}

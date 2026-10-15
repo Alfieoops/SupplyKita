@@ -27,6 +27,7 @@ export function RequestQuoteDialog({ supplierId, materials, projects, defaultAdd
   async function submit() {
     const items = rows.filter(r => r.materialId).map(r => ({ materialId: r.materialId, quantity: Number(r.quantity), targetPrice: r.targetPrice ? Number(r.targetPrice) : undefined }));
     if (items.length === 0) { setError("Add at least one material."); return; }
+    if (new Set(items.map(i => i.materialId)).size !== items.length) { setError("List each material only once, with its total quantity."); return; }
     if (items.some(i => !Number.isInteger(i.quantity) || i.quantity <= 0)) { setError("Quantities must be whole numbers above 0."); return; }
     if (items.some(i => i.targetPrice != null && !(i.targetPrice > 0))) { setError("Target prices must be above RM 0."); return; }
     if (!projectId || !address.trim()) { setError("Choose a project folder and a delivery address."); return; }
