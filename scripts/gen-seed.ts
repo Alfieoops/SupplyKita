@@ -20,6 +20,8 @@ const out: string[] = [
   "begin;",
   // Seeding sets verification/status fields that the column guards reserve for trusted code.
   "select set_config('supplykita.trusted', 'on', true);",
+  // Re-seeding demo data must not send anyone notifications.
+  "select set_config('supplykita.seeding', 'on', true);",
 ];
 
 for (const u of INITIAL_USERS) {

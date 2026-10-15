@@ -169,6 +169,47 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          link: string | null
+          notification_id: number
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          link?: string | null
+          notification_id?: number
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          link?: string | null
+          notification_id?: number
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           material_id: number | null
@@ -770,6 +811,7 @@ export type Database = {
         Args: { p_supplier_id: string }
         Returns: boolean
       }
+      is_seeding: { Args: never; Returns: boolean }
       is_trusted_write: { Args: never; Returns: boolean }
       lock_order_for: {
         Args: { p_order_id: number; p_role: string }
@@ -812,6 +854,20 @@ export type Database = {
       }
       log_order_status: {
         Args: { p_order_id: number; p_status: string }
+        Returns: undefined
+      }
+      mark_notifications_read: {
+        Args: { p_ids?: number[] }
+        Returns: undefined
+      }
+      notify: {
+        Args: {
+          p_body: string
+          p_link: string
+          p_title: string
+          p_type: string
+          p_user: string
+        }
         Returns: undefined
       }
       place_order: {
