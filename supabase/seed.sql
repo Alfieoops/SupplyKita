@@ -125,51 +125,247 @@ insert into public.materials (material_id, supplier_id, name, category, unit_pri
   description, grade, weight, min_stock, district, image_path)
 values (1, '00000000-0000-0000-0000-000000000001', 'Portland Cement 50kg', 'Cement', 19.5, 320, 'bag',
   'OPC Grade 52.5N, SIRIM certified', 'OPC 52.5N', '50kg/bag', 50, 'Kota Kinabalu', 'https://images.unsplash.com/photo-1584184200374-73d7f6c6a175?w=400&h=220&fit=crop&auto=format')
-on conflict (material_id) do nothing;
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
 values (2, '00000000-0000-0000-0000-000000000006', 'Steel Rebar 12mm', 'Steel', 28, 45, 'length',
   'High-tensile deformed bar, Grade 460B, 12m length', 'Grade 460B', '~9kg/length', 100, 'Sandakan', 'https://images.unsplash.com/photo-1530863506128-dc9eb5c3e0fc?w=400&h=220&fit=crop&auto=format')
-on conflict (material_id) do nothing;
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
 values (3, '00000000-0000-0000-0000-000000000001', 'Red Clay Bricks', 'Bricks', 0.55, 12000, 'pcs',
   'Standard clay bricks 215x102x65mm', 'Class B', '~2.7kg/pc', 2000, 'Kota Kinabalu', 'https://images.unsplash.com/photo-1520758594221-872948699332?w=400&h=220&fit=crop&auto=format')
-on conflict (material_id) do nothing;
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
 values (4, '00000000-0000-0000-0000-000000000005', 'River Sand', 'Aggregate', 65, 0, 'tonne',
   'Washed river sand, suitable for concrete and plastering', 'Zone II', '~1.6 t/m3', 10, 'Tuaran', 'https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=400&h=220&fit=crop&auto=format')
-on conflict (material_id) do nothing;
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
 values (5, '00000000-0000-0000-0000-000000000007', 'Marine Plywood 18mm', 'Wood', 89, 140, 'sheet',
   'Grade A/B marine plywood 2440x1220x18mm', 'BS 1088 A/B', '~28kg/sheet', 30, 'Labuan', 'https://images.unsplash.com/photo-1700973408133-b45276ec8feb?w=400&h=220&fit=crop&auto=format')
-on conflict (material_id) do nothing;
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
 values (6, '00000000-0000-0000-0000-000000000005', 'Weather Shield Paint 20L', 'Paint', 245, 60, 'pail',
   'Exterior weatherproof emulsion, 7-year durability', 'Premium Grade', '25kg/pail', 10, 'Kota Kinabalu', 'https://images.unsplash.com/photo-1528396518501-b53b655eb9b3?w=400&h=220&fit=crop&auto=format')
-on conflict (material_id) do nothing;
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
 values (7, '00000000-0000-0000-0000-000000000001', 'PVC Pipe 4 inch', 'Plumbing', 32.5, 28, 'length',
   'uPVC pressure pipe Class D, 3m length for drainage', 'Class D', '~3.2kg/length', 50, 'Kota Kinabalu', 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=220&fit=crop&auto=format')
-on conflict (material_id) do nothing;
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
 values (8, '00000000-0000-0000-0000-000000000004', 'Zinc Roofing Sheet', 'Roofing', 42, 210, 'sheet',
   'Galvanized corrugated zinc sheet 0.4mm, 6ft', '0.4mm Galv.', '~3.8kg/sheet', 50, 'Sandakan', 'https://images.unsplash.com/photo-1602064828974-fcac67d33f4e?w=400&h=220&fit=crop&auto=format')
-on conflict (material_id) do nothing;
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
 values (9, '00000000-0000-0000-0000-000000000001', 'Gypsum Board 9mm', 'Boards', 21, 95, 'sheet',
   'Plasterboard 9mm 2400x1200mm, fire-resistant Type F', 'Type F', '~17kg/sheet', 20, 'Kota Kinabalu', 'https://images.unsplash.com/photo-1560780552-ba54683cb263?w=400&h=220&fit=crop&auto=format')
-on conflict (material_id) do nothing;
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
 values (10, '00000000-0000-0000-0000-000000000006', 'Binding Wire', 'Steel', 7.8, 500, 'kg',
   'Annealed iron binding wire 1.6mm, coil 25kg', '1.6mm', '25kg/coil', 100, 'Sandakan', 'https://images.unsplash.com/photo-1610551675799-50d4d0fe0252?w=400&h=220&fit=crop&auto=format')
-on conflict (material_id) do nothing;
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;
+insert into public.projects (project_id, contractor_id, project_name, site_location, district, lat, lng, status, budget)
+values (101, '00000000-0000-0000-0000-000000000002', 'Taman Sri Perdana Housing Phase 2', 'Jalan Tuaran, Km 16', 'Tuaran', 6.13, 116.22, 'Active', 850000)
+on conflict (project_id) do update set project_name = excluded.project_name, site_location = excluded.site_location,
+  district = excluded.district, lat = excluded.lat, lng = excluded.lng, status = excluded.status, budget = excluded.budget;
+insert into public.projects (project_id, contractor_id, project_name, site_location, district, lat, lng, status, budget)
+values (102, '00000000-0000-0000-0000-000000000002', 'KK City Hospital Renovation', 'Jalan Damai, Kota Kinabalu', 'Kota Kinabalu', 5.9632, 116.0927, 'Active', 1200000)
+on conflict (project_id) do update set project_name = excluded.project_name, site_location = excluded.site_location,
+  district = excluded.district, lat = excluded.lat, lng = excluded.lng, status = excluded.status, budget = excluded.budget;
+insert into public.projects (project_id, contractor_id, project_name, site_location, district, lat, lng, status, budget)
+values (103, '00000000-0000-0000-0000-000000000002', 'Mile 8 Commercial Block', 'Mile 8, Jalan Tuaran', 'Kota Kinabalu', 6.0285, 116.118, 'On Hold', 650000)
+on conflict (project_id) do update set project_name = excluded.project_name, site_location = excluded.site_location,
+  district = excluded.district, lat = excluded.lat, lng = excluded.lng, status = excluded.status, budget = excluded.budget;
+delete from public.order_items where order_id in (1042, 1041, 1039, 1040, 1036, 1033);
+delete from public.order_status_history where order_id in (1042, 1041, 1039, 1040, 1036, 1033);
+delete from public.payments where order_id in (1042, 1041, 1039, 1040, 1036, 1033);
+delete from public.ratings where order_id in (1042, 1041, 1039, 1040, 1036, 1033);
+insert into public.procurements (procurement_id, contractor_id, project_id, delivery_address, payment_method, created_at)
+values (1042, '00000000-0000-0000-0000-000000000002', 101, 'Taman Sri Perdana Site Office, Jalan Tuaran, Sabah', 'Bank Transfer', (now() - interval '1 days'))
+on conflict (procurement_id) do update set project_id = excluded.project_id, created_at = excluded.created_at;
+insert into public.orders (order_id, procurement_id, contractor_id, supplier_id, project_id, order_date, total_amount,
+  order_status, payment_status, payment_method, po_number, invoice_number, due_date, delivery_address, delivery_fee,
+  delivery_date, driver_name, driver_phone, vehicle_no, eta, cancel_reason,
+  contractor_company, contractor_phone, supplier_company, supplier_phone, supplier_ssm_number, project_name)
+values (1042, 1042, '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 101, (now() - interval '1 days'), 2060, 'Pending', 'Pending verification',
+  'Bank Transfer', 'PO-MBC-240115', 'INV-' || extract(year from (now() - interval '1 days'))::int || '-1042', ((now() - interval '1 days'))::date,
+  'Taman Sri Perdana Site Office, Jalan Tuaran, Sabah', 0,
+  null, null, null,
+  null, null, null,
+  'Maju Bina Construction', '+6088-345 678', 'Borneo Building Supplies', '+6088-234 567', '198901012345', 'Taman Sri Perdana Housing Phase 2')
+on conflict (order_id) do update set order_date = excluded.order_date, total_amount = excluded.total_amount,
+  order_status = excluded.order_status, payment_status = excluded.payment_status, invoice_number = excluded.invoice_number,
+  due_date = excluded.due_date, delivery_fee = 0, delivery_date = excluded.delivery_date, driver_name = excluded.driver_name,
+  driver_phone = excluded.driver_phone, vehicle_no = excluded.vehicle_no, eta = excluded.eta, cancel_reason = null,
+  project_id = excluded.project_id, project_name = excluded.project_name;
+insert into public.order_items (order_id, material_id, quantity, price_at_purchase, material_name, uom)
+values (1042, 1, 100, 19.5, 'Portland Cement 50kg', 'bag');
+insert into public.order_items (order_id, material_id, quantity, price_at_purchase, material_name, uom)
+values (1042, 3, 200, 0.55, 'Red Clay Bricks', 'pcs');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1042, 'Pending', '00000000-0000-0000-0000-000000000002', (now() - interval '1 days') + interval '0 days');
+insert into public.payments (order_id, method, amount, status, created_at) values (1042, 'Bank Transfer', 2060, 'Submitted', (now() - interval '1 days'));
+insert into public.procurements (procurement_id, contractor_id, project_id, delivery_address, payment_method, created_at)
+values (1041, '00000000-0000-0000-0000-000000000008', (select project_id from public.projects where contractor_id = '00000000-0000-0000-0000-000000000008' and is_default), 'Site office', 'Online Banking', (now() - interval '2 days'))
+on conflict (procurement_id) do update set project_id = excluded.project_id, created_at = excluded.created_at;
+insert into public.orders (order_id, procurement_id, contractor_id, supplier_id, project_id, order_date, total_amount,
+  order_status, payment_status, payment_method, po_number, invoice_number, due_date, delivery_address, delivery_fee,
+  delivery_date, driver_name, driver_phone, vehicle_no, eta, cancel_reason,
+  contractor_company, contractor_phone, supplier_company, supplier_phone, supplier_ssm_number, project_name)
+values (1041, 1041, '00000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000006', (select project_id from public.projects where contractor_id = '00000000-0000-0000-0000-000000000008' and is_default), (now() - interval '2 days'), 1478, 'Processing', 'Paid',
+  'Online Banking', 'PO-SJB-0114', 'INV-' || extract(year from (now() - interval '2 days'))::int || '-1041', ((now() - interval '2 days'))::date,
+  'Site office', 0,
+  null, null, null,
+  null, null, null,
+  'Sinar Jaya Builders', '+6088-678 901', 'Sandakan Steel Sdn Bhd', '+6089-234 567', '200103456789', 'General / Head Office')
+on conflict (order_id) do update set order_date = excluded.order_date, total_amount = excluded.total_amount,
+  order_status = excluded.order_status, payment_status = excluded.payment_status, invoice_number = excluded.invoice_number,
+  due_date = excluded.due_date, delivery_fee = 0, delivery_date = excluded.delivery_date, driver_name = excluded.driver_name,
+  driver_phone = excluded.driver_phone, vehicle_no = excluded.vehicle_no, eta = excluded.eta, cancel_reason = null,
+  project_id = excluded.project_id, project_name = excluded.project_name;
+insert into public.order_items (order_id, material_id, quantity, price_at_purchase, material_name, uom)
+values (1041, 2, 50, 28, 'Steel Rebar 12mm', 'length');
+insert into public.order_items (order_id, material_id, quantity, price_at_purchase, material_name, uom)
+values (1041, 10, 10, 7.8, 'Binding Wire', 'kg');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1041, 'Pending', '00000000-0000-0000-0000-000000000008', (now() - interval '2 days') + interval '0 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1041, 'Processing', '00000000-0000-0000-0000-000000000006', (now() - interval '2 days') + interval '1 days');
+insert into public.payments (order_id, method, amount, status, created_at) values (1041, 'Online Banking', 1478, 'Verified', (now() - interval '2 days'));
+insert into public.procurements (procurement_id, contractor_id, project_id, delivery_address, payment_method, created_at)
+values (1039, '00000000-0000-0000-0000-000000000009', (select project_id from public.projects where contractor_id = '00000000-0000-0000-0000-000000000009' and is_default), 'Site office', 'Credit Terms (30 days)', (now() - interval '4 days'))
+on conflict (procurement_id) do update set project_id = excluded.project_id, created_at = excluded.created_at;
+insert into public.orders (order_id, procurement_id, contractor_id, supplier_id, project_id, order_date, total_amount,
+  order_status, payment_status, payment_method, po_number, invoice_number, due_date, delivery_address, delivery_fee,
+  delivery_date, driver_name, driver_phone, vehicle_no, eta, cancel_reason,
+  contractor_company, contractor_phone, supplier_company, supplier_phone, supplier_ssm_number, project_name)
+values (1039, 1039, '00000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-000000000007', (select project_id from public.projects where contractor_id = '00000000-0000-0000-0000-000000000009' and is_default), (now() - interval '4 days'), 2670, 'Shipped', 'Unpaid',
+  'Credit Terms (30 days)', 'PO-HTR-1039-1', 'INV-' || extract(year from (now() - interval '4 days'))::int || '-1039', ((now() - interval '4 days'))::date + 30,
+  'Site office', 0,
+  ((now() - interval '4 days'))::date + 3, 'Rahman Ali', '013-881 2345',
+  'SAA 4521 B', '2–4 pm', null,
+  'Hill Top Renovation', '+6088-789 012', 'Premier Timber Supply', '+6087-334 455', '199704567890', 'General / Head Office')
+on conflict (order_id) do update set order_date = excluded.order_date, total_amount = excluded.total_amount,
+  order_status = excluded.order_status, payment_status = excluded.payment_status, invoice_number = excluded.invoice_number,
+  due_date = excluded.due_date, delivery_fee = 0, delivery_date = excluded.delivery_date, driver_name = excluded.driver_name,
+  driver_phone = excluded.driver_phone, vehicle_no = excluded.vehicle_no, eta = excluded.eta, cancel_reason = null,
+  project_id = excluded.project_id, project_name = excluded.project_name;
+insert into public.order_items (order_id, material_id, quantity, price_at_purchase, material_name, uom)
+values (1039, 5, 30, 89, 'Marine Plywood 18mm', 'sheet');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1039, 'Pending', '00000000-0000-0000-0000-000000000009', (now() - interval '4 days') + interval '0 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1039, 'Processing', '00000000-0000-0000-0000-000000000007', (now() - interval '4 days') + interval '1 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1039, 'Shipped', '00000000-0000-0000-0000-000000000007', (now() - interval '4 days') + interval '2 days');
+insert into public.procurements (procurement_id, contractor_id, project_id, delivery_address, payment_method, created_at)
+values (1039, '00000000-0000-0000-0000-000000000009', (select project_id from public.projects where contractor_id = '00000000-0000-0000-0000-000000000009' and is_default), 'Site office', 'Credit Terms (30 days)', (now() - interval '4 days'))
+on conflict (procurement_id) do update set project_id = excluded.project_id, created_at = excluded.created_at;
+insert into public.orders (order_id, procurement_id, contractor_id, supplier_id, project_id, order_date, total_amount,
+  order_status, payment_status, payment_method, po_number, invoice_number, due_date, delivery_address, delivery_fee,
+  delivery_date, driver_name, driver_phone, vehicle_no, eta, cancel_reason,
+  contractor_company, contractor_phone, supplier_company, supplier_phone, supplier_ssm_number, project_name)
+values (1040, 1039, '00000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-000000000005', (select project_id from public.projects where contractor_id = '00000000-0000-0000-0000-000000000009' and is_default), (now() - interval '4 days'), 1225, 'Shipped', 'Unpaid',
+  'Credit Terms (30 days)', 'PO-HTR-1039-2', 'INV-' || extract(year from (now() - interval '4 days'))::int || '-1040', ((now() - interval '4 days'))::date + 30,
+  'Site office', 0,
+  ((now() - interval '4 days'))::date + 3, 'Rahman Ali', '013-881 2345',
+  'SAA 4521 B', '2–4 pm', null,
+  'Hill Top Renovation', '+6088-789 012', 'KK Hardware & Materials', '+6088-567 890', '199802345678', 'General / Head Office')
+on conflict (order_id) do update set order_date = excluded.order_date, total_amount = excluded.total_amount,
+  order_status = excluded.order_status, payment_status = excluded.payment_status, invoice_number = excluded.invoice_number,
+  due_date = excluded.due_date, delivery_fee = 0, delivery_date = excluded.delivery_date, driver_name = excluded.driver_name,
+  driver_phone = excluded.driver_phone, vehicle_no = excluded.vehicle_no, eta = excluded.eta, cancel_reason = null,
+  project_id = excluded.project_id, project_name = excluded.project_name;
+insert into public.order_items (order_id, material_id, quantity, price_at_purchase, material_name, uom)
+values (1040, 6, 5, 245, 'Weather Shield Paint 20L', 'pail');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1040, 'Pending', '00000000-0000-0000-0000-000000000009', (now() - interval '4 days') + interval '0 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1040, 'Processing', '00000000-0000-0000-0000-000000000005', (now() - interval '4 days') + interval '1 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1040, 'Shipped', '00000000-0000-0000-0000-000000000005', (now() - interval '4 days') + interval '2 days');
+insert into public.procurements (procurement_id, contractor_id, project_id, delivery_address, payment_method, created_at)
+values (1036, '00000000-0000-0000-0000-000000000010', (select project_id from public.projects where contractor_id = '00000000-0000-0000-0000-000000000010' and is_default), 'Site office', 'Online Banking', (now() - interval '6 days'))
+on conflict (procurement_id) do update set project_id = excluded.project_id, created_at = excluded.created_at;
+insert into public.orders (order_id, procurement_id, contractor_id, supplier_id, project_id, order_date, total_amount,
+  order_status, payment_status, payment_method, po_number, invoice_number, due_date, delivery_address, delivery_fee,
+  delivery_date, driver_name, driver_phone, vehicle_no, eta, cancel_reason,
+  contractor_company, contractor_phone, supplier_company, supplier_phone, supplier_ssm_number, project_name)
+values (1036, 1036, '00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000004', (select project_id from public.projects where contractor_id = '00000000-0000-0000-0000-000000000010' and is_default), (now() - interval '6 days'), 3360, 'Delivered', 'Paid',
+  'Online Banking', 'PO-DEW-1036', 'INV-' || extract(year from (now() - interval '6 days'))::int || '-1036', ((now() - interval '6 days'))::date,
+  'Site office', 0,
+  ((now() - interval '6 days'))::date + 3, 'Rahman Ali', '013-881 2345',
+  'SAA 4521 B', '2–4 pm', null,
+  'Delta Engineering Works', '+6089-345 678', 'Sabah Cement Trading', '+6088-456 789', '200501234567', 'General / Head Office')
+on conflict (order_id) do update set order_date = excluded.order_date, total_amount = excluded.total_amount,
+  order_status = excluded.order_status, payment_status = excluded.payment_status, invoice_number = excluded.invoice_number,
+  due_date = excluded.due_date, delivery_fee = 0, delivery_date = excluded.delivery_date, driver_name = excluded.driver_name,
+  driver_phone = excluded.driver_phone, vehicle_no = excluded.vehicle_no, eta = excluded.eta, cancel_reason = null,
+  project_id = excluded.project_id, project_name = excluded.project_name;
+insert into public.order_items (order_id, material_id, quantity, price_at_purchase, material_name, uom)
+values (1036, 8, 80, 42, 'Zinc Roofing Sheet', 'sheet');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1036, 'Pending', '00000000-0000-0000-0000-000000000010', (now() - interval '6 days') + interval '0 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1036, 'Processing', '00000000-0000-0000-0000-000000000004', (now() - interval '6 days') + interval '1 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1036, 'Shipped', '00000000-0000-0000-0000-000000000004', (now() - interval '6 days') + interval '2 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1036, 'Delivered', '00000000-0000-0000-0000-000000000010', (now() - interval '6 days') + interval '3 days');
+insert into public.payments (order_id, method, amount, status, created_at) values (1036, 'Online Banking', 3360, 'Verified', (now() - interval '6 days'));
+insert into public.ratings (order_id, contractor_id, supplier_id, score, comment, created_at)
+values (1036, '00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000004', 5, 'Roofing sheets arrived on time and in good condition.', (now() - interval '6 days') + interval '3 days');
+insert into public.procurements (procurement_id, contractor_id, project_id, delivery_address, payment_method, created_at)
+values (1033, '00000000-0000-0000-0000-000000000002', 102, 'KK City Hospital, Jalan Damai, Kota Kinabalu', 'Online Banking', (now() - interval '8 days'))
+on conflict (procurement_id) do update set project_id = excluded.project_id, created_at = excluded.created_at;
+insert into public.orders (order_id, procurement_id, contractor_id, supplier_id, project_id, order_date, total_amount,
+  order_status, payment_status, payment_method, po_number, invoice_number, due_date, delivery_address, delivery_fee,
+  delivery_date, driver_name, driver_phone, vehicle_no, eta, cancel_reason,
+  contractor_company, contractor_phone, supplier_company, supplier_phone, supplier_ssm_number, project_name)
+values (1033, 1033, '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 102, (now() - interval '8 days'), 1260, 'Delivered', 'Paid',
+  'Online Banking', 'PO-MBC-240108', 'INV-' || extract(year from (now() - interval '8 days'))::int || '-1033', ((now() - interval '8 days'))::date,
+  'KK City Hospital, Jalan Damai, Kota Kinabalu', 0,
+  ((now() - interval '8 days'))::date + 3, 'Rahman Ali', '013-881 2345',
+  'SAA 4521 B', '2–4 pm', null,
+  'Maju Bina Construction', '+6088-345 678', 'Borneo Building Supplies', '+6088-234 567', '198901012345', 'KK City Hospital Renovation')
+on conflict (order_id) do update set order_date = excluded.order_date, total_amount = excluded.total_amount,
+  order_status = excluded.order_status, payment_status = excluded.payment_status, invoice_number = excluded.invoice_number,
+  due_date = excluded.due_date, delivery_fee = 0, delivery_date = excluded.delivery_date, driver_name = excluded.driver_name,
+  driver_phone = excluded.driver_phone, vehicle_no = excluded.vehicle_no, eta = excluded.eta, cancel_reason = null,
+  project_id = excluded.project_id, project_name = excluded.project_name;
+insert into public.order_items (order_id, material_id, quantity, price_at_purchase, material_name, uom)
+values (1033, 9, 60, 21, 'Gypsum Board 9mm', 'sheet');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1033, 'Pending', '00000000-0000-0000-0000-000000000002', (now() - interval '8 days') + interval '0 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1033, 'Processing', '00000000-0000-0000-0000-000000000001', (now() - interval '8 days') + interval '1 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1033, 'Shipped', '00000000-0000-0000-0000-000000000001', (now() - interval '8 days') + interval '2 days');
+insert into public.order_status_history (order_id, status, changed_by, changed_at) values (1033, 'Delivered', '00000000-0000-0000-0000-000000000002', (now() - interval '8 days') + interval '3 days');
+insert into public.payments (order_id, method, amount, status, created_at) values (1033, 'Online Banking', 1260, 'Verified', (now() - interval '8 days'));
+select setval(pg_get_serial_sequence('public.projects', 'project_id'), greatest((select max(project_id) from public.projects), 999));
+select setval(pg_get_serial_sequence('public.procurements', 'procurement_id'), greatest((select max(procurement_id) from public.procurements), 999));
+select setval(pg_get_serial_sequence('public.orders', 'order_id'), greatest((select max(order_id) from public.orders), 999));
 select setval(pg_get_serial_sequence('public.materials', 'material_id'), greatest((select max(material_id) from public.materials), 999));
 commit;

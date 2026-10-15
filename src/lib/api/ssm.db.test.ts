@@ -14,7 +14,7 @@ const supplierRow = async () =>
 afterAll(async () => {
   // Restore the seed state: u6 is Rejected and Suspended.
   await as("admin@supplykita.com");
-  await reviewSsm(U6, false, "Seed state");
+  await supabase.from("suppliers").update({ verify_status: "Rejected", ssm_reject_reason: null }).eq("supplier_id", U6);
   await supabase.from("users").update({ status: "Suspended" }).eq("user_id", U6);
   await supabase.auth.signOut();
 });
@@ -23,7 +23,8 @@ describe("SSM verification", () => {
   it("rejected supplier re-submits and returns to Pending with the reason cleared", async () => {
     await as("admin@supplykita.com");
     await supabase.from("users").update({ status: "Active" }).eq("user_id", U6);
-    await reviewSsm(U6, false, "Document is blurry");
+    // u6 is Rejected in the seed; an admin records the reason directly.
+    await supabase.from("suppliers").update({ ssm_reject_reason: "Document is blurry" }).eq("supplier_id", U6);
     expect(await supplierRow()).toMatchObject({ verify_status: "Rejected", ssm_reject_reason: "Document is blurry" });
 
     await as("supplier4@supplykita.com");
@@ -35,7 +36,7 @@ describe("SSM verification", () => {
   });
 
   it("refuses a rejection without a reason", async () => {
-    await as("admin@supplykita.com");
+    await as("admin@supplykita.com"); // u6 is Pending after the previous test
     await expect(reviewSsm(U6, false, "  ")).rejects.toThrow(/reason/i);
   });
 

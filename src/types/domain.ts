@@ -22,6 +22,8 @@ export interface Material {
   supplierId?: string;
   image?: string; district?: string; description?: string;
   grade?: string; weight?: string; minStock?: number;
+  supplierLat?: number; supplierLng?: number; supplierRating?: number; supplierRatingCount?: number;
+  supplierPhone?: string; supplierSsm?: string; supplierDeliveryFee?: number;
 }
 
 export interface OrderItem {
@@ -37,6 +39,11 @@ export interface Order {
   rated?: boolean; invoiceNo?: string; purchaseOrderNo?: string;
   paymentStatus?: PaymentStatus; paymentMethod?: PaymentMethod;
   dueDate?: string; deliveryAddress?: string;
+  deliveryFee?: number; deliveryDate?: string; driverName?: string; driverPhone?: string; vehicleNo?: string; eta?: string;
+  cancelReason?: string; supplierPhone?: string; supplierSsm?: string; contractorPhone?: string;
+  history?: { status: OrderStatus; at: string }[];
+  paymentSlipPath?: string; paymentRejectReason?: string;
+  rating?: { score: number; comment?: string; at?: string };
 }
 
 export interface CartItem { material: Material; qty: number; }
@@ -45,4 +52,5 @@ export interface Project {
   id: string; name: string; location: string; district: string;
   status: ProjectStatus; budget: number; spent: number;
   ordersCount: number; contractorId: string;
+  lat?: number; lng?: number; isDefault?: boolean;
 }

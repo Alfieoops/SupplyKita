@@ -24,8 +24,12 @@ vi.mock("@/lib/api/users", () => ({
   listUsers: vi.fn(async () => Object.values(byEmail).filter(u => u.id === sessionUserId)),
 }));
 vi.mock("@/lib/api/materials", () => ({ listMaterials: vi.fn(async () => []) }));
+const SEEDED_ORDER = { id: "ORD-1033", projectId: "102", total: 1260, status: "Delivered", contractorId: CONTRACTOR.id } as never;
+vi.mock("@/lib/api/orders", () => ({ listOrders: vi.fn(async () => (sessionUserId ? [SEEDED_ORDER] : [])), rateOrder: vi.fn(async () => {}) }));
+vi.mock("@/lib/api/projects", () => ({ listProjects: vi.fn(async () => (sessionUserId ? [{ id: "102", name: "KK Hospital" }] : [])) }));
 
 import { signOut } from "@/lib/api/auth";
+import { rateOrder as rateOrderApi } from "@/lib/api/orders";
 import { AppStateProvider, useAppState } from "./AppState";
 
 const wrapper = ({ children }: { children: ReactNode }) => <AppStateProvider>{children}</AppStateProvider>;
@@ -95,10 +99,18 @@ describe("AppState", () => {
     expect(result.current.currentUser).toBeNull();
   });
 
-  it("marks an order rated", async () => {
+  it("loads the signed-in user's orders and projects", async () => {
     const { result } = await setup();
-    act(() => { result.current.rateOrder("ORD-1033", 5, "Great"); });
-    expect(result.current.orders.find(o => o.id === "ORD-1033")?.rated).toBe(true);
+    await act(async () => { await result.current.login("contractor@supplykita.com", "demo123"); });
+    expect(result.current.orders.map(o => o.id)).toEqual(["ORD-1033"]);
+    expect(result.current.projects.map(p => p.id)).toEqual(["102"]);
+  });
+
+  it("saves a rating through the API", async () => {
+    const { result } = await setup();
+    await act(async () => { await result.current.login("contractor@supplykita.com", "demo123"); });
+    await act(async () => { await result.current.rateOrder("ORD-1033", 5, "Great"); });
+    expect(rateOrderApi).toHaveBeenCalledWith("ORD-1033", 5, "Great");
   });
 
   it("throws outside the provider", () => {

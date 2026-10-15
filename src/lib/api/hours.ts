@@ -20,3 +20,16 @@ export async function saveHours(hours: WeeklyHours): Promise<void> {
   }));
   check(await supabase.from("supplier_hours").upsert(rows), "Saving opening hours");
 }
+
+// Hours for every supplier visible to the caller (listable suppliers for contractors), in one query.
+// Suppliers that never saved hours are absent, so the catalogue shows "Hours not set".
+export async function listDirectoryHours(): Promise<Map<string, WeeklyHours>> {
+  const rows = check(await supabase.from("supplier_hours").select("*").order("weekday"), "Loading opening hours") ?? [];
+  const bySupplier = new Map<string, WeeklyHours>();
+  for (const r of rows) {
+    const list = bySupplier.get(r.supplier_id) ?? [];
+    list.push({ weekday: r.weekday, opensAt: hhmm(r.opens_at), closesAt: hhmm(r.closes_at), isClosed: r.is_closed });
+    bySupplier.set(r.supplier_id, list);
+  }
+  return bySupplier;
+}

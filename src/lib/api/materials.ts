@@ -1,7 +1,7 @@
 import type { Material } from "@/types/domain";
 import { supabase } from "@/lib/supabase";
 import { ApiError, check, checkChanged } from "./errors";
-import { toMaterial, type MaterialWithSupplier } from "./mappers";
+import { toMaterial, type DirectoryEntry, type MaterialWithSupplier } from "./mappers";
 
 const MATERIAL_SELECT = "*, suppliers(company_name)";
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -27,8 +27,13 @@ async function currentUserId(): Promise<string> {
 
 // RLS decides visibility: suppliers see their own, contractors see listable ones.
 export async function listMaterials(): Promise<Material[]> {
-  const rows = check(await supabase.from("materials").select(MATERIAL_SELECT).order("material_id"), "Loading materials");
-  return (rows as unknown as MaterialWithSupplier[]).map(toMaterial);
+  const [materials, directory] = await Promise.all([
+    supabase.from("materials").select(MATERIAL_SELECT).order("material_id"),
+    supabase.from("supplier_directory").select("*"),
+  ]);
+  const rows = check(materials, "Loading materials") as unknown as MaterialWithSupplier[];
+  const bySupplier = new Map((check(directory, "Loading suppliers") ?? []).map(d => [d.supplier_id!, d as DirectoryEntry]));
+  return rows.map(r => toMaterial(r, bySupplier.get(r.supplier_id)));
 }
 
 export async function createMaterial(input: MaterialInput): Promise<Material> {

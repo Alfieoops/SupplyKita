@@ -1,13 +1,25 @@
 import { useState, useMemo } from "react";
 import { Package, Search, Plus, CheckCircle, Building2, Filter, Scale } from "lucide-react";
+import type { Project } from "@/types/domain";
+import type { WeeklyHours } from "@/lib/hours";
+import { openStatus } from "@/lib/hours";
+import { formatKm } from "@/lib/geo";
+import { useDistanceFrom } from "./useDistanceFrom";
+import { SupplierInfoPopover } from "./SupplierInfoPopover";
 import type { Material, CartItem } from "@/types/domain";
 import { fmt } from "@/lib/format";
 import { StockBadge, DistrictBadge } from "@/components/badges";
 
-export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage }: {
+type SortBy = "Relevance" | "Nearest" | "Price low to high";
+
+export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage, projects, hours, userId }: {
   materials: Material[]; cart: CartItem[]; setCart: (c: CartItem[]) => void;
   compareList: string[]; setCompareList: (l: string[]) => void; setPage: (p: string) => void;
+  projects: Project[]; hours: Map<string, WeeklyHours>; userId: string;
 }) {
+  const { project, choose, distanceTo } = useDistanceFrom(projects, userId);
+  const [sortBy, setSortBy] = useState<SortBy>("Relevance");
+  const [infoFor, setInfoFor] = useState<Material | null>(null);
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("All");
   const [supFilter, setSupFilter] = useState("All");
@@ -25,7 +37,11 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
     if (availOnly && m.status === "Out of stock") return false;
     if (m.price > maxPrice) return false;
     return true;
-  }), [materials, search, catFilter, supFilter, distFilter, availOnly, maxPrice]);
+  }).sort((a, b) => {
+    if (sortBy === "Price low to high") return a.price - b.price;
+    if (sortBy === "Nearest") return (distanceTo(a) ?? Infinity) - (distanceTo(b) ?? Infinity);
+    return 0;
+  }), [materials, search, catFilter, supFilter, distFilter, availOnly, maxPrice, sortBy, project]); // eslint-disable-line react-hooks/exhaustive-deps
   function addToCart(m: Material) {
     const ex = cart.find(c => c.material.id === m.id);
     if (m.qty <= 0 || (ex && ex.qty >= m.qty)) return;
@@ -75,20 +91,36 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
           <div className="relative flex-1"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search materials..."
               className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none" /></div>
+          <label htmlFor="distance-from" className="sr-only">Distance from</label>
+          <select id="distance-from" value={project?.id ?? ""} onChange={e => choose(e.target.value)} title="Distance from"
+            className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none max-w-[14rem]">
+            {projects.length === 0 && <option value="">No project folders</option>}
+            {projects.map(p => <option key={p.id} value={p.id}>{p.name}{p.lat == null ? " (no map pin)" : ""}</option>)}
+          </select>
+          <label htmlFor="sort-by" className="sr-only">Sort by</label>
+          <select id="sort-by" value={sortBy} onChange={e => setSortBy(e.target.value as SortBy)}
+            className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none">
+            {(["Relevance", "Nearest", "Price low to high"] as SortBy[]).map(o => <option key={o}>{o}</option>)}
+          </select>
           {compareList.length > 0 && (
             <button onClick={() => setPage("c-compare")} className="flex items-center gap-2 px-4 py-2 bg-[#F1C40F] hover:bg-[#d4ab0d] text-[#1a252f] text-sm font-bold rounded-xl flex-shrink-0">
               <Scale size={14} />Compare ({compareList.length}/3)
             </button>
           )}
         </div>
-        <p className="text-xs text-gray-500 font-medium">{filtered.length} materials found</p>
+        <p className="text-xs text-gray-500 font-medium">
+          {filtered.length} materials found
+          {project && project.lat == null && <span className="text-gray-400"> · Add a map pin to "{project.name}" on your dashboard to see distances</span>}
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map(m => {
             const inCompare = compareList.includes(m.id);
             const cartItem = cart.find(c => c.material.id === m.id);
             const atStockLimit = !!cartItem && cartItem.qty >= m.qty;
+            const distance = distanceTo(m);
+            const open = openStatus(hours.get(m.supplierId ?? "") ?? [], new Date());
             return (
-              <div key={m.id} className={`bg-white rounded-xl border shadow-sm hover:shadow-md transition-all overflow-hidden ${inCompare ? "border-[#F1C40F] ring-2 ring-[#F1C40F]/30" : "border-gray-100"}`}>
+              <div key={m.id} data-testid="material-card" className={`bg-white rounded-xl border shadow-sm hover:shadow-md transition-all overflow-hidden ${inCompare ? "border-[#F1C40F] ring-2 ring-[#F1C40F]/30" : "border-gray-100"}`}>
                 <div className="relative h-[160px] bg-gray-100 overflow-hidden">
                   {m.image && <img src={m.image} alt={m.name} className="w-full h-full object-cover" />}
                   <div className="absolute top-2 left-2"><StockBadge status={m.status} /></div>
@@ -100,7 +132,13 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
                 </div>
                 <div className="p-4">
                   <h4 className="font-bold text-gray-900 text-sm leading-snug mb-0.5">{m.name}</h4>
-                  <p className="text-xs text-gray-400 mb-1 flex items-center gap-1"><Building2 size={10} />{m.supplier}</p>
+                  <p className="text-xs text-gray-400 mb-1 flex items-center gap-1"><Building2 size={10} />
+                    <button onClick={() => setInfoFor(m)} className="hover:text-[#2C3E50] hover:underline text-left">{m.supplier}</button>
+                  </p>
+                  <p className="text-xs mb-1 flex items-center gap-2">
+                    {distance != null && <span className="font-semibold text-[#2C3E50]">{formatKm(distance)}</span>}
+                    <span className={open.open ? "text-green-600 font-semibold" : "text-gray-400"}>{open.label}</span>
+                  </p>
                   <p className="text-xs text-gray-400 mb-2">{m.category} · per {m.unit}</p>
                   {m.grade && <span className="text-xs text-[#2C3E50] font-semibold bg-slate-50 px-2 py-0.5 rounded-lg">{m.grade}</span>}
                   <div className="flex items-center justify-between mt-3">
@@ -122,6 +160,7 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
           )}
         </div>
       </div>
+      {infoFor && <SupplierInfoPopover material={infoFor} hours={hours.get(infoFor.supplierId ?? "")} distance={distanceTo(infoFor)} onClose={() => setInfoFor(null)} />}
     </div>
   );
 }

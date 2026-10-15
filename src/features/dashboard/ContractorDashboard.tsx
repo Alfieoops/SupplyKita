@@ -2,37 +2,49 @@ import { useState } from "react";
 import { Package, FileText, X, Truck, Building2, MapPin, TrendingUp, Folder, FolderPlus } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
+import type { ProjectInput } from "@/lib/api/projects";
+import { LocationPicker } from "@/features/profile/LocationPicker";
 import type { OrderStatus, ProjectStatus, User, Material, Order, Project } from "@/types/domain";
 import { fmt } from "@/lib/format";
 import { OrderStatusBadge } from "@/components/badges";
 import { KPICard } from "@/components/KPICard";
 
-export function ContractorDashboard({ orders, user, projects, setProjects, setPage }: { orders: Order[]; user: User; projects: Project[]; setProjects: (projects: Project[]) => void; setPage: (p: string) => void }) {
+export function ContractorDashboard({ orders, user, projects, onCreateProject, setPage }: {
+  orders: Order[]; user: User; projects: Project[]; onCreateProject: (input: ProjectInput) => Promise<Project>; setPage: (p: string) => void;
+}) {
   const myOrders = orders.filter(o => o.contractorId === user.id);
   const myProjects = projects.filter(p => p.contractorId === user.id);
   const active = myOrders.filter(o => o.status !== "Delivered" && o.status !== "Cancelled").length;
   const totalSpent = myOrders.filter(o => o.status !== "Cancelled").reduce((s, o) => s + o.total, 0);
+  const suppliersUsed = new Set(myOrders.filter(o => o.status !== "Cancelled").map(o => o.supplierId)).size;
   const [showProjectModal, setShowProjectModal] = useState(false);
   const [projectForm, setProjectForm] = useState({ name: "", location: "", district: "Kota Kinabalu", budget: "" });
+  const [pin, setPin] = useState<{ lat?: number; lng?: number }>({});
+  const [projectError, setProjectError] = useState("");
+  const [saving, setSaving] = useState(false);
   const STATUS_STEPS: OrderStatus[] = ["Pending", "Processing", "Shipped", "Delivered"];
   const pStatus: Record<ProjectStatus, string> = { "Active": "bg-green-100 text-green-700", "On Hold": "bg-amber-100 text-amber-700", "Completed": "bg-gray-100 text-gray-600" };
-  function createProject() {
+  async function createProject() {
     const budget = Number(projectForm.budget);
-    if (!projectForm.name.trim() || !projectForm.location.trim() || !projectForm.district.trim() || budget <= 0) return;
-    setProjects([...projects, {
-      id: "p" + Date.now(), name: projectForm.name.trim(), location: projectForm.location.trim(),
-      district: projectForm.district.trim(), status: "Active", budget, spent: 0,
-      ordersCount: 0, contractorId: user.id,
-    }]);
-    setProjectForm({ name: "", location: "", district: "Kota Kinabalu", budget: "" });
-    setShowProjectModal(false);
+    if (!projectForm.name.trim() || !projectForm.location.trim() || !projectForm.district.trim() || !(budget > 0)) return;
+    setSaving(true); setProjectError("");
+    try {
+      await onCreateProject({ name: projectForm.name.trim(), location: projectForm.location.trim(), district: projectForm.district.trim(), budget, lat: pin.lat, lng: pin.lng });
+      setProjectForm({ name: "", location: "", district: "Kota Kinabalu", budget: "" });
+      setPin({});
+      setShowProjectModal(false);
+    } catch (e) {
+      setProjectError(e instanceof Error ? e.message : "The project could not be created.");
+    } finally {
+      setSaving(false);
+    }
   }
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KPICard label="Active Orders" value={active} icon={<FileText size={20} className="text-[#2C3E50]" />} bg="bg-slate-100" />
         <KPICard label="Active Projects" value={myProjects.filter(p => p.status === "Active").length} icon={<Folder size={20} className="text-amber-600" />} bg="bg-amber-50" />
-        <KPICard label="Saved Suppliers" value={5} icon={<Building2 size={20} className="text-purple-600" />} bg="bg-purple-50" />
+        <KPICard label="Suppliers Used" value={suppliersUsed} icon={<Building2 size={20} className="text-purple-600" />} bg="bg-purple-50" />
         <KPICard label="Total Procurement" value={fmt(totalSpent)} icon={<TrendingUp size={20} className="text-green-600" />} bg="bg-green-50" sub="All time" />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -107,7 +119,7 @@ export function ContractorDashboard({ orders, user, projects, setProjects, setPa
       </div>
       {showProjectModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
               <div><h3 className="font-bold text-gray-900">Create Project Folder</h3><p className="text-xs text-gray-500 mt-0.5">Track procurement spend for a construction site.</p></div>
               <button onClick={() => setShowProjectModal(false)} className="text-gray-400 hover:text-gray-600"><X size={18} /></button>
@@ -123,10 +135,13 @@ export function ContractorDashboard({ orders, user, projects, setProjects, setPa
                 <div><label className="block text-sm font-semibold text-gray-700 mb-1">Budget (RM)</label>
                   <Input type="number" min="1" value={projectForm.budget} onChange={e => setProjectForm(form => ({ ...form, budget: e.target.value }))} placeholder="500000" /></div>
               </div>
+              <div><p className="block text-sm font-semibold text-gray-700 mb-1">Site on the map (for supplier distances)</p>
+                <LocationPicker value={pin} onChange={p => { setPin({ lat: p.lat, lng: p.lng }); if (p.address && !projectForm.location) setProjectForm(f => ({ ...f, location: p.address! })); }} /></div>
+              {projectError && <p className="text-sm text-red-600">{projectError}</p>}
             </div>
             <div className="flex gap-3 px-6 pb-6">
               <Button variant="outline" className="flex-1" onClick={() => setShowProjectModal(false)}>Cancel</Button>
-              <Button className="flex-1" onClick={createProject} disabled={!projectForm.name.trim() || !projectForm.location.trim() || Number(projectForm.budget) <= 0}>Create Project</Button>
+              <Button className="flex-1" onClick={createProject} disabled={saving || !projectForm.name.trim() || !projectForm.location.trim() || !(Number(projectForm.budget) > 0)}>{saving ? "Creating..." : "Create Project"}</Button>
             </div>
           </div>
         </div>

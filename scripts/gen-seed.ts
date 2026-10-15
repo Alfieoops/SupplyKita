@@ -1,7 +1,7 @@
 // Generates supabase/seed.sql from src/app/state/seed.ts so the app's demo data and
 // the database seed never drift apart. Run with: npm run db:seed (safe to re-run).
 import { writeFileSync } from "node:fs";
-import { INITIAL_MATERIALS, INITIAL_USERS } from "../src/app/state/seed";
+import { INITIAL_MATERIALS, INITIAL_ORDERS, INITIAL_PROJECTS, INITIAL_USERS } from "../src/app/state/seed";
 
 const q = (v: unknown) =>
   v === undefined || v === null || v === "" ? "null" : `'${String(v).replace(/'/g, "''")}'`;
@@ -55,8 +55,79 @@ for (const m of INITIAL_MATERIALS) {
   description, grade, weight, min_stock, district, image_path)
 values (${Number(m.id)}, ${q(supplierId)}, ${q(m.name)}, ${q(m.category)}, ${m.price}, ${m.qty}, ${q(m.unit)},
   ${q(m.description)}, ${q(m.grade)}, ${q(m.weight)}, ${m.minStock ?? 0}, ${q(m.district)}, ${q(m.image)})
-on conflict (material_id) do nothing;`);
+on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
+  unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,
+  grade = excluded.grade, weight = excluded.weight, min_stock = excluded.min_stock, district = excluded.district,
+  image_path = excluded.image_path, is_active = true;`);
 }
+// Projects (ids 101–103; the contractors' default projects already hold 1–4).
+for (const pr of INITIAL_PROJECTS) {
+  out.push(`insert into public.projects (project_id, contractor_id, project_name, site_location, district, lat, lng, status, budget)
+values (${Number(pr.id)}, ${q(pr.contractorId)}, ${q(pr.name)}, ${q(pr.location)}, ${q(pr.district)}, ${pr.lat ?? "null"}, ${pr.lng ?? "null"}, ${q(pr.status)}, ${pr.budget})
+on conflict (project_id) do update set project_name = excluded.project_name, site_location = excluded.site_location,
+  district = excluded.district, lat = excluded.lat, lng = excluded.lng, status = excluded.status, budget = excluded.budget;`);
+}
+
+// Orders: dated relative to today so dashboards show recent activity. Re-running resets
+// status, payment, delivery details, items, history, payments and ratings.
+const STEPS = ["Pending", "Processing", "Shipped", "Delivered"];
+const DAYS_AGO: Record<string, number> = { "ORD-1042": 1, "ORD-1041": 2, "ORD-1039": 4, "ORD-1040": 4, "ORD-1036": 6, "ORD-1033": 8 };
+const userById = new Map(INITIAL_USERS.map(u => [u.id, u]));
+const orderIds = INITIAL_ORDERS.map(o => Number(o.id.replace("ORD-", "")));
+out.push(`delete from public.order_items where order_id in (${orderIds.join(", ")});`);
+out.push(`delete from public.order_status_history where order_id in (${orderIds.join(", ")});`);
+out.push(`delete from public.payments where order_id in (${orderIds.join(", ")});`);
+out.push(`delete from public.ratings where order_id in (${orderIds.join(", ")});`);
+for (const o of INITIAL_ORDERS) {
+  const id = Number(o.id.replace("ORD-", ""));
+  const proc = Number(o.procurementId!.replace("PR-", ""));
+  const contractor = userById.get(o.contractorId)!;
+  const supplier = userById.get(o.supplierId!)!;
+  const at = `(now() - interval '${DAYS_AGO[o.id]} days')`;
+  const project = o.projectId ? String(Number(o.projectId))
+    : `(select project_id from public.projects where contractor_id = ${q(o.contractorId)} and is_default)`;
+  const projectName = o.projectId ? INITIAL_PROJECTS.find(p => p.id === o.projectId)!.name : "General / Head Office";
+  const shipped = o.status === "Shipped" || o.status === "Delivered";
+  const total = o.items.reduce((sum, i) => sum + i.qty * i.price, 0);
+  const due = o.paymentMethod === "Credit Terms (30 days)" ? `(${at})::date + 30` : `(${at})::date`;
+  out.push(`insert into public.procurements (procurement_id, contractor_id, project_id, delivery_address, payment_method, created_at)
+values (${proc}, ${q(o.contractorId)}, ${project}, ${q(o.deliveryAddress ?? contractor.address ?? "Site office")}, ${q(o.paymentMethod)}, ${at})
+on conflict (procurement_id) do update set project_id = excluded.project_id, created_at = excluded.created_at;`);
+  out.push(`insert into public.orders (order_id, procurement_id, contractor_id, supplier_id, project_id, order_date, total_amount,
+  order_status, payment_status, payment_method, po_number, invoice_number, due_date, delivery_address, delivery_fee,
+  delivery_date, driver_name, driver_phone, vehicle_no, eta, cancel_reason,
+  contractor_company, contractor_phone, supplier_company, supplier_phone, supplier_ssm_number, project_name)
+values (${id}, ${proc}, ${q(o.contractorId)}, ${q(o.supplierId)}, ${project}, ${at}, ${total}, ${q(o.status)}, ${q(o.paymentStatus)},
+  ${q(o.paymentMethod)}, ${q(o.purchaseOrderNo)}, 'INV-' || extract(year from ${at})::int || '-${id}', ${due},
+  ${q(o.deliveryAddress ?? contractor.address ?? "Site office")}, 0,
+  ${shipped ? `(${at})::date + 3` : "null"}, ${shipped ? "'Rahman Ali'" : "null"}, ${shipped ? "'013-881 2345'" : "null"},
+  ${shipped ? "'SAA 4521 B'" : "null"}, ${shipped ? "'2–4 pm'" : "null"}, null,
+  ${q(contractor.company)}, ${q(contractor.phone)}, ${q(supplier.company)}, ${q(supplier.phone)}, ${q(supplier.ssmRegNo)}, ${q(projectName)})
+on conflict (order_id) do update set order_date = excluded.order_date, total_amount = excluded.total_amount,
+  order_status = excluded.order_status, payment_status = excluded.payment_status, invoice_number = excluded.invoice_number,
+  due_date = excluded.due_date, delivery_fee = 0, delivery_date = excluded.delivery_date, driver_name = excluded.driver_name,
+  driver_phone = excluded.driver_phone, vehicle_no = excluded.vehicle_no, eta = excluded.eta, cancel_reason = null,
+  project_id = excluded.project_id, project_name = excluded.project_name;`);
+  for (const item of o.items) {
+    out.push(`insert into public.order_items (order_id, material_id, quantity, price_at_purchase, material_name, uom)
+values (${id}, ${item.materialId ? Number(item.materialId) : "null"}, ${item.qty}, ${item.price}, ${q(item.name)}, ${q(item.unit)});`);
+  }
+  STEPS.slice(0, STEPS.indexOf(o.status) + 1).forEach((step, k) => out.push(
+    `insert into public.order_status_history (order_id, status, changed_by, changed_at) values (${id}, ${q(step)}, ${q(k === 0 || step === "Delivered" ? o.contractorId : o.supplierId)}, ${at} + interval '${k} days');`));
+  if (o.paymentStatus === "Paid") {
+    out.push(`insert into public.payments (order_id, method, amount, status, created_at) values (${id}, ${q(o.paymentMethod)}, ${total}, 'Verified', ${at});`);
+  } else if (o.paymentStatus === "Pending verification") {
+    out.push(`insert into public.payments (order_id, method, amount, status, created_at) values (${id}, ${q(o.paymentMethod)}, ${total}, 'Submitted', ${at});`);
+  }
+  if (o.rated) {
+    out.push(`insert into public.ratings (order_id, contractor_id, supplier_id, score, comment, created_at)
+values (${id}, ${q(o.contractorId)}, ${q(o.supplierId)}, 5, 'Roofing sheets arrived on time and in good condition.', ${at} + interval '3 days');`);
+  }
+}
+for (const [table, column] of [["projects", "project_id"], ["procurements", "procurement_id"], ["orders", "order_id"]]) {
+  out.push(`select setval(pg_get_serial_sequence('public.${table}', '${column}'), greatest((select max(${column}) from public.${table}), 999));`);
+}
+
 // Ids below 1000 are reserved for the seed; everything else starts at 1000.
 out.push(`select setval(pg_get_serial_sequence('public.materials', 'material_id'), greatest((select max(material_id) from public.materials), 999));`);
 out.push("commit;", "");

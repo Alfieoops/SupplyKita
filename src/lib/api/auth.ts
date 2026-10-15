@@ -27,8 +27,10 @@ export async function signUp(d: SignUpData): Promise<string | null> {
   return null;
 }
 
+// Signs out this browser only. Supabase's default ("global") would also end the account's
+// sessions on every other device.
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
 }
 
 export async function getSessionUserId(): Promise<string | null> {

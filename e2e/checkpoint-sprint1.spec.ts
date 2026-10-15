@@ -51,8 +51,8 @@ test("new supplier is approved and their stock reaches the catalogue", async ({ 
   // 4. A contractor can't see it yet.
   await quickLogin(page, "Contractor");
   await page.getByRole("button", { name: "Browse Catalog" }).click();
-  await expect(page.getByText("Portland Cement 50kg")).toBeVisible();
-  await expect(page.getByText(material)).toHaveCount(0);
+  await expect(page.getByTestId("material-card").filter({ hasText: "Portland Cement 50kg" })).toBeVisible();
+  await expect(page.getByTestId("material-card").filter({ hasText: material })).toHaveCount(0);
   await signOut(page);
 
   // 5. The admin approves the supplier.
@@ -66,7 +66,7 @@ test("new supplier is approved and their stock reaches the catalogue", async ({ 
   // 6. Now the contractor sees it, with its photo.
   await quickLogin(page, "Contractor");
   await page.getByRole("button", { name: "Browse Catalog" }).click();
-  await expect(page.getByText(material)).toBeVisible();
+  await expect(page.getByTestId("material-card").filter({ hasText: material })).toBeVisible();
   const photo = page.locator(`img[alt="${material}"]`);
   await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 });

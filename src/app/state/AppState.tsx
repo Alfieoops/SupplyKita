@@ -3,14 +3,14 @@ import type { CartItem, Material, Order, Project, User } from "@/types/domain";
 import { getSessionUserId, onAuthChange, signIn, signOut, signUp, type SignUpData } from "@/lib/api/auth";
 import { getCurrentUser, listUsers } from "@/lib/api/users";
 import { listMaterials } from "@/lib/api/materials";
-import { INITIAL_ORDERS, INITIAL_PROJECTS, INITIAL_USERS } from "./seed";
+import { listOrders, rateOrder as rateOrderApi } from "@/lib/api/orders";
+import { listProjects } from "@/lib/api/projects";
 
 const SUSPENDED_MESSAGE = "This account has been suspended. Contact support.";
 
 export type LoginResult = { error?: string; user?: User };
 
-// Users and materials come from Supabase. Orders, projects and cart are still in memory
-// until Sprint 2; they reference the same fixed ids as the database seed.
+// Everything except the cart and compare list comes from Supabase, scoped by Row-Level Security.
 export interface AppState {
   authReady: boolean;
   users: User[]; setUsers(u: User[]): void;
@@ -25,24 +25,18 @@ export interface AppState {
   logout(): Promise<void>;
   refreshUsers(): Promise<void>;
   refreshMaterials(): Promise<void>;
-  rateOrder(orderId: string, rating: number, comment: string): void;
+  refreshOrders(): Promise<void>;   // also recomputes project spend
+  rateOrder(orderId: string, rating: number, comment: string): Promise<void>;
 }
 
 const AppStateContext = createContext<AppState | null>(null);
-
-// Interim (Sprint 1): RLS hides other people's user rows, but the still-mock invoice and
-// cart pages need supplier details. Seed rows fill only the ids the database didn't return.
-function withSeedFallback(dbUsers: User[]): User[] {
-  const known = new Set(dbUsers.map(u => u.id));
-  return [...dbUsers, ...INITIAL_USERS.filter(u => !known.has(u.id))];
-}
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
   const [materials, setMaterials] = useState<Material[]>([]);
-  const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
-  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [compareList, setCompareList] = useState<string[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -50,11 +44,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const currentUser = users.find(u => u.id === currentUserId) ?? null;
 
-  async function refreshUsers() { setUsers(withSeedFallback(await listUsers())); }
+  async function refreshUsers() { setUsers(await listUsers()); }
   async function refreshMaterials() { setMaterials(await listMaterials()); }
+  async function refreshOrders() {
+    const fresh = await listOrders();
+    setOrders(fresh);
+    setProjects(await listProjects(fresh));
+  }
 
   function clearSessionState() {
-    setCurrentUserId(null); setCart([]); setCompareList([]); setUsers([]); setMaterials([]);
+    setCurrentUserId(null); setCart([]); setCompareList([]); setUsers([]); setMaterials([]); setOrders([]); setProjects([]);
   }
 
   // Loads everything for a signed-in user. Returns the user, or an error for suspended accounts.
@@ -64,9 +63,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     if (me.status === "Suspended") { await signOut(); clearSessionState(); return { error: SUSPENDED_MESSAGE }; }
     if (lastUserId.current && lastUserId.current !== me.id) { setCart([]); setCompareList([]); }
     lastUserId.current = me.id;
-    const [dbUsers, mats] = await Promise.all([listUsers(), listMaterials()]);
-    setUsers(withSeedFallback(dbUsers.some(u => u.id === me.id) ? dbUsers : [me, ...dbUsers]));
+    const [dbUsers, mats, freshOrders] = await Promise.all([listUsers(), listMaterials(), listOrders()]);
+    setUsers(dbUsers.some(u => u.id === me.id) ? dbUsers : [me, ...dbUsers]);
     setMaterials(mats);
+    setOrders(freshOrders);
+    setProjects(await listProjects(freshOrders));
     setCurrentUserId(me.id);
     return { user: me };
   }
@@ -110,14 +111,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     clearSessionState();
   }
 
-  function rateOrder(orderId: string, _rating: number, _comment: string) {
-    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, rated: true } : o));
+  async function rateOrder(orderId: string, rating: number, comment: string) {
+    await rateOrderApi(orderId, rating, comment);
+    await refreshOrders();
   }
 
   const value: AppState = {
     authReady, users, setUsers, materials, setMaterials, orders, setOrders, projects, setProjects,
     cart, setCart, compareList, setCompareList, currentUser, login, register, logout,
-    refreshUsers, refreshMaterials, rateOrder,
+    refreshUsers, refreshMaterials, refreshOrders, rateOrder,
   };
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }

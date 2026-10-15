@@ -157,8 +157,324 @@ export type Database = {
             foreignKeyName: "materials_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
+            referencedRelation: "supplier_directory"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "materials_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
             referencedRelation: "suppliers"
             referencedColumns: ["supplier_id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          material_id: number | null
+          material_name: string
+          order_id: number
+          order_item_id: number
+          price_at_purchase: number
+          quantity: number
+          subtotal: number | null
+          uom: string
+        }
+        Insert: {
+          material_id?: number | null
+          material_name: string
+          order_id: number
+          order_item_id?: number
+          price_at_purchase: number
+          quantity: number
+          subtotal?: number | null
+          uom: string
+        }
+        Update: {
+          material_id?: number | null
+          material_name?: string
+          order_id?: number
+          order_item_id?: number
+          price_at_purchase?: number
+          quantity?: number
+          subtotal?: number | null
+          uom?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["material_id"]
+          },
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["order_id"]
+          },
+        ]
+      }
+      order_status_history: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          history_id: number
+          order_id: number
+          status: string
+        }
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          history_id?: number
+          order_id: number
+          status: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          history_id?: number
+          order_id?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_status_history_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "order_status_history_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["order_id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          cancel_reason: string | null
+          contractor_company: string
+          contractor_id: string
+          contractor_phone: string | null
+          delivery_address: string
+          delivery_date: string | null
+          delivery_fee: number
+          driver_name: string | null
+          driver_phone: string | null
+          due_date: string | null
+          eta: string | null
+          invoice_number: string | null
+          order_date: string
+          order_id: number
+          order_status: string
+          payment_method: string
+          payment_status: string
+          po_number: string
+          procurement_id: number | null
+          project_id: number
+          project_name: string
+          quote_id: number | null
+          supplier_company: string
+          supplier_id: string
+          supplier_phone: string | null
+          supplier_ssm_number: string | null
+          total_amount: number
+          vehicle_no: string | null
+        }
+        Insert: {
+          cancel_reason?: string | null
+          contractor_company: string
+          contractor_id: string
+          contractor_phone?: string | null
+          delivery_address: string
+          delivery_date?: string | null
+          delivery_fee?: number
+          driver_name?: string | null
+          driver_phone?: string | null
+          due_date?: string | null
+          eta?: string | null
+          invoice_number?: string | null
+          order_date?: string
+          order_id?: number
+          order_status?: string
+          payment_method: string
+          payment_status?: string
+          po_number: string
+          procurement_id?: number | null
+          project_id: number
+          project_name: string
+          quote_id?: number | null
+          supplier_company: string
+          supplier_id: string
+          supplier_phone?: string | null
+          supplier_ssm_number?: string | null
+          total_amount?: number
+          vehicle_no?: string | null
+        }
+        Update: {
+          cancel_reason?: string | null
+          contractor_company?: string
+          contractor_id?: string
+          contractor_phone?: string | null
+          delivery_address?: string
+          delivery_date?: string | null
+          delivery_fee?: number
+          driver_name?: string | null
+          driver_phone?: string | null
+          due_date?: string | null
+          eta?: string | null
+          invoice_number?: string | null
+          order_date?: string
+          order_id?: number
+          order_status?: string
+          payment_method?: string
+          payment_status?: string
+          po_number?: string
+          procurement_id?: number | null
+          project_id?: number
+          project_name?: string
+          quote_id?: number | null
+          supplier_company?: string
+          supplier_id?: string
+          supplier_phone?: string | null
+          supplier_ssm_number?: string | null
+          total_amount?: number
+          vehicle_no?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["contractor_id"]
+          },
+          {
+            foreignKeyName: "orders_procurement_id_fkey"
+            columns: ["procurement_id"]
+            isOneToOne: false
+            referencedRelation: "procurements"
+            referencedColumns: ["procurement_id"]
+          },
+          {
+            foreignKeyName: "orders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "orders_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_directory"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "orders_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["supplier_id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          method: string
+          order_id: number
+          payment_id: number
+          reject_reason: string | null
+          slip_path: string | null
+          status: string
+          verified_by: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          method: string
+          order_id: number
+          payment_id?: number
+          reject_reason?: string | null
+          slip_path?: string | null
+          status: string
+          verified_by?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          method?: string
+          order_id?: number
+          payment_id?: number
+          reject_reason?: string | null
+          slip_path?: string | null
+          status?: string
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["order_id"]
+          },
+          {
+            foreignKeyName: "payments_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      procurements: {
+        Row: {
+          contractor_id: string
+          created_at: string
+          delivery_address: string
+          payment_method: string
+          procurement_id: number
+          project_id: number
+        }
+        Insert: {
+          contractor_id: string
+          created_at?: string
+          delivery_address: string
+          payment_method: string
+          procurement_id?: number
+          project_id: number
+        }
+        Update: {
+          contractor_id?: string
+          created_at?: string
+          delivery_address?: string
+          payment_method?: string
+          procurement_id?: number
+          project_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "procurements_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["contractor_id"]
+          },
+          {
+            foreignKeyName: "procurements_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["project_id"]
           },
         ]
       }
@@ -215,6 +531,65 @@ export type Database = {
           },
         ]
       }
+      ratings: {
+        Row: {
+          comment: string | null
+          contractor_id: string
+          created_at: string
+          order_id: number
+          rating_id: number
+          score: number
+          supplier_id: string
+        }
+        Insert: {
+          comment?: string | null
+          contractor_id: string
+          created_at?: string
+          order_id: number
+          rating_id?: number
+          score: number
+          supplier_id: string
+        }
+        Update: {
+          comment?: string | null
+          contractor_id?: string
+          created_at?: string
+          order_id?: number
+          rating_id?: number
+          score?: number
+          supplier_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ratings_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["contractor_id"]
+          },
+          {
+            foreignKeyName: "ratings_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["order_id"]
+          },
+          {
+            foreignKeyName: "ratings_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_directory"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "ratings_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["supplier_id"]
+          },
+        ]
+      }
       supplier_hours: {
         Row: {
           closes_at: string | null
@@ -238,6 +613,13 @@ export type Database = {
           weekday?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "supplier_hours_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_directory"
+            referencedColumns: ["supplier_id"]
+          },
           {
             foreignKeyName: "supplier_hours_supplier_id_fkey"
             columns: ["supplier_id"]
@@ -348,10 +730,40 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      supplier_directory: {
+        Row: {
+          avg_rating: number | null
+          category: string | null
+          company_name: string | null
+          district: string | null
+          flat_delivery_fee: number | null
+          lat: number | null
+          lng: number | null
+          phone_number: string | null
+          rating_count: number | null
+          ssm_number: string | null
+          supplier_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suppliers_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
     }
     Functions: {
+      accept_order: { Args: { p_order_id: number }; Returns: undefined }
       auth_role: { Args: never; Returns: string }
+      can_see_order: { Args: { p_order_id: number }; Returns: boolean }
+      cancel_order: {
+        Args: { p_order_id: number; p_reason?: string }
+        Returns: undefined
+      }
+      confirm_delivery: { Args: { p_order_id: number }; Returns: undefined }
       is_active_user: { Args: never; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
       is_listable_supplier: {
@@ -359,8 +771,88 @@ export type Database = {
         Returns: boolean
       }
       is_trusted_write: { Args: never; Returns: boolean }
+      lock_order_for: {
+        Args: { p_order_id: number; p_role: string }
+        Returns: {
+          cancel_reason: string | null
+          contractor_company: string
+          contractor_id: string
+          contractor_phone: string | null
+          delivery_address: string
+          delivery_date: string | null
+          delivery_fee: number
+          driver_name: string | null
+          driver_phone: string | null
+          due_date: string | null
+          eta: string | null
+          invoice_number: string | null
+          order_date: string
+          order_id: number
+          order_status: string
+          payment_method: string
+          payment_status: string
+          po_number: string
+          procurement_id: number | null
+          project_id: number
+          project_name: string
+          quote_id: number | null
+          supplier_company: string
+          supplier_id: string
+          supplier_phone: string | null
+          supplier_ssm_number: string | null
+          total_amount: number
+          vehicle_no: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      log_order_status: {
+        Args: { p_order_id: number; p_status: string }
+        Returns: undefined
+      }
+      place_order: {
+        Args: {
+          p_delivery_address: string
+          p_items: Json
+          p_payment_method: string
+          p_po_number: string
+          p_project_id: number
+        }
+        Returns: {
+          order_ids: number[]
+          procurement_id: number
+        }[]
+      }
+      rate_order: {
+        Args: { p_comment?: string; p_order_id: number; p_score: number }
+        Returns: undefined
+      }
+      record_payment: { Args: { p_order_id: number }; Returns: undefined }
+      review_payment: {
+        Args: { p_approve: boolean; p_order_id: number; p_reason?: string }
+        Returns: undefined
+      }
       review_ssm: {
         Args: { p_approve: boolean; p_reason?: string; p_supplier_id: string }
+        Returns: undefined
+      }
+      ship_order: {
+        Args: {
+          p_delivery_date: string
+          p_driver_name: string
+          p_driver_phone: string
+          p_eta?: string
+          p_order_id: number
+          p_vehicle_no: string
+        }
+        Returns: undefined
+      }
+      submit_payment_slip: {
+        Args: { p_order_id: number; p_slip_path: string }
         Returns: undefined
       }
       submit_ssm: {
