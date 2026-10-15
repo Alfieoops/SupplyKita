@@ -1058,6 +1058,7 @@ export type Database = {
     }
     Functions: {
       accept_order: { Args: { p_order_id: number }; Returns: undefined }
+      accept_quote: { Args: { p_quote_id: number }; Returns: number }
       auth_role: { Args: never; Returns: string }
       avg_hours_to: {
         Args: { p_order_ids: number[]; p_status: string }
@@ -1069,6 +1070,25 @@ export type Database = {
         Returns: undefined
       }
       confirm_delivery: { Args: { p_order_id: number }; Returns: undefined }
+      create_order_from_lines: {
+        Args: {
+          p_address: string
+          p_contractor: string
+          p_delivery_fee: number
+          p_lines: Json
+          p_method: string
+          p_po: string
+          p_procurement: number
+          p_project: number
+          p_quote: number
+          p_supplier: string
+        }
+        Returns: number
+      }
+      decline_quote: {
+        Args: { p_quote_id: number; p_reason?: string }
+        Returns: undefined
+      }
       ensure_conversation: {
         Args: { p_contractor: string; p_supplier: string }
         Returns: number
@@ -1175,6 +1195,24 @@ export type Database = {
         Returns: undefined
       }
       public_stats: { Args: never; Returns: Json }
+      quote_event: {
+        Args: {
+          p_body: string
+          p_notify: string
+          p_title: string
+          p_type: string
+          q: Database["public"]["Tables"]["quotes"]["Row"]
+        }
+        Returns: undefined
+      }
+      quote_is_expired: {
+        Args: { q: Database["public"]["Tables"]["quotes"]["Row"] }
+        Returns: boolean
+      }
+      quote_response_hours: {
+        Args: { p_from: string; p_supplier: string; p_to: string }
+        Returns: number
+      }
       rate_order: {
         Args: { p_comment?: string; p_order_id: number; p_score: number }
         Returns: undefined
@@ -1188,6 +1226,29 @@ export type Database = {
       report_supplier: {
         Args: { p_from?: string; p_to?: string }
         Returns: Json
+      }
+      request_quote: {
+        Args: {
+          p_delivery_address: string
+          p_items: Json
+          p_needed_by: string
+          p_note?: string
+          p_payment_method: string
+          p_project_id: number
+          p_supplier_id: string
+        }
+        Returns: number
+      }
+      respond_quote: {
+        Args: {
+          p_delivery_fee: number
+          p_items: Json
+          p_lead_time_days: number
+          p_note?: string
+          p_quote_id: number
+          p_valid_until: string
+        }
+        Returns: undefined
       }
       review_payment: {
         Args: { p_approve: boolean; p_order_id: number; p_reason?: string }
@@ -1218,6 +1279,7 @@ export type Database = {
         Returns: undefined
       }
       start_conversation: { Args: { p_supplier_id: string }; Returns: number }
+      start_processing: { Args: { p_order: number }; Returns: undefined }
       submit_payment_slip: {
         Args: { p_order_id: number; p_slip_path: string }
         Returns: undefined
