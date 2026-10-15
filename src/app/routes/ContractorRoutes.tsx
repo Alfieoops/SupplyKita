@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { WeeklyHours } from "@/lib/hours";
+import { listDirectoryHours } from "@/lib/api/hours";
 import type { RouteObject } from "react-router";
 import { useAppState } from "@/app/state/AppState";
 import { ContractorDashboard } from "@/features/dashboard/ContractorDashboard";
@@ -14,13 +16,22 @@ function Dashboard() {
   const { orders, currentUser, projects, setProjects } = useAppState();
   return <ContractorDashboard orders={orders} user={currentUser!} projects={projects} setProjects={setProjects} setPage={usePageNav()} />;
 }
+// Opening hours of listable suppliers, loaded once per page visit.
+function useDirectoryHours() {
+  const [hours, setHours] = useState(new Map<string, WeeklyHours>());
+  useEffect(() => { listDirectoryHours().then(setHours).catch(() => setHours(new Map())); }, []);
+  return hours;
+}
+
 function Catalog() {
-  const { materials, cart, setCart, compareList, setCompareList } = useAppState();
-  return <ContractorCatalog materials={materials} cart={cart} setCart={setCart} compareList={compareList} setCompareList={setCompareList} setPage={usePageNav()} />;
+  const { materials, cart, setCart, compareList, setCompareList, projects, currentUser } = useAppState();
+  return <ContractorCatalog materials={materials} cart={cart} setCart={setCart} compareList={compareList} setCompareList={setCompareList}
+    setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} />;
 }
 function Compare() {
-  const { materials, compareList, setCompareList, cart, setCart } = useAppState();
-  return <ContractorCompare materials={materials} compareList={compareList} setCompareList={setCompareList} cart={cart} setCart={setCart} setPage={usePageNav()} />;
+  const { materials, compareList, setCompareList, cart, setCart, projects, currentUser } = useAppState();
+  return <ContractorCompare materials={materials} compareList={compareList} setCompareList={setCompareList} cart={cart} setCart={setCart}
+    setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} />;
 }
 function Cart() {
   const s = useAppState();
