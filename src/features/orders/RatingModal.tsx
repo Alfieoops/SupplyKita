@@ -21,7 +21,7 @@ export function RatingModal({ orderId, onClose, onSubmit }: { orderId: string; o
             <p className="text-sm font-semibold text-gray-700 mb-3 text-center">How was the service?</p>
             <div className="flex justify-center gap-2">
               {[1,2,3,4,5].map(n => (
-                <button key={n} onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(0)} onClick={() => setRating(n)}>
+                <button key={n} aria-label={`${n} star${n > 1 ? "s" : ""}`} onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(0)} onClick={() => setRating(n)}>
                   <Star size={32} className={`transition-colors ${n <= (hover || rating) ? "text-amber-400 fill-amber-400" : "text-gray-200"}`} />
                 </button>
               ))}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { WeeklyHours } from "@/lib/hours";
 import { listDirectoryHours } from "@/lib/api/hours";
-import { placeOrder } from "@/lib/api/orders";
+import { cancelOrder, confirmDelivery, placeOrder, uploadPaymentSlip } from "@/lib/api/orders";
 import { createProject } from "@/lib/api/projects";
 import type { RouteObject } from "react-router";
 import { useAppState } from "@/app/state/AppState";
@@ -9,7 +9,7 @@ import { ContractorDashboard } from "@/features/dashboard/ContractorDashboard";
 import { ContractorCatalog } from "@/features/catalog/ContractorCatalog";
 import { ContractorCompare } from "@/features/catalog/ContractorCompare";
 import { ContractorCart } from "@/features/cart/ContractorCart";
-import { ContractorOrders } from "@/features/orders/ContractorOrders";
+import { ContractorOrders, type ContractorOrderActions } from "@/features/orders/ContractorOrders";
 import { RatingModal } from "@/features/orders/RatingModal";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { usePageNav } from "./usePageNav";
@@ -45,13 +45,18 @@ function Cart() {
 function Orders() {
   const s = useAppState();
   const [ratingOrderId, setRatingOrderId] = useState<string | null>(null);
+  const refresh = () => Promise.all([s.refreshOrders(), s.refreshMaterials()]).then(() => {});
+  const actions: ContractorOrderActions = {
+    cancel: id => cancelOrder(id).then(refresh),
+    confirmDelivery: id => confirmDelivery(id).then(refresh),
+    uploadSlip: (id, file) => uploadPaymentSlip(id, file).then(refresh),
+  };
   return (
     <>
-      <ContractorOrders orders={s.orders} user={s.currentUser!} materials={s.materials} setMaterials={s.setMaterials}
-        projects={s.projects} setProjects={s.setProjects} setOrders={s.setOrders} onRate={setRatingOrderId} />
+      <ContractorOrders orders={s.orders} user={s.currentUser!} actions={actions} onRate={setRatingOrderId} />
       {ratingOrderId && (
         <RatingModal orderId={ratingOrderId} onClose={() => setRatingOrderId(null)}
-          onSubmit={(r, c) => { s.rateOrder(ratingOrderId, r, c); setRatingOrderId(null); }} />
+          onSubmit={async (r, c) => { await s.rateOrder(ratingOrderId, r, c); setRatingOrderId(null); }} />
       )}
     </>
   );
