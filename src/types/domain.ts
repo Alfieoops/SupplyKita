@@ -47,4 +47,5 @@ export interface Project {
   id: string; name: string; location: string; district: string;
   status: ProjectStatus; budget: number; spent: number;
   ordersCount: number; contractorId: string;
+  lat?: number; lng?: number; isDefault?: boolean;
 }

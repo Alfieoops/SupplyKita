@@ -54,6 +54,22 @@ describe("cross-account security", () => {
     expect(data).toEqual([{ verify_status: "Pending" }]);
   });
 
+  it("contractor sees only their own seeded orders", async () => {
+    const c = await signInAs("contractor@supplykita.com");
+    const { data, error } = await c.from("orders").select("order_id").lt("order_id", 1100).order("order_id");
+    expect(error).toBeNull();
+    expect(data!.map(o => o.order_id)).toEqual([1033, 1042]);
+  });
+
+  it("supplier sees seeded history, payment and rating for their orders", async () => {
+    const s = await signInAs("supplier2@supplykita.com");
+    const { data } = await s.from("orders").select("order_status, order_status_history(status), payments(status), ratings(score)").eq("order_id", 1036).single();
+    expect(data!.order_status).toBe("Delivered");
+    expect(data!.order_status_history.map(h => h.status)).toEqual(["Pending", "Processing", "Shipped", "Delivered"]);
+    expect(data!.payments.map(p => p.status)).toEqual(["Verified"]);
+    expect(data!.ratings).toMatchObject({ score: 5 });
+  });
+
   it("suspended supplier cannot update material", async () => {
     const admin = await asAdmin();
     await admin.from("users").update({ status: "Suspended" }).eq("user_id", U(1));
