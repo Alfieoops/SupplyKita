@@ -5,7 +5,7 @@ import { signIn } from "./login";
 const NAV: Record<"Supplier" | "Contractor" | "Admin", PageId[]> = {
   Supplier: ["s-dashboard", "s-inventory", "s-fulfillment", "s-messages", "s-invoices", "s-reports", "s-ssm", "s-profile"],
   Contractor: ["c-dashboard", "c-catalog", "c-compare", "c-cart", "c-orders", "c-messages", "c-invoices", "c-reports"],
-  Admin: ["a-dashboard", "a-verification", "a-users", "a-reports"],
+  Admin: ["a-dashboard", "a-verification", "a-users", "a-reports", "a-profile"],
 };
 
 // Through the sign-in form: the deployed site has no quick-login buttons.

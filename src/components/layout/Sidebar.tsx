@@ -1,4 +1,4 @@
-import { Package, ShoppingCart, LayoutDashboard, Users, LogOut, X, Truck, BarChart2, Building2, Box, Menu, Shield, Scale, Receipt, ClipboardList, Home, MessageSquare } from "lucide-react";
+import { Package, ShoppingCart, LayoutDashboard, Users, LogOut, X, Truck, BarChart2, Building2, Box, Menu, Shield, Scale, Receipt, ClipboardList, Home, MessageSquare, UserCircle } from "lucide-react";
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
 
@@ -33,6 +33,7 @@ export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount
     { id: "a-verification", label: "Verification Queue", icon: <Shield size={16} />, badge: users.filter(u => u.ssmStatus === "Pending").length },
     { id: "a-users", label: "User Management", icon: <Users size={16} /> },
     { id: "a-reports", label: "Reports", icon: <BarChart2 size={16} /> },
+    { id: "a-profile", label: "Profile", icon: <UserCircle size={16} /> },
   ];
   const nav = user.role === "supplier" ? supplierNav : user.role === "contractor" ? contractorNav : adminNav;
   const roleLabel = user.role === "supplier" ? "Supplier" : user.role === "contractor" ? "Contractor" : "Administrator";

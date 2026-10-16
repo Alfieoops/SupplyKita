@@ -5,18 +5,29 @@ import { useSearchParams, type RouteObject } from "react-router";
 import { AlertTriangle } from "lucide-react";
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
-import { setUserStatus } from "@/lib/api/users";
+import { changePassword, setUserStatus, updateMyProfile } from "@/lib/api/users";
+import { AdminProfile } from "@/features/profile/AdminProfile";
 import { getSsmDocUrl, reviewSsm } from "@/lib/api/ssm";
 import { AdminDashboard } from "@/features/dashboard/AdminDashboard";
+import { DEFAULT_LAYOUT, type LayoutEntry } from "@/features/dashboard/widgets";
+import { getDashboardLayout, saveDashboardLayout } from "@/lib/api/dashboard";
 import { AdminVerification } from "@/features/ssm/AdminVerification";
 import { AdminUsers } from "@/features/admin/AdminUsers";
 import { AdminReports } from "@/features/reports/AdminReports";
 
 function Dashboard() {
-  const { users } = useAppState();
+  const { users, orders, currentUser } = useAppState();
   const [report, setReport] = useState<AdminReport | null>(null);
+  const [layout, setLayout] = useState<LayoutEntry[] | null>(null);
+  const [notice, setNotice] = useState("");
   useEffect(() => { getAdminReport({ from: null, to: null }).then(setReport).catch(() => setReport(null)); }, []);
-  return <AdminDashboard users={users} report={report} />;
+  useEffect(() => {
+    getDashboardLayout().then(setLayout)
+      .catch(() => { setLayout(DEFAULT_LAYOUT); setNotice("Couldn't load your saved layout; showing the default."); });
+  }, []);
+  if (!layout) return null;
+  return <AdminDashboard me={currentUser!} users={users} orders={orders} report={report} layout={layout} layoutNotice={notice}
+    onSaveLayout={async l => { await saveDashboardLayout(l); setLayout(l); setNotice(""); }} />;
 }
 function Verification() {
   const { users, refreshUsers } = useAppState();
@@ -48,6 +59,13 @@ function Users() {
     </div>
   );
 }
+function Profile() {
+  const { currentUser, refreshUsers } = useAppState();
+  const me = currentUser!;
+  return <AdminProfile me={me}
+    onSaveDetails={async p => { await updateMyProfile(me.id, p); await refreshUsers(); }}
+    onChangePassword={(current, next) => changePassword(me.email, current, next)} />;
+}
 function Reports() {
   const r = useReport(getAdminReport);
   return <AdminReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
@@ -58,4 +76,5 @@ export const adminRoutes: RouteObject[] = [
   { path: "verification", element: <Verification /> },
   { path: "users", element: <Users /> },
   { path: "reports", element: <Reports /> },
+  { path: "profile", element: <Profile /> },
 ];

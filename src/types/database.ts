@@ -146,6 +146,32 @@ export type Database = {
           },
         ]
       }
+      dashboard_layouts: {
+        Row: {
+          layout: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          layout: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          layout?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dashboard_layouts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       materials: {
         Row: {
           category: string
@@ -1271,6 +1297,7 @@ export type Database = {
         Args: { p_approve: boolean; p_reason?: string; p_supplier_id: string }
         Returns: undefined
       }
+      save_dashboard_layout: { Args: { p_layout: Json }; Returns: undefined }
       send_message: {
         Args: {
           p_attachment_path?: string

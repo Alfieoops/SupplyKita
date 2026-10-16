@@ -11,7 +11,7 @@ afterAll(() => supabase.auth.signOut());
 
 describe("users API", () => {
   it("loads the signed-in admin's profile", async () => {
-    expect(await getCurrentUser()).toMatchObject({ email: "admin@supplykita.com", role: "admin", company: "SupplyKita Sdn Bhd" });
+    expect(await getCurrentUser()).toMatchObject({ email: "admin@supplykita.com", role: "admin", company: "SupplyKita" });
   });
 
   it("lists every user with role details for the admin", async () => {

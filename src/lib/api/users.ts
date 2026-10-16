@@ -1,6 +1,6 @@
 import type { User, UserStatus } from "@/types/domain";
 import { supabase } from "@/lib/supabase";
-import { check, checkChanged } from "./errors";
+import { ApiError, check, checkChanged } from "./errors";
 import { toUser, type UserWithRole } from "./mappers";
 
 // suppliers links to users twice (supplier_id and ssm_reviewed_by), so name the join.
@@ -40,4 +40,23 @@ export async function updateSupplierProfile(userId: string, p: SupplierProfilePa
   if (Object.values(supplierPatch).some(v => v !== undefined)) {
     checkChanged(await supabase.from("suppliers").update(supplierPatch).eq("supplier_id", userId).select("supplier_id"), "Saving your business profile");
   }
+}
+
+// The signed-in user's own name and phone. Email, role and status can't change here (guard trigger).
+export async function updateMyProfile(userId: string, p: { name: string; phone?: string }): Promise<void> {
+  const name = p.name.trim();
+  const phone = p.phone?.trim() ?? "";
+  if (!name || name.length > 100) throw new ApiError("Enter a name of up to 100 characters.");
+  if (phone.length > 30) throw new ApiError("Phone can be at most 30 characters.");
+  checkChanged(await supabase.from("users").update({ username: name, phone_number: phone || null }).eq("user_id", userId).select("user_id"),
+    "Saving your details");
+}
+
+// Checks the current password by signing in with it, so a borrowed signed-in laptop can't change it.
+export async function changePassword(email: string, current: string, next: string): Promise<void> {
+  if (next.length < 8) throw new ApiError("At least 8 characters");
+  const { error: wrong } = await supabase.auth.signInWithPassword({ email, password: current });
+  if (wrong) throw new ApiError("Current password is incorrect");
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) throw new ApiError(error.message);
 }

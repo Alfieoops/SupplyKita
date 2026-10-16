@@ -1,20 +1,6 @@
-// Sets the demo admin's password from ADMIN_PASSWORD (.env.local) after seeding. Kept out of
-// supabase/seed.sql, which is committed: the password is never written to a tracked file.
-// The statement goes through a private temporary file (removed straight after), not a command-line
-// argument, so other programs can't read it from the process list.
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { adminPassword } from "../src/test/adminPassword";
-import { adminPasswordSql } from "./admin-password-sql";
+// After npm run db:seed: gives a brand-new admin account the password from ADMIN_PASSWORD (.env.local).
+// Once the password has been set (from .env.local or on the Profile page) the demo reset leaves it alone;
+// npm run admin:reset-password forces it back to .env.local.
+import { runAdminPassword } from "./run-admin-password";
 
-const dir = mkdtempSync(join(tmpdir(), "admin-password-"));
-const file = join(dir, "set.sql");
-try {
-  writeFileSync(file, adminPasswordSql(adminPassword()), { mode: 0o600 });
-  execFileSync("npx", ["supabase", "db", "query", "--linked", "-f", file], { stdio: "ignore" });
-} finally {
-  rmSync(dir, { recursive: true, force: true });
-}
-console.log(process.env.ADMIN_PASSWORD ? "Admin password set from .env.local" : "Admin password set to the demo default (ADMIN_PASSWORD is not set)");
+console.log(runAdminPassword(true) > 0 ? "Admin password set from .env.local" : "Admin password left as it is (already set)");
