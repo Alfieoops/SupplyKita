@@ -17,6 +17,7 @@ Work through every item before the app is shared outside the project team.
 3. **Restore the login rate limit.** `supabase/config.toml`: `[auth.rate_limit] sign_in_sign_ups = 30` (raised to 300 for test runs).
    - **Kept at 300 on purpose for the evaluation (Sprint 5, decision 1).**
 4. **Point auth at the real address.** Set `site_url` and `additional_redirect_urls` in `supabase/config.toml` to the deployed URL instead of `http://localhost:5173`.
+   - **Done (Sprint 5):** `site_url` is https://supplykita.vercel.app; localhost stays in `additional_redirect_urls` for development. Pushed and checked with `config diff`. Note that `config.toml`'s pooler sizes were matched to the live values (15 / 200) so a push doesn't change them.
 5. **Push the settings:** `npx supabase config push`, then check `npx supabase config diff` shows no auth differences.
 6. **Stop testing against the live project.**
    - The database and browser tests create accounts and orders.
