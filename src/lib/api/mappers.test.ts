@@ -18,7 +18,11 @@ describe("toUser", () => {
 
   it("gives admins the platform company name", () => {
     const u = toUser({ ...baseUser, role: "admin", admins: { admin_id: "u-4", full_name: "Nurul" } as never });
-    expect(u.company).toBe("SupplyKita Sdn Bhd");
+    expect(u.company).toBe("SupplyKita");
+  });
+
+  it("records when the account was created", () => {
+    expect(toUser({ ...baseUser, role: "contractor", contractors: [] as never }).joinedAt).toBe("2024-01-01T00:00:00Z");
   });
 
   it("reads a contractor's office address", () => {

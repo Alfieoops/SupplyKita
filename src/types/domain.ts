@@ -14,6 +14,7 @@ export interface User {
   ssmStatus?: SSMStatus; ssmRegNo?: string; ssmUploadDate?: string;
   ssmDocPath?: string; ssmRejectReason?: string;
   district?: string; lat?: number; lng?: number; flatDeliveryFee?: number;
+  joinedAt?: string; // when the account was created (ISO time)
 }
 
 export interface Material {

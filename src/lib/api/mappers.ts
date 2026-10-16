@@ -22,7 +22,7 @@ export function toUser(row: UserWithRole): User {
     role: row.role as Role,
     status: row.status as UserStatus,
     phone: row.phone_number ?? undefined,
-    company: row.role === "admin" ? "SupplyKita Sdn Bhd" : s?.company_name ?? c?.company_name ?? "",
+    company: row.role === "admin" ? "SupplyKita" : s?.company_name ?? c?.company_name ?? "",
     address: s?.business_address ?? c?.office_address ?? undefined,
     category: s?.category ?? undefined,
     ssmStatus: s ? (s.verify_status as SSMStatus) : undefined,
@@ -34,6 +34,7 @@ export function toUser(row: UserWithRole): User {
     lat: s?.lat ?? undefined,
     lng: s?.lng ?? undefined,
     flatDeliveryFee: s?.flat_delivery_fee != null ? Number(s.flat_delivery_fee) : undefined,
+    joinedAt: row.created_at ?? undefined,
   };
 }
 
