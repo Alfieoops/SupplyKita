@@ -7,12 +7,7 @@ Final Year Project, Faculty of Computing and Informatics, Universiti Malaysia Sa
 
 ## Demo accounts
 
-| Role | Email | Password |
-|---|---|---|
-| Supplier | supplier@supplykita.com | demo123 |
-| Contractor | contractor@supplykita.com | demo123 |
-
-The administrator account is not public.
+Demo supplier, contractor and administrator accounts exist for the evaluation. Their logins are kept privately by the author.
 
 ## Running it locally
 

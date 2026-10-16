@@ -23,7 +23,8 @@ export function LoginPage({ onLogin, onSignup, stats = null }: { onLogin: (e: st
     const e = m[role]; setEmail(e); setPass(p);
     attempt(e, p);
   }
-  const showAdmin = import.meta.env.DEV;
+  // The demo quick-login box is a development convenience; the deployed site shows a plain sign-in form.
+  const showDemo = import.meta.env.DEV;
   return (
     <div className="min-h-screen flex">
       <div className="hidden lg:flex flex-1 bg-[#1a252f] flex-col justify-between p-12 relative overflow-hidden">
@@ -61,19 +62,19 @@ export function LoginPage({ onLogin, onSignup, stats = null }: { onLogin: (e: st
             <button type="submit" disabled={busy} className="w-full bg-[#2C3E50] hover:bg-[#243342] text-white font-bold py-3 rounded-xl transition-colors text-sm shadow-md disabled:opacity-60">{busy ? "Signing in..." : "Sign In"}</button>
           </form>
           <p className="text-center text-sm text-gray-500 mt-4">{"Don't have an account? "}<button onClick={onSignup} className="text-[#2C3E50] font-bold hover:underline">Register now</button></p>
-          <div className="mt-6 pt-6 border-t border-gray-100">
+          {showDemo && <div className="mt-6 pt-6 border-t border-gray-100">
             <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Demo Quick Login</p>
             <div className="bg-[#F4F7F6] rounded-xl p-3.5 mb-3 space-y-1.5 text-xs font-mono text-gray-500 border border-gray-100">
               <div className="flex justify-between gap-2"><span className="text-gray-400 font-sans flex-shrink-0">Supplier</span><span className="text-right">supplier@supplykita.com / demo123</span></div>
               <div className="flex justify-between gap-2"><span className="text-gray-400 font-sans flex-shrink-0">Contractor</span><span className="text-right">contractor@supplykita.com / demo123</span></div>
-              {showAdmin && <div className="flex justify-between gap-2"><span className="text-gray-400 font-sans flex-shrink-0">Admin</span><span className="text-right">admin@supplykita.com (dev only)</span></div>}
+              <div className="flex justify-between gap-2"><span className="text-gray-400 font-sans flex-shrink-0">Admin</span><span className="text-right">admin@supplykita.com</span></div>
             </div>
-            <div className={`grid gap-2 ${showAdmin ? "grid-cols-3" : "grid-cols-2"}`}>
+            <div className="grid grid-cols-3 gap-2">
               <button onClick={() => quick("supplier")} className="py-2 text-xs font-bold rounded-xl bg-[#2C3E50] text-white hover:bg-[#243342] transition-colors">Supplier</button>
               <button onClick={() => quick("contractor")} className="py-2 text-xs font-bold rounded-xl bg-[#E67E22] text-white hover:bg-[#ca6f1e] transition-colors">Contractor</button>
-              {showAdmin && <button onClick={() => quick("admin")} className="py-2 text-xs font-bold rounded-xl bg-[#8E44AD] text-white hover:bg-[#7d3c98] transition-colors">Admin</button>}
+              <button onClick={() => quick("admin")} className="py-2 text-xs font-bold rounded-xl bg-[#8E44AD] text-white hover:bg-[#7d3c98] transition-colors">Admin</button>
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     </div>

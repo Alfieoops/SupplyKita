@@ -15,13 +15,12 @@ describe("LoginPage", () => {
     expect(screen.getByRole("button", { name: "Sign In" })).toBeTruthy(); // not stuck on "Signing in..."
   });
 
-  it("hides the admin quick login outside development", () => {
+  it("shows no demo logins outside development", () => {
     vi.stubEnv("DEV", false);
     render(<LoginPage onLogin={vi.fn(async () => null)} onSignup={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: "Admin" })).toBeNull();
-    expect(screen.queryByText(/admin@supplykita\.com/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Supplier" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Contractor" })).toBeTruthy();
+    expect(screen.queryByText("Demo Quick Login")).toBeNull();
+    expect(screen.queryByText(/demo123|@supplykita\.com/)).toBeNull();
+    for (const name of ["Supplier", "Contractor", "Admin"]) expect(screen.queryByRole("button", { name })).toBeNull();
   });
 
   it("offers the admin quick login in development", () => {
