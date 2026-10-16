@@ -8,15 +8,25 @@ import { useAppState } from "@/app/state/AppState";
 import { setUserStatus } from "@/lib/api/users";
 import { getSsmDocUrl, reviewSsm } from "@/lib/api/ssm";
 import { AdminDashboard } from "@/features/dashboard/AdminDashboard";
+import { DEFAULT_LAYOUT, type LayoutEntry } from "@/features/dashboard/widgets";
+import { getDashboardLayout, saveDashboardLayout } from "@/lib/api/dashboard";
 import { AdminVerification } from "@/features/ssm/AdminVerification";
 import { AdminUsers } from "@/features/admin/AdminUsers";
 import { AdminReports } from "@/features/reports/AdminReports";
 
 function Dashboard() {
-  const { users } = useAppState();
+  const { users, orders, currentUser } = useAppState();
   const [report, setReport] = useState<AdminReport | null>(null);
+  const [layout, setLayout] = useState<LayoutEntry[] | null>(null);
+  const [notice, setNotice] = useState("");
   useEffect(() => { getAdminReport({ from: null, to: null }).then(setReport).catch(() => setReport(null)); }, []);
-  return <AdminDashboard users={users} report={report} />;
+  useEffect(() => {
+    getDashboardLayout().then(setLayout)
+      .catch(() => { setLayout(DEFAULT_LAYOUT); setNotice("Couldn't load your saved layout; showing the default."); });
+  }, []);
+  if (!layout) return null;
+  return <AdminDashboard me={currentUser!} users={users} orders={orders} report={report} layout={layout} layoutNotice={notice}
+    onSaveLayout={async l => { await saveDashboardLayout(l); setLayout(l); setNotice(""); }} />;
 }
 function Verification() {
   const { users, refreshUsers } = useAppState();
