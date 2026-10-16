@@ -2,6 +2,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Json } from "@/types/database";
 import { signInAs, signUpFresh } from "@/test/dbClients";
 import type { Client } from "@/test/orderFixtures";
+import { supabase } from "@/lib/supabase";
+import { getDashboardLayout, saveDashboardLayout } from "@/lib/api/dashboard";
+import { DEFAULT_LAYOUT } from "@/features/dashboard/widgets";
 
 // Dashboard layouts: each user reads only their own, and writes only through save_dashboard_layout.
 type Party = { client: Client; userId: string };
@@ -49,5 +52,15 @@ describe("dashboard layouts", () => {
     expect(u!.username).toBe("Mohammad Alfian");
     const { data: a } = await admin.from("admins").select("full_name").eq("admin_id", u!.user_id).single();
     expect(a!.full_name).toBe("Mohammad Alfian");
+  });
+
+  it("loads the default before any save, then the saved order (through the API)", async () => {
+    const C = await signUpFresh("contractor");
+    expect((await supabase.auth.signInWithPassword({ email: C.email, password: "test-pass-123" })).error).toBeNull();
+    expect(await getDashboardLayout()).toEqual(DEFAULT_LAYOUT);
+    const moved = [DEFAULT_LAYOUT[9], ...DEFAULT_LAYOUT.slice(0, 9).map(e => ({ ...e, visible: e.id !== "suppliers" }))];
+    await saveDashboardLayout(moved);
+    expect(await getDashboardLayout()).toEqual(moved);
+    await supabase.auth.signOut({ scope: "local" });
   });
 });
