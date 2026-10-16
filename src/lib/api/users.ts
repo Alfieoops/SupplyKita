@@ -60,3 +60,18 @@ export async function changePassword(email: string, current: string, next: strin
   const { error } = await supabase.auth.updateUser({ password: next });
   if (error) throw new ApiError(error.message);
 }
+
+export interface ContractorProfilePatch { name: string; phone?: string; company: string; address?: string; district?: string }
+
+// A contractor's own details: name and phone on the user record; company, office address (the default
+// delivery address at checkout) and district on the contractor record. Past orders keep their own copies.
+export async function updateContractorProfile(userId: string, p: ContractorProfilePatch): Promise<void> {
+  const company = p.company.trim();
+  const address = p.address?.trim() ?? "";
+  if (!company || company.length > 100) throw new ApiError("Enter a company name of up to 100 characters.");
+  if (address.length > 500) throw new ApiError("Office address can be at most 500 characters.");
+  await updateMyProfile(userId, { name: p.name, phone: p.phone });
+  checkChanged(await supabase.from("contractors")
+    .update({ company_name: company, office_address: address || null, district: p.district || null })
+    .eq("contractor_id", userId).select("contractor_id"), "Saving your company details");
+}
