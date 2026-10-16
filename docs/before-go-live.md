@@ -9,11 +9,11 @@ Work through every item before the app is shared outside the project team.
    - The login page shows quick-login buttons, and all seeded accounts use the password `demo123`, **including the admin account**.
    - Anyone who sees the page could log in as admin.
    - Either delete the seeded accounts or give them strong passwords, and remove the "Demo Quick Login" box from `LoginPage.tsx`.
-   - **Done for the evaluation site (Sprint 5):** the admin password comes from `ADMIN_PASSWORD` in `.env.local` (set by `npm run db:seed`), and the Admin quick-login button only appears in local development. The demo supplier and contractor keep `demo123` on purpose so examiners can log in. Before real businesses use it, give those accounts strong passwords too and remove the quick-login box.
+   - **Done for the evaluation site (Sprint 5):** the admin password comes from `ADMIN_PASSWORD` in `.env.local` (set by `npm run db:seed`), and the whole Demo Quick Login box only appears in local development; the live login page is a plain sign-in form. The demo supplier and contractor keep `demo123` on purpose, and their logins are handed out privately. Before real businesses use it, give those accounts strong passwords too.
 2. **Turn email confirmation back on.**
    - `supabase/config.toml`: `[auth.email] enable_confirmations = true`.
    - Also set up a real SMTP sender (`[auth.email.smtp]`). Supabase's built-in sender allows only about 2 emails an hour, which would block sign-ups.
-   - **Kept off on purpose for the evaluation (Sprint 5, decision 1):** participants sign up on the spot.
+   - **Kept off on purpose for the evaluation (Sprint 5, decision 1):** examiners can try registering without waiting for an email. Evaluation participants use the demo accounts and don't sign up.
 3. **Restore the login rate limit.** `supabase/config.toml`: `[auth.rate_limit] sign_in_sign_ups = 30` (raised to 300 for test runs).
    - **Kept at 300 on purpose for the evaluation (Sprint 5, decision 1).**
 4. **Point auth at the real address.** Set `site_url` and `additional_redirect_urls` in `supabase/config.toml` to the deployed URL instead of `http://localhost:5173`.

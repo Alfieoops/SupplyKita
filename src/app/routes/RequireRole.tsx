@@ -7,7 +7,7 @@ export function RequireRole({ role }: { role: Role }) {
   const { authReady, currentUser } = useAppState();
   const location = useLocation();
   if (!authReady) return null;
-  if (!currentUser) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!currentUser) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (currentUser.role !== role) return <Navigate to={homePath(currentUser.role)} replace />;
   return <Outlet />;
 }

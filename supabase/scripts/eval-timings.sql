@@ -29,11 +29,13 @@ left join public.order_status_history a on a.order_id = o.order_id and a.status 
 left join public.order_status_history d on d.order_id = o.order_id and d.status = 'Delivered'
 where o.quote_id is null
 union all
-select 'quote', 'QT-' || q.quote_id, c.company_name, s.company_name,
-       q.requested_at, o.order_date, null,
+-- A quote row runs from the request to agreement (its order being created), then to that order's delivery.
+select 'quote', 'QT-' || q.quote_id || coalesce(' / ORD-' || o.order_id, ''), c.company_name, s.company_name,
+       q.requested_at, o.order_date, d.changed_at,
        round(extract(epoch from (o.order_date - q.requested_at)) / 60)::int, q.rounds
 from real_quotes q
 join public.contractors c on c.contractor_id = q.contractor_id
 join public.suppliers s on s.supplier_id = q.supplier_id
 left join public.orders o on o.order_id = q.order_id
+left join public.order_status_history d on d.order_id = o.order_id and d.status = 'Delivered'
 order by started;

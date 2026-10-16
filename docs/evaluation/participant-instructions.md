@@ -10,7 +10,7 @@ We are comparing two ways of ordering construction materials: the SupplyKita web
 
 ## What will happen (about 30 minutes)
 
-1. You do five short tasks on one system, then the same five on the other. We time each one.
+1. You do four short tasks on one system, then the same four on the other. We time each one.
 2. You fill in a 10-question questionnaire about SupplyKita (about 3 minutes).
 3. You can tell us anything you liked or found difficult.
 
@@ -20,7 +20,7 @@ You can think aloud while you work, but you don't have to. The researcher can't 
 
 - We record task times, whether each task was completed, your questionnaire answers, and any comments you make.
 - Results are reported without names. You get a participant number (P01, P02, …).
-- The accounts you use are demo accounts. Don't enter any real personal or company information.
+- You will be given a demo account to sign in with; you don't need to register. Don't enter any real personal or company information.
 - You can withdraw at any time, without giving a reason, and your data will be removed.
 
 ## Consent
