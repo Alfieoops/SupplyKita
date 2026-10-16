@@ -6,6 +6,7 @@ import { openStatus, type WeeklyHours } from "@/lib/hours";
 import { SSMBadge } from "@/components/badges";
 import { LocationPicker } from "./LocationPicker";
 import { HoursEditor, hoursError } from "./HoursEditor";
+import { PasswordSection } from "./PasswordSection";
 
 export const SABAH_DISTRICTS = [
   "Kota Kinabalu", "Penampang", "Putatan", "Papar", "Tuaran", "Kota Belud", "Kudat", "Ranau", "Keningau",
@@ -42,11 +43,12 @@ function useSaver() {
   return { ...state, run };
 }
 
-export function SupplierProfile({ user, onSave, hours, onSaveHours }: {
+export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePassword }: {
   user: User;
   onSave: (patch: SupplierProfilePatch) => Promise<void>;
   hours: WeeklyHours | null;
   onSaveHours: (hours: WeeklyHours) => Promise<void>;
+  onChangePassword: (current: string, next: string) => Promise<void>;
 }) {
   const [form, setForm] = useState({
     name: user.name, company: user.company, phone: user.phone || "", address: user.address || "",
@@ -141,6 +143,7 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours }: {
         {timetable.saved && <p className="mt-3 text-sm text-green-600 font-semibold">Hours saved</p>}
         <SaveButton saved={timetable.saved} busy={timetable.busy || !week} onClick={saveHours} label="Save hours" />
       </div>
+      <PasswordSection onChangePassword={onChangePassword} />
     </div>
   );
 }
