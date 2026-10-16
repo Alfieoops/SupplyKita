@@ -2,13 +2,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { supabase } from "@/lib/supabase";
 import { DEFAULT_HOURS } from "@/lib/hours";
 import { getHours, saveHours } from "./hours";
+import { SUPPLIER_HOURS } from "@/app/state/seed";
 
 const U1 = "00000000-0000-0000-0000-000000000001";
 beforeAll(async () => {
   const { error } = await supabase.auth.signInWithPassword({ email: "supplier@supplykita.com", password: "demo123" });
   if (error) throw error;
 });
-afterAll(async () => { await saveHours(DEFAULT_HOURS); await supabase.auth.signOut(); });
+// Put back the seeded week (the evaluation relies on Borneo opening until 5pm on Saturday).
+afterAll(async () => { await saveHours(SUPPLIER_HOURS[U1]); await supabase.auth.signOut(); });
 
 describe("hours API", () => {
   it("returns the default week when nothing is saved", async () => {

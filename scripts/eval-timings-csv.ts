@@ -30,3 +30,10 @@ export function toCsv(rows: TimingRow[]): string {
     r.minutesToAccept, r.rounds].map(cell).join(","));
   return [HEADER, ...lines].join("\n") + "\n";
 }
+
+// A real YYYY-MM-DD calendar date. Date.parse alone accepts 2026-02-30 (it rolls over to March).
+export function isCalendarDate(d: string | undefined): d is string {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const t = new Date(`${d}T00:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+}

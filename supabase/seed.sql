@@ -122,6 +122,76 @@ insert into auth.identities (id, user_id, provider_id, identity_data, provider, 
 values ('00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000010', '{"sub":"00000000-0000-0000-0000-000000000010","email":"contractor4@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
 on conflict (provider_id, provider) do nothing;
 update public.contractors set office_address = null where contractor_id = '00000000-0000-0000-0000-000000000010';
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000001', 0, null, null, true)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000001', 1, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000001', 2, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000001', 3, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000001', 4, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000001', 5, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000001', 6, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000004', 0, null, null, true)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000004', 1, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000004', 2, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000004', 3, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000004', 4, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000004', 5, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000004', 6, '08:00', '13:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000005', 0, null, null, true)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000005', 1, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000005', 2, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000005', 3, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000005', 4, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000005', 5, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000005', 6, '08:00', '13:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000006', 0, null, null, true)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000006', 1, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000006', 2, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000006', 3, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000006', 4, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000006', 5, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000006', 6, '08:00', '13:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000007', 0, null, null, true)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000007', 1, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000007', 2, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000007', 3, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000007', 4, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000007', 5, '08:00', '17:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
+insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values ('00000000-0000-0000-0000-000000000007', 6, '08:00', '13:00', false)
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
 values (1, '00000000-0000-0000-0000-000000000001', 'Portland Cement 50kg', 'Cement', 19.5, 320, 'bag',

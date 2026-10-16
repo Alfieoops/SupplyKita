@@ -1,3 +1,4 @@
+import { DEFAULT_HOURS, type WeeklyHours } from "@/lib/hours";
 import type { Material, Order, Project, User } from "@/types/domain";
 
 export const INITIAL_USERS: User[] = [
@@ -40,3 +41,10 @@ export const INITIAL_PROJECTS: Project[] = [
   { id: "102", name: "KK City Hospital Renovation", location: "Jalan Damai, Kota Kinabalu", district: "Kota Kinabalu", lat: 5.9632, lng: 116.0927, status: "Active", budget: 1200000, spent: 487600, ordersCount: 5, contractorId: "00000000-0000-0000-0000-000000000002" },
   { id: "103", name: "Mile 8 Commercial Block", location: "Mile 8, Jalan Tuaran", district: "Kota Kinabalu", lat: 6.0285, lng: 116.118, status: "On Hold", budget: 650000, spent: 89200, ordersCount: 1, contractorId: "00000000-0000-0000-0000-000000000002" },
 ];
+
+// Opening hours written by npm run db:seed. Borneo Building Supplies matches the evaluation's
+// WhatsApp script (8am–5pm, Monday to Saturday); the other suppliers keep the standard week.
+const BORNEO_HOURS: WeeklyHours = DEFAULT_HOURS.map(h => (h.weekday === 6 ? { ...h, closesAt: "17:00" } : h));
+export const SUPPLIER_HOURS: Record<string, WeeklyHours> = Object.fromEntries(
+  INITIAL_USERS.filter(u => u.role === "supplier").map(u => [u.id, u.id === "00000000-0000-0000-0000-000000000001" ? BORNEO_HOURS : DEFAULT_HOURS]),
+);

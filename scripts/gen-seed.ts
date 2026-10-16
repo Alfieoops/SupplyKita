@@ -1,7 +1,7 @@
 // Generates supabase/seed.sql from src/app/state/seed.ts so the app's demo data and
 // the database seed never drift apart. Run with: npm run db:seed (safe to re-run).
 import { writeFileSync } from "node:fs";
-import { INITIAL_MATERIALS, INITIAL_ORDERS, INITIAL_PROJECTS, INITIAL_USERS } from "../src/app/state/seed";
+import { INITIAL_MATERIALS, INITIAL_ORDERS, INITIAL_PROJECTS, INITIAL_USERS, SUPPLIER_HOURS } from "../src/app/state/seed";
 
 const q = (v: unknown) =>
   v === undefined || v === null || v === "" ? "null" : `'${String(v).replace(/'/g, "''")}'`;
@@ -47,6 +47,14 @@ where supplier_id = ${q(u.id)};`);
     out.push(`update public.contractors set office_address = ${q(u.address)} where contractor_id = ${q(u.id)};`);
   }
   if (u.status !== "Active") out.push(`update public.users set status = ${q(u.status)} where user_id = ${q(u.id)};`);
+}
+
+// Opening hours: a demo reset puts every seeded supplier's week back.
+for (const [supplierId, week] of Object.entries(SUPPLIER_HOURS)) {
+  for (const h of week) {
+    out.push(`insert into public.supplier_hours (supplier_id, weekday, opens_at, closes_at, is_closed) values (${q(supplierId)}, ${h.weekday}, ${q(h.opensAt)}, ${q(h.closesAt)}, ${h.isClosed})
+on conflict (supplier_id, weekday) do update set opens_at = excluded.opens_at, closes_at = excluded.closes_at, is_closed = excluded.is_closed;`);
+  }
 }
 
 const supplierIdByCompany = new Map(INITIAL_USERS.filter(u => u.role === "supplier").map(u => [u.company, u.id]));

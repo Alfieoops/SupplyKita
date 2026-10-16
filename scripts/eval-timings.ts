@@ -4,13 +4,12 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { toCsv, type TimingRow } from "./eval-timings-csv";
+import { isCalendarDate, toCsv, type TimingRow } from "./eval-timings-csv";
 
 const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const from = arg("from"), to = arg("to");
-const isDate = (d?: string) => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d));
-if (!isDate(from) || !isDate(to)) {
-  console.error("Usage: npm run eval:timings -- --from YYYY-MM-DD --to YYYY-MM-DD");
+if (!isCalendarDate(from) || !isCalendarDate(to)) {
+  console.error("Usage: npm run eval:timings -- --from YYYY-MM-DD --to YYYY-MM-DD (real calendar dates)");
   process.exit(1);
 }
 
@@ -19,7 +18,7 @@ const sql = readFileSync("supabase/scripts/eval-timings.sql", "utf8").replaceAll
 const dir = mkdtempSync(join(tmpdir(), "eval-timings-"));
 writeFileSync(join(dir, "q.sql"), sql);
 let out: string;
-try { out = execFileSync("npx", ["supabase", "db", "query", "--linked", "-f", join(dir, "q.sql")], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); }
+try { out = execFileSync("npx", ["supabase", "db", "query", "--linked", "-f", join(dir, "q.sql")], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }); }
 finally { rmSync(dir, { recursive: true, force: true }); }
 type Raw = { kind: "order" | "quote"; ref: string; contractor: string; supplier: string; started: string; accepted: string | null;
   delivered: string | null; minutes_to_accept: number | null; rounds: number | null };
