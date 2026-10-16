@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { adminPassword } from "./adminPassword";
 
 // Each test identity gets its own client so sessions never leak between them.
 export function newClient(): SupabaseClient<Database> {
@@ -24,7 +25,7 @@ export async function signUpFresh(role: "supplier" | "contractor") {
 
 // Supabase rate-limits sign-ins, so each demo account signs in once per test file.
 const signedIn = new Map<string, Promise<SupabaseClient<Database>>>();
-export function signInAs(email: string, password = "demo123"): Promise<SupabaseClient<Database>> {
+export function signInAs(email: string, password = email === "admin@supplykita.com" ? adminPassword() : "demo123"): Promise<SupabaseClient<Database>> {
   if (!signedIn.has(email)) {
     signedIn.set(email, (async () => {
       const client = newClient();

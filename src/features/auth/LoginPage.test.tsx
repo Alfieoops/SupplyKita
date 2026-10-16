@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { LoginPage } from "./LoginPage";
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllEnvs(); });
 
 describe("LoginPage", () => {
   it("says the server can't be reached when sign-in fails on the network", async () => {
@@ -13,5 +13,20 @@ describe("LoginPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
     expect(await screen.findByText("Can't reach the server. Try again in a minute.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Sign In" })).toBeTruthy(); // not stuck on "Signing in..."
+  });
+
+  it("hides the admin quick login outside development", () => {
+    vi.stubEnv("DEV", false);
+    render(<LoginPage onLogin={vi.fn(async () => null)} onSignup={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Admin" })).toBeNull();
+    expect(screen.queryByText(/admin@supplykita\.com/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Supplier" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Contractor" })).toBeTruthy();
+  });
+
+  it("offers the admin quick login in development", () => {
+    vi.stubEnv("DEV", true);
+    render(<LoginPage onLogin={vi.fn(async () => null)} onSignup={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Admin" })).toBeTruthy();
   });
 });

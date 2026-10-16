@@ -1,10 +1,14 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // The admin quick-login password exists only in local builds; a production build gets null.
+  define: {
+    __DEV_ADMIN_PASSWORD__: mode === 'production' ? 'null' : JSON.stringify(loadEnv(mode, process.cwd(), '').ADMIN_PASSWORD || 'demo123'),
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -31,4 +35,4 @@ export default defineConfig({
   },
 
   assetsInclude: ['**/*.svg', '**/*.csv'],
-})
+}))

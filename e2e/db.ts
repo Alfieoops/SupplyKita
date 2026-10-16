@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../src/types/database";
+import { adminPassword } from "../src/test/adminPassword";
 
 // Browser tests use this to check and tidy the database directly, as a real user would via the API.
 const env = Object.fromEntries(
@@ -10,7 +11,7 @@ const env = Object.fromEntries(
 
 // Supabase rate-limits sign-ins per address, so each worker signs in once per account.
 const clients = new Map<string, Promise<SupabaseClient<Database>>>();
-export function asUser(email: string, password = "demo123"): Promise<SupabaseClient<Database>> {
+export function asUser(email: string, password = email === "admin@supplykita.com" ? adminPassword() : "demo123"): Promise<SupabaseClient<Database>> {
   if (!clients.has(email)) {
     clients.set(email, (async () => {
       const client = createClient<Database>(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
