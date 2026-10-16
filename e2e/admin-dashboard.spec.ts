@@ -26,7 +26,9 @@ test("the admin's dashboard layout is saved to their account", async ({ page }) 
   const panel = page.getByRole("dialog", { name: "Customise dashboard" });
   await panel.getByRole("switch", { name: "Show Suppliers" }).click();
   const up = panel.getByRole("button", { name: "Move Recent sign-ups up" });
-  while (await up.isEnabled()) await up.click();
+  // Recent sign-ups starts last of 10: nine moves take it to the top (no polling on the button's state).
+  for (let i = 0; i < 9; i++) await up.click();
+  await expect(up).toBeDisabled();
   await panel.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Dashboard saved")).toBeVisible();
   await page.reload();
@@ -49,7 +51,9 @@ test("the admin changes their password and back", async ({ page }) => {
     await page.getByLabel("New password", { exact: true }).fill(to);
     await page.getByLabel("Confirm new password").fill(to);
     await page.getByRole("button", { name: "Change password" }).click();
-    await expect(page.getByText("Password changed")).toBeVisible();
+    // The form clears only when this change succeeds (an earlier "Password changed" toast may still be showing).
+    await expect(page.getByLabel("Current password")).toHaveValue("");
+    await expect(page.getByText("Password changed").first()).toBeVisible();
   };
   await page.locator("aside nav button", { hasText: "Profile" }).click();
   try {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { Building2, FileText, LayoutGrid, Receipt, Shield, ShieldCheck, UserCheck, Users } from "lucide-react";
@@ -28,7 +28,6 @@ export function AdminDashboard({ me, users, orders, report, layout, layoutNotice
   const [draft, setDraft] = useState<LayoutEntry[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => { setDraft(null); }, [layout]);
   const shown = (draft ?? layout).filter(e => e.visible);
 
   const pending = ssmQueueCount(users);

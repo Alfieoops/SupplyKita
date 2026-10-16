@@ -48,6 +48,17 @@ describe("AdminDashboard", () => {
     expect(toast.success).toHaveBeenCalledWith("Dashboard saved");
   });
 
+  it("keeps the panel and its changes open when the saved layout arrives again", () => {
+    const onSaveLayout = vi.fn(async () => {});
+    const view = (layout: LayoutEntry[]) => <MemoryRouter><AdminDashboard me={me} users={USERS} orders={[]} report={null} layout={layout} now={MORNING} onSaveLayout={onSaveLayout} /></MemoryRouter>;
+    const { rerender } = render(view(DEFAULT_LAYOUT));
+    fireEvent.click(screen.getByRole("button", { name: "Customise" }));
+    fireEvent.click(within(panel()).getByRole("switch", { name: "Show Suppliers" }));
+    rerender(view(DEFAULT_LAYOUT.map(e => ({ ...e })))); // a late duplicate load: same layout, new array
+    expect(panel()).toBeTruthy();
+    expect(order_()).not.toContain("suppliers");
+  });
+
   it("throws changes away on Cancel", () => {
     const onSave = show();
     fireEvent.click(screen.getByRole("button", { name: "Customise" }));
