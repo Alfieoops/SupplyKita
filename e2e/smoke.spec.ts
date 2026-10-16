@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PAGE_PATHS, PAGE_TITLES, type PageId } from "../src/app/routes/paths";
+import { adminPassword } from "../src/test/adminPassword";
 
 const NAV: Record<"Supplier" | "Contractor" | "Admin", PageId[]> = {
   Supplier: ["s-dashboard", "s-inventory", "s-fulfillment", "s-messages", "s-invoices", "s-reports", "s-ssm", "s-profile"],
@@ -7,8 +8,14 @@ const NAV: Record<"Supplier" | "Contractor" | "Admin", PageId[]> = {
   Admin: ["a-dashboard", "a-verification", "a-users", "a-reports"],
 };
 
-const quickLogin = (page: Page, role: keyof typeof NAV) =>
-  page.getByRole("button", { name: role, exact: true }).click();
+// The Admin quick-login button exists only on the dev server, so the admin signs in through the form
+// (this also works against the live site).
+async function quickLogin(page: Page, role: keyof typeof NAV) {
+  if (role !== "Admin") return page.getByRole("button", { name: role, exact: true }).click();
+  await page.getByPlaceholder("your@email.com").fill("admin@supplykita.com");
+  await page.locator('input[type="password"]').fill(adminPassword());
+  await page.getByRole("button", { name: "Sign In" }).click();
+}
 
 // Client-side navigation without a reload (used to reach /login while signed in).
 const pushPath = (page: Page, path: string) =>
