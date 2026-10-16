@@ -35,6 +35,7 @@ describe("notifications", () => {
 
   it("slip uploaded, then rejected with reason, reaches the right people", async () => {
     const id = await placeOrder(C, [{ material_id: mat, quantity: 1 }], "Bank Transfer");
+    await C.client.storage.from("payment-slips").upload(`${C.userId}/${id}/slip.pdf`, new Blob(["%PDF-1.4"], { type: "application/pdf" }), { contentType: "application/pdf" });
     await C.client.rpc("submit_payment_slip", { p_order_id: id, p_slip_path: `${C.userId}/${id}/slip.pdf` });
     expect((await mine(S)).some(x => x.type === "slip_uploaded" && x.title === `Payment slip for ORD-${id}`)).toBe(true);
     await S.client.rpc("review_payment", { p_order_id: id, p_approve: false, p_reason: "Wrong amount" });
