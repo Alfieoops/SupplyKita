@@ -7,7 +7,8 @@ const logout = vi.fn(async () => {});
 vi.mock("@/app/state/AppState", () => ({
   useAppState: () => ({ currentUser: { id: "u1", role: "supplier" }, login: vi.fn(), logout }),
 }));
-vi.mock("@/lib/api/reports", () => ({ getPublicStats: vi.fn(async () => ({ verified_suppliers: 1, delivered_value: 0, on_time_rate: null })) }));
+const getPublicStats = vi.fn(async () => ({ verified_suppliers: 1, delivered_value: 0, on_time_rate: null }));
+vi.mock("@/lib/api/reports", () => ({ getPublicStats: () => getPublicStats() }));
 
 import { LoginRoute } from "./AuthRoutes";
 
@@ -17,5 +18,11 @@ describe("LoginRoute", () => {
     await waitFor(() => expect(logout).toHaveBeenCalled());
     await new Promise(r => setTimeout(r, 50));
     expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't ask the database for platform numbers any more", async () => {
+    render(<MemoryRouter><LoginRoute /></MemoryRouter>);
+    await new Promise(r => setTimeout(r, 50));
+    expect(getPublicStats).not.toHaveBeenCalled();
   });
 });
