@@ -28,4 +28,19 @@ describe("LoginPage", () => {
     render(<LoginPage onLogin={vi.fn(async () => null)} onSignup={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Admin" })).toBeTruthy();
   });
+
+  it("sells what SupplyKita does instead of showing early-stage numbers", () => {
+    render(<LoginPage onLogin={vi.fn(async () => null)} onSignup={vi.fn()} />);
+    for (const title of ["SSM-verified suppliers only", "Negotiate prices in chat", "Track every order live"]) {
+      expect(screen.getByText(title)).toBeTruthy();
+    }
+    expect(screen.queryByText("Verified Suppliers")).toBeNull();
+    expect(screen.queryByText("Delivered Value")).toBeNull();
+    expect(screen.queryByText("On-Time Delivery")).toBeNull();
+  });
+
+  it("shows dots, not the word 'dot', as the password placeholder", () => {
+    render(<LoginPage onLogin={vi.fn(async () => null)} onSignup={vi.fn()} />);
+    expect(screen.getByLabelText("Password").getAttribute("placeholder")).toBe("••••••••");
+  });
 });

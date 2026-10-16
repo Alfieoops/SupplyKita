@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { AlertTriangle, Box } from "lucide-react";
-import type { PublicStats } from "@/lib/api/reports";
-import { LoginStats } from "./LoginStats";
+import { LoginHighlights } from "./LoginHighlights";
 
-export function LoginPage({ onLogin, onSignup, stats = null }: { onLogin: (e: string, p: string) => Promise<string | null>; onSignup: () => void; stats?: PublicStats | null }) {
+export function LoginPage({ onLogin, onSignup }: { onLogin: (e: string, p: string) => Promise<string | null>; onSignup: () => void }) {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [error, setError] = useState("");
@@ -37,7 +36,7 @@ export function LoginPage({ onLogin, onSignup, stats = null }: { onLogin: (e: st
           <h2 className="text-4xl font-extrabold text-white leading-tight mb-4">The Digital Backbone of<br />East Malaysia Construction</h2>
           <p className="text-white/50 text-lg">Replace WhatsApp orders with a professional procurement pipeline. Verified suppliers, real-time tracking, digital invoicing.</p>
         </div>
-        <LoginStats stats={stats} />
+        <LoginHighlights />
       </div>
       <div className="w-full lg:w-[480px] bg-white flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
@@ -55,7 +54,7 @@ export function LoginPage({ onLogin, onSignup, stats = null }: { onLogin: (e: st
             </div>
             <div>
               <label htmlFor="login-password" className="block text-sm font-semibold text-gray-700 mb-1.5">Password</label>
-              <input id="login-password" type="password" value={pass} onChange={e => setPass(e.target.value)} placeholder="dotdotdotdotdotdotdotdot"
+              <input id="login-password" type="password" value={pass} onChange={e => setPass(e.target.value)} placeholder="••••••••"
                 className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/30 bg-[#F4F7F6]" />
             </div>
             {error && <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-xl border border-red-100"><AlertTriangle size={14} />{error}</div>}
