@@ -3,7 +3,7 @@
 A web-based material supply management system that connects construction suppliers and contractors in Sabah.
 Final Year Project, Faculty of Computing and Informatics, Universiti Malaysia Sabah (BI23110268).
 
-**Live site:** _set after the first deployment_
+**Live site:** https://supplykita.vercel.app
 
 ## Demo accounts
 

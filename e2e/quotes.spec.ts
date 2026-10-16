@@ -1,10 +1,11 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { asUser } from "./db";
+import { signIn } from "./login";
 
 async function signedIn(browser: Browser, role: "Supplier" | "Contractor"): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await page.goto("/");
-  await page.getByRole("button", { name: role, exact: true }).click();
+  await signIn(page, role);
   await expect(page).toHaveURL(role === "Supplier" ? "/supplier" : "/contractor");
   return page;
 }
