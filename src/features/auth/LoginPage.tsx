@@ -10,9 +10,10 @@ export function LoginPage({ onLogin, onSignup, stats = null }: { onLogin: (e: st
   const [busy, setBusy] = useState(false);
   async function attempt(e: string, p: string) {
     setBusy(true); setError("");
-    const err = await onLogin(e, p);
+    let err: string | null;
+    try { err = await onLogin(e, p); } catch (x) { err = x instanceof Error ? x.message : "Sign-in failed."; }
     setBusy(false);
-    if (err) setError(err);
+    if (err) setError(/fetch|network/i.test(err) ? "Can't reach the server. Try again in a minute." : err);
   }
   function submit(e: React.FormEvent) { e.preventDefault(); attempt(email, pass); }
   function quick(role: "supplier" | "contractor" | "admin") {

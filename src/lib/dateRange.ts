@@ -3,6 +3,7 @@ export const RANGE_PRESETS: RangePreset[] = ["This month", "Last 30 days", "This
 export interface DateRange { from: string | null; to: string | null }
 
 const today = (now: Date) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Kuching" }); // YYYY-MM-DD
+export const malaysiaToday = (now = new Date()) => today(now);
 const iso = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
 
 // Report ranges as inclusive Malaysian calendar dates; null means unbounded.

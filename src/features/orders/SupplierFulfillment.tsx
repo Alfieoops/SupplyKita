@@ -119,7 +119,7 @@ export function SupplierFulfillment({ orders, currentUser, actions, initialOrder
                     {mode === "rejectSlip" ? (
                       <>
                         <label htmlFor="slip-reason" className="block text-xs font-semibold text-gray-600">Why is the slip rejected?</label>
-                        <textarea id="slip-reason" value={reason} onChange={e => setReason(e.target.value)} rows={2} className={`${inputClass} resize-none`} />
+                        <textarea id="slip-reason" maxLength={500} value={reason} onChange={e => setReason(e.target.value)} rows={2} className={`${inputClass} resize-none`} />
                         <button disabled={busy} onClick={() => run(() => actions.reviewPayment(sel.id, false, reason))} className={secondary}><XCircle size={14} />Confirm rejection</button>
                       </>
                     ) : (
@@ -155,7 +155,7 @@ export function SupplierFulfillment({ orders, currentUser, actions, initialOrder
                     {([["deliveryDate", "Delivery date", "date"], ["driverName", "Driver name", "text"], ["driverPhone", "Driver phone", "tel"], ["vehicleNo", "Vehicle no.", "text"], ["eta", "Estimated arrival (optional)", "text"]] as const).map(([k, label, type]) => (
                       <div key={k}>
                         <label htmlFor={`ship-${k}`} className="block text-xs font-semibold text-gray-600 mb-1">{label}</label>
-                        <input id={`ship-${k}`} type={type} value={ship[k] ?? ""} onChange={e => setShip(s => ({ ...s, [k]: e.target.value }))} className={inputClass} />
+                        <input id={`ship-${k}`} type={type} maxLength={k === "driverPhone" ? 30 : 100} value={ship[k] ?? ""} onChange={e => setShip(s => ({ ...s, [k]: e.target.value }))} className={inputClass} />
                       </div>
                     ))}
                     <div className="grid grid-cols-2 gap-2">
@@ -167,7 +167,7 @@ export function SupplierFulfillment({ orders, currentUser, actions, initialOrder
                 {mode === "cancel" && (
                   <div className="space-y-2">
                     <label htmlFor="cancel-reason" className="block text-xs font-semibold text-gray-600">Reason (shown to the contractor)</label>
-                    <textarea id="cancel-reason" value={reason} onChange={e => setReason(e.target.value)} rows={2} className={`${inputClass} resize-none`} />
+                    <textarea id="cancel-reason" maxLength={500} value={reason} onChange={e => setReason(e.target.value)} rows={2} className={`${inputClass} resize-none`} />
                     <div className="grid grid-cols-2 gap-2">
                       <button onClick={() => setMode("none")} className={secondary}>Back</button>
                       <button disabled={busy} onClick={() => run(() => actions.cancel(sel.id, reason))} className="w-full py-2.5 bg-red-500 hover:bg-red-600 text-white text-sm font-bold rounded-xl disabled:opacity-50">Cancel order</button>

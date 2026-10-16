@@ -5,6 +5,8 @@ import { cancelOrder, confirmDelivery, placeOrder, uploadPaymentSlip } from "@/l
 import { createProject } from "@/lib/api/projects";
 import { useNavigate, useSearchParams, type RouteObject } from "react-router";
 import { startConversation } from "@/lib/api/messages";
+import { toast } from "sonner";
+import type { Material } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
 import { ContractorDashboard } from "@/features/dashboard/ContractorDashboard";
 import { ContractorCatalog } from "@/features/catalog/ContractorCatalog";
@@ -40,7 +42,12 @@ function Catalog() {
   const { materials, cart, setCart, compareList, setCompareList, projects, currentUser } = useAppState();
   return <ContractorCatalog materials={materials} cart={cart} setCart={setCart} compareList={compareList} setCompareList={setCompareList}
     setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} initialSearch={useSearchParams()[0].get("q") ?? ""}
-    onMessageSupplier={async supplierId => { const id = await startConversation(supplierId); navigate(`/contractor/messages?c=${id}`); }} />;
+    onMessageSupplier={supplierId => openChat(supplierId, materials, id => navigate(`/contractor/messages?c=${id}`))} />;
+}
+// Opens (or creates) the chat with a supplier; a failure is shown instead of silently doing nothing.
+async function openChat(supplierId: string, materials: Material[], go: (conversationId: string) => void) {
+  try { go(await startConversation(supplierId)); }
+  catch { toast.error(`Couldn't open the chat with ${materials.find(m => m.supplierId === supplierId)?.supplier ?? "this supplier"}. Try again.`); }
 }
 function Compare() {
   const { materials, compareList, setCompareList, cart, setCart, projects, currentUser } = useAppState();
@@ -59,7 +66,7 @@ function Cart() {
     }}
     onCreateProject={async input => { const p = await createProject(input); await s.refreshOrders(); return p; }}
     setPage={usePageNav()}
-    onRequestQuote={async supplierId => { const id = await startConversation(supplierId); navigate(`/contractor/messages?c=${id}&quote=1`); }} />;
+    onRequestQuote={supplierId => openChat(supplierId, s.materials, id => navigate(`/contractor/messages?c=${id}&quote=1`))} />;
 }
 function Orders() {
   const s = useAppState();

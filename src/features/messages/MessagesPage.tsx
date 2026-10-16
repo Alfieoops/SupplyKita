@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { MessageSquare, Paperclip, Send, X } from "lucide-react";
 import type { Conversation, Message, Quote, User } from "@/types/domain";
 import { listQuotes } from "@/lib/api/quotes";
@@ -32,6 +33,7 @@ export function MessagesPage({ me, conversations, initialConversationId, onSelec
     if (!id) return;
     const [list, qs] = await Promise.all([listMessages(id).catch(() => null), listQuotes(id).catch(() => null)]);
     if (showing.current !== id) return;
+    if (!list) toast.error("Couldn't load messages");
     if (list) setMessages(list);
     if (qs) setQuotes(qs);
     if (list?.some(m => m.kind === "text" && m.senderId !== me.id && !m.readAt)) {

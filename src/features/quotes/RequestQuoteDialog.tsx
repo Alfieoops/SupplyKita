@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import type { Material, PaymentMethod, Project } from "@/types/domain";
 import type { QuoteRequestInput } from "@/lib/api/quotes";
+import { malaysiaToday } from "@/lib/dateRange";
 
 type Row = { materialId: string; quantity: string; targetPrice: string };
 const input = "w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none bg-white";
@@ -30,6 +31,7 @@ export function RequestQuoteDialog({ supplierId, materials, projects, defaultAdd
     if (new Set(items.map(i => i.materialId)).size !== items.length) { setError("List each material only once, with its total quantity."); return; }
     if (items.some(i => !Number.isInteger(i.quantity) || i.quantity <= 0)) { setError("Quantities must be whole numbers above 0."); return; }
     if (items.some(i => i.targetPrice != null && !(i.targetPrice > 0))) { setError("Target prices must be above RM 0."); return; }
+    if (neededBy && neededBy < malaysiaToday()) { setError("Needed by can't be in the past."); return; }
     if (!projectId || !address.trim()) { setError("Choose a project folder and a delivery address."); return; }
     setBusy(true); setError("");
     try { await onSubmit({ supplierId, projectId, deliveryAddress: address.trim(), paymentMethod: method, neededBy: neededBy || undefined, items, note }); }
@@ -63,9 +65,9 @@ export function RequestQuoteDialog({ supplierId, materials, projects, defaultAdd
                 {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </label>
-            <label className="text-xs font-semibold text-gray-600">Needed by<input aria-label="Needed by" type="date" value={neededBy} onChange={e => setNeededBy(e.target.value)} className={input} /></label>
+            <label className="text-xs font-semibold text-gray-600">Needed by<input aria-label="Needed by" type="date" min={malaysiaToday()} value={neededBy} onChange={e => setNeededBy(e.target.value)} className={input} /></label>
           </div>
-          <label className="block text-xs font-semibold text-gray-600">Delivery address<input aria-label="Delivery address" value={address} onChange={e => setAddress(e.target.value)} className={input} /></label>
+          <label className="block text-xs font-semibold text-gray-600">Delivery address<input aria-label="Delivery address" maxLength={500} value={address} onChange={e => setAddress(e.target.value)} className={input} /></label>
           <label className="block text-xs font-semibold text-gray-600">Payment method
             <select aria-label="Payment method" value={method} onChange={e => setMethod(e.target.value as PaymentMethod)} className={input}>
               <option>Online Banking</option><option>Bank Transfer</option><option>Credit Terms (30 days)</option>
