@@ -11,3 +11,6 @@ dist/
 node_modules/
 supabase/.temp/
 evaluation-timings-*.csv
+
+# Private demo logins (includes the admin password).
+DEMO-LOGINS.md
