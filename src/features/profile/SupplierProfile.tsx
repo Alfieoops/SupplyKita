@@ -54,7 +54,8 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours }: {
   });
   const [location, setLocation] = useState({ lat: user.lat, lng: user.lng });
   const [week, setWeek] = useState<WeeklyHours | null>(hours);
-  useEffect(() => setWeek(hours), [hours]);
+  // Take the hours only once they first arrive; a later (duplicate) load must not wipe the supplier's edits.
+  useEffect(() => { if (hours) setWeek(w => w ?? hours); }, [hours]);
   const details = useSaver();
   const place = useSaver();
   const timetable = useSaver();
