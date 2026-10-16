@@ -14,9 +14,9 @@ const Empty = ({ text }: { text: string }) => <p className="h-[180px] flex items
 
 import { monthlyRevenue } from "./revenue";
 import { CustomisePanel } from "./CustomisePanel";
-import { WIDGETS, greeting, recentSignups, ssmQueueCount, type LayoutEntry, type WidgetId } from "./widgets";
+import { WIDGETS, greeting, groupRuns, recentSignups, ssmQueueCount, type LayoutEntry, type WidgetId } from "./widgets";
 
-const SPAN = { small: "col-span-1", chart: "col-span-2", wide: "col-span-2 lg:col-span-4" } as const;
+const SPAN = { small: "col-span-1", chart: "col-span-1", wide: "col-span-1 lg:col-span-2" } as const;
 const card = "bg-white rounded-xl border border-gray-100 shadow-sm p-5 h-full";
 
 // The admin's dashboard: widgets drawn in the admin's saved order, editable through the Customise panel.
@@ -174,9 +174,13 @@ export function AdminDashboard({ me, users, orders, report, layout, layoutNotice
           <button onClick={open} className="px-4 py-2 text-xs font-bold rounded-xl bg-[#2C3E50] text-white">Customise</button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {shown.map(e => (
-            <div key={e.id} data-testid={`widget-${e.id}`} className={SPAN[WIDGETS.find(w => w.id === e.id)!.size]}>{widget[e.id]()}</div>
+        <div className="space-y-4">
+          {groupRuns(shown).map(run => (
+            <div key={run.ids.join()} className={run.kind === "small" ? "grid grid-cols-2 lg:grid-cols-4 gap-4" : "grid grid-cols-1 lg:grid-cols-2 gap-5"}>
+              {run.ids.map(id => (
+                <div key={id} data-testid={`widget-${id}`} className={SPAN[WIDGETS.find(w => w.id === id)!.size]}>{widget[id]()}</div>
+              ))}
+            </div>
           ))}
         </div>
       )}

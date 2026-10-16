@@ -64,3 +64,16 @@ export function recentSignups(users: User[], n = 5): User[] {
     .sort((a, b) => (b.joinedAt ?? "").localeCompare(a.joinedAt ?? ""))
     .slice(0, n);
 }
+
+// Splits the shown widgets into runs of small cards and runs of charts/lists, in order. Each run is
+// its own grid, so an odd number of cards before a chart can't leave an empty cell beside it.
+export function groupRuns(shown: LayoutEntry[]): { kind: "small" | "large"; ids: WidgetId[] }[] {
+  const runs: { kind: "small" | "large"; ids: WidgetId[] }[] = [];
+  for (const e of shown) {
+    const kind = WIDGETS.find(w => w.id === e.id)!.size === "small" ? "small" : "large";
+    const last = runs[runs.length - 1];
+    if (last && last.kind === kind) last.ids.push(e.id);
+    else runs.push({ kind, ids: [e.id] });
+  }
+  return runs;
+}

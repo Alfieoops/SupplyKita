@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { User } from "@/types/domain";
-import { DEFAULT_LAYOUT, greeting, mergeLayout, moveWidget, recentSignups, ssmQueueCount, toggleWidget } from "./widgets";
+import { DEFAULT_LAYOUT, greeting, groupRuns, mergeLayout, moveWidget, recentSignups, ssmQueueCount, toggleWidget } from "./widgets";
 
 const IDS = ["total-users", "suppliers", "contractors", "total-orders", "sales-month", "ssm-queue", "demand-chart", "regional-gaps", "order-trend", "recent-signups"];
 const ids = (l: { id: string }[]) => l.map(e => e.id);
@@ -40,6 +40,16 @@ describe("layout", () => {
     const t = toggleWidget(DEFAULT_LAYOUT, "ssm-queue");
     expect(t.find(e => e.id === "ssm-queue")!.visible).toBe(false);
     expect(t.filter(e => !e.visible)).toHaveLength(1);
+  });
+});
+
+describe("groupRuns", () => {
+  it("puts consecutive small cards in one row group and charts in another, so hiding a card leaves no gap", () => {
+    const shown = DEFAULT_LAYOUT.filter(e => e.id !== "suppliers");
+    const runs = groupRuns(shown);
+    expect(runs.map(r => [r.kind, r.ids.length])).toEqual([["small", 5], ["large", 4]]);
+    const mixed = groupRuns([{ id: "order-trend", visible: true }, { id: "total-users", visible: true }, { id: "demand-chart", visible: true }]);
+    expect(mixed.map(r => [r.kind, r.ids])).toEqual([["large", ["order-trend"]], ["small", ["total-users"]], ["large", ["demand-chart"]]]);
   });
 });
 

@@ -6,7 +6,7 @@ export function KPICard({ label, value, icon, bg, sub, trend, testId }: { label:
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+          <p className="text-2xl font-bold text-gray-900 mt-1 whitespace-nowrap">{value}</p>
           {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
           {trend && <p className="text-xs text-green-600 font-medium mt-1">↑ {trend}</p>}
         </div>
