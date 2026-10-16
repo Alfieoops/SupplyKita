@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toCsv, type TimingRow } from "./eval-timings-csv";
+import { isCalendarDate, toCsv, type TimingRow } from "./eval-timings-csv";
 
 const HEADER = "kind,ref,contractor,supplier,started,accepted,delivered,minutes_to_accept,rounds";
 const row: TimingRow = {
@@ -16,5 +16,16 @@ describe("toCsv", () => {
   });
   it("formats times in Malaysian time", () => {
     expect(toCsv([{ ...row, started: "2026-11-03T16:30:00Z" }]).split("\n")[1]).toContain(",2026-11-04 00:30,");
+  });
+});
+
+describe("isCalendarDate", () => {
+  it("accepts real dates and refuses impossible or malformed ones", () => {
+    expect(isCalendarDate("2026-11-03")).toBe(true);
+    expect(isCalendarDate("2028-02-29")).toBe(true);
+    expect(isCalendarDate("2026-02-30")).toBe(false);
+    expect(isCalendarDate("2026-13-01")).toBe(false);
+    expect(isCalendarDate("3/11/2026")).toBe(false);
+    expect(isCalendarDate(undefined)).toBe(false);
   });
 });
