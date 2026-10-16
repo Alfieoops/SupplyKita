@@ -9,7 +9,7 @@ Work through every item before the app is shared outside the project team.
    - The login page shows quick-login buttons, and all seeded accounts use the password `demo123`, **including the admin account**.
    - Anyone who sees the page could log in as admin.
    - Either delete the seeded accounts or give them strong passwords, and remove the "Demo Quick Login" box from `LoginPage.tsx`.
-   - **Done for the evaluation site (Sprint 5):** the admin password comes from `ADMIN_PASSWORD` in `.env.local` (set by `npm run db:seed`), and the whole Demo Quick Login box only appears in local development; the live login page is a plain sign-in form. The demo supplier and contractor keep `demo123` on purpose, and their logins are handed out privately. Before real businesses use it, give those accounts strong passwords too.
+   - **Done for the evaluation site (Sprint 5):** the admin password comes from `ADMIN_PASSWORD` in `.env.local` (set once by `npm run db:seed` on a new database; after that the demo reset leaves it alone, it can be changed on the admin Profile page, and `npm run admin:reset-password` forces it back to `.env.local`), and the whole Demo Quick Login box only appears in local development; the live login page is a plain sign-in form. The demo supplier and contractor keep `demo123` on purpose, and their logins are handed out privately. Before real businesses use it, give those accounts strong passwords too.
 2. **Turn email confirmation back on.**
    - `supabase/config.toml`: `[auth.email] enable_confirmations = true`.
    - Also set up a real SMTP sender (`[auth.email.smtp]`). Supabase's built-in sender allows only about 2 emails an hour, which would block sign-ups.

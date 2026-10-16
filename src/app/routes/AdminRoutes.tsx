@@ -5,7 +5,8 @@ import { useSearchParams, type RouteObject } from "react-router";
 import { AlertTriangle } from "lucide-react";
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
-import { setUserStatus } from "@/lib/api/users";
+import { changePassword, setUserStatus, updateMyProfile } from "@/lib/api/users";
+import { AdminProfile } from "@/features/profile/AdminProfile";
 import { getSsmDocUrl, reviewSsm } from "@/lib/api/ssm";
 import { AdminDashboard } from "@/features/dashboard/AdminDashboard";
 import { DEFAULT_LAYOUT, type LayoutEntry } from "@/features/dashboard/widgets";
@@ -58,6 +59,13 @@ function Users() {
     </div>
   );
 }
+function Profile() {
+  const { currentUser, refreshUsers } = useAppState();
+  const me = currentUser!;
+  return <AdminProfile me={me}
+    onSaveDetails={async p => { await updateMyProfile(me.id, p); await refreshUsers(); }}
+    onChangePassword={(current, next) => changePassword(me.email, current, next)} />;
+}
 function Reports() {
   const r = useReport(getAdminReport);
   return <AdminReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
@@ -68,4 +76,5 @@ export const adminRoutes: RouteObject[] = [
   { path: "verification", element: <Verification /> },
   { path: "users", element: <Users /> },
   { path: "reports", element: <Reports /> },
+  { path: "profile", element: <Profile /> },
 ];

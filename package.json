@@ -15,6 +15,7 @@
     "db:push": "supabase db push",
     "db:types": "supabase gen types typescript --linked > src/types/database.ts",
     "db:seed": "tsx scripts/gen-seed.ts && supabase db query --linked -f supabase/seed.sql > /dev/null && tsx scripts/set-admin-password.ts && echo Seeded",
+    "admin:reset-password": "tsx scripts/reset-admin-password.ts",
     "eval:timings": "tsx scripts/eval-timings.ts",
     "db:clean-tests": "supabase db query --linked -f supabase/scripts/clean-test-data.sql > /dev/null && echo 'Removed test accounts (@test.supplykita.dev)'"
   },

@@ -30,7 +30,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'admin@supplykita.com',
   extensions.crypt('demo123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"],"role":"admin"}'::jsonb, '{"role":"admin","username":"Nurul Huda","company_name":"SupplyKita Sdn Bhd","phone_number":"+6088-111 222"}'::jsonb, now(), now(), '', '', '', '')
+  '{"provider":"email","providers":["email"],"role":"admin"}'::jsonb, '{"role":"admin","username":"Mohammad Alfian","company_name":"SupplyKita","phone_number":"+6088-111 222"}'::jsonb, now(), now(), '', '', '', '')
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003', '{"sub":"00000000-0000-0000-0000-000000000003","email":"admin@supplykita.com","email_verified":true}'::jsonb, 'email', now(), now(), now())
