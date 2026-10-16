@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams, type RouteObject } from "react-router";
 import type { WeeklyHours } from "@/lib/hours";
 import { getHours, saveHours } from "@/lib/api/hours";
-import { updateSupplierProfile } from "@/lib/api/users";
+import { changePassword, updateSupplierProfile } from "@/lib/api/users";
 import { useAppState } from "@/app/state/AppState";
 import { SupplierDashboard } from "@/features/dashboard/SupplierDashboard";
 import { SupplierInventory, type InventoryActions } from "@/features/inventory/SupplierInventory";
@@ -67,7 +67,8 @@ function Profile() {
   return (
     <SupplierProfile user={currentUser!} hours={hours}
       onSave={async patch => { await updateSupplierProfile(userId, patch); await refreshUsers(); }}
-      onSaveHours={async week => { await saveHours(week); setHours(week); }} />
+      onSaveHours={async week => { await saveHours(week); setHours(week); }}
+      onChangePassword={(current, next) => changePassword(currentUser!.email, current, next)} />
   );
 }
 

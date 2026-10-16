@@ -24,6 +24,8 @@ import { acceptQuote, declineQuote, requestQuote, respondQuote } from "@/lib/api
 import { getContractorReport } from "@/lib/api/reports";
 import { useReport } from "@/features/reports/useReport";
 import { ContractorReports } from "@/features/reports/ContractorReports";
+import { ContractorProfile } from "@/features/profile/ContractorProfile";
+import { changePassword, updateContractorProfile } from "@/lib/api/users";
 
 function Dashboard() {
   const { orders, currentUser, projects, refreshOrders } = useAppState();
@@ -141,6 +143,14 @@ function Messages() {
   );
 }
 
+function Profile() {
+  const { currentUser, refreshUsers } = useAppState();
+  const me = currentUser!;
+  return <ContractorProfile me={me}
+    onSave={async p => { await updateContractorProfile(me.id, p); await refreshUsers(); }}
+    onChangePassword={(current, next) => changePassword(me.email, current, next)} />;
+}
+
 export const contractorRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
   { path: "catalog", element: <Catalog /> },
@@ -149,5 +159,6 @@ export const contractorRoutes: RouteObject[] = [
   { path: "orders", element: <Orders /> },
   { path: "invoices", element: <Invoices /> },
   { path: "reports", element: <Reports /> },
+  { path: "profile", element: <Profile /> },
   { path: "messages", element: <Messages /> },
 ];

@@ -27,6 +27,7 @@ export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount
     { id: "c-messages", label: "Messages", icon: <MessageSquare size={16} />, badge: unreadMessages },
     { id: "c-invoices", label: "Invoices & Payments", icon: <Receipt size={16} /> },
     { id: "c-reports", label: "Reports", icon: <BarChart2 size={16} /> },
+    { id: "c-profile", label: "Profile", icon: <UserCircle size={16} /> },
   ];
   const adminNav = [
     { id: "a-dashboard", label: "Dashboard", icon: <LayoutDashboard size={16} /> },

@@ -22,3 +22,14 @@ export function asUser(email: string, password = email === "admin@supplykita.com
   }
   return clients.get(email)!;
 }
+
+// A fresh throwaway account (removed by npm run db:clean-tests), for tests that change a user's own details.
+let fresh = 0;
+export async function signUpTestUser(role: "supplier" | "contractor"): Promise<{ email: string; password: string }> {
+  const email = `test+e2e-${role}-${Date.now()}-${fresh++}@test.supplykita.dev`;
+  const password = "test-pass-123";
+  const client = createClient<Database>(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const { error } = await client.auth.signUp({ email, password, options: { data: { role, username: `E2E ${role}`, company_name: `E2E ${role} Co` } } });
+  if (error) throw error;
+  return { email, password };
+}
