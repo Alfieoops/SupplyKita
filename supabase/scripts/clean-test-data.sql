@@ -18,3 +18,7 @@ delete from public.orders where quote_id in (
 delete from public.messages where quote_id in (
   select q.quote_id from public.quotes q join public.quote_revisions r on r.quote_id = q.quote_id and r.round = 0 where r.note like 'E2E:%');
 delete from public.quotes where quote_id in (select quote_id from public.quote_revisions where round = 0 and note like 'E2E:%');
+-- 6. Order cards whose order was deleted above (their order_id is now empty), then each
+--    conversation's last-message time from what is left.
+delete from public.messages where kind = 'order_event' and order_id is null;
+update public.conversations c set last_message_at = (select max(m.created_at) from public.messages m where m.conversation_id = c.conversation_id);
