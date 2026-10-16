@@ -107,12 +107,12 @@ export function QuoteCard({ quote, me, otherParty, actions, orderLink }: {
           <div className="space-y-2 pt-1 border-t border-gray-100">
             {request.items.map(l => (
               <label key={l.materialId} className="block text-xs text-gray-600">Price for {l.name} (RM per {l.uom})
-                <input aria-label={`Price for ${l.name}`} type="number" min="0.01" step="0.01" value={prices[l.materialId] ?? ""}
+                <input aria-label={`Price for ${l.name}`} type="number" min="0.01" max="1000000" step="0.01" value={prices[l.materialId] ?? ""}
                   onChange={e => setPrices(p => ({ ...p, [l.materialId]: e.target.value }))} className={input} />
               </label>
             ))}
             <div className="grid grid-cols-3 gap-2">
-              <label className="text-xs text-gray-600">Delivery fee<input aria-label="Delivery fee" type="number" min="0" step="0.01" value={fee} onChange={e => setFee(e.target.value)} className={input} /></label>
+              <label className="text-xs text-gray-600">Delivery fee<input aria-label="Delivery fee" type="number" min="0" max="100000" step="0.01" value={fee} onChange={e => setFee(e.target.value)} className={input} /></label>
               <label className="text-xs text-gray-600">Lead time (days)<input aria-label="Lead time" type="number" min="0" max="365" value={lead} onChange={e => setLead(e.target.value)} className={input} /></label>
               <label className="text-xs text-gray-600">Valid until<input aria-label="Valid until" type="date" value={validUntil} onChange={e => setValidUntil(e.target.value)} className={input} /></label>
             </div>
@@ -127,7 +127,7 @@ export function QuoteCard({ quote, me, otherParty, actions, orderLink }: {
         )}
         {mode === "decline" && (
           <div className="space-y-2 pt-1 border-t border-gray-100">
-            <input aria-label="Reason for declining" placeholder="Reason (optional)" value={note} onChange={e => setNote(e.target.value)} className={input} />
+            <input aria-label="Reason for declining" placeholder="Reason (optional)" value={note} onChange={e => setNote(e.target.value)} className={input} maxLength={1000} />
             <div className="flex gap-2">
               <button onClick={() => setMode("none")} className="flex-1 py-2 border border-gray-200 text-xs font-bold rounded-lg">Back</button>
               <button disabled={busy} onClick={() => run(() => actions.decline(quote.id, note))} className="flex-1 py-2 bg-red-500 text-white text-xs font-bold rounded-lg">Decline quote</button>

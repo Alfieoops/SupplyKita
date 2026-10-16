@@ -1,9 +1,10 @@
+import { adminPassword } from "@/test/adminPassword";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { supabase } from "@/lib/supabase";
 import { getCurrentUser, listUsers } from "./users";
 
 beforeAll(async () => {
-  const { error } = await supabase.auth.signInWithPassword({ email: "admin@supplykita.com", password: "demo123" });
+  const { error } = await supabase.auth.signInWithPassword({ email: "admin@supplykita.com", password: adminPassword() });
   if (error) throw error;
 });
 afterAll(() => supabase.auth.signOut());

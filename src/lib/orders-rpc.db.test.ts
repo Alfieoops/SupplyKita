@@ -102,6 +102,7 @@ describe("checkout", () => {
 
     it("slip, verification, then acceptance deducts stock", async () => {
       const before = await stockOf(A, matA);
+      await C.client.storage.from("payment-slips").upload(`${C.userId}/${bankOrder}/slip.pdf`, new Blob(["%PDF-1.4"], { type: "application/pdf" }), { contentType: "application/pdf" });
       expect((await C.client.rpc("submit_payment_slip", { p_order_id: bankOrder, p_slip_path: `${C.userId}/${bankOrder}/slip.pdf` })).error).toBeNull();
       expect((await orderOf(bankOrder)).payment_status).toBe("Pending verification");
       expect((await A.client.rpc("review_payment", { p_order_id: bankOrder, p_approve: true })).error).toBeNull();

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PAGE_PATHS, PAGE_TITLES, type PageId } from "../src/app/routes/paths";
+import { signIn } from "./login";
 
 const NAV: Record<"Supplier" | "Contractor" | "Admin", PageId[]> = {
   Supplier: ["s-dashboard", "s-inventory", "s-fulfillment", "s-messages", "s-invoices", "s-reports", "s-ssm", "s-profile"],
@@ -7,8 +8,8 @@ const NAV: Record<"Supplier" | "Contractor" | "Admin", PageId[]> = {
   Admin: ["a-dashboard", "a-verification", "a-users", "a-reports"],
 };
 
-const quickLogin = (page: Page, role: keyof typeof NAV) =>
-  page.getByRole("button", { name: role, exact: true }).click();
+// Through the sign-in form: the deployed site has no quick-login buttons.
+const quickLogin = signIn;
 
 // Client-side navigation without a reload (used to reach /login while signed in).
 const pushPath = (page: Page, path: string) =>

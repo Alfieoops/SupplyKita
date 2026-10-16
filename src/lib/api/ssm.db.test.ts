@@ -1,3 +1,4 @@
+import { adminPassword } from "@/test/adminPassword";
 import { afterAll, describe, expect, it } from "vitest";
 import { supabase } from "@/lib/supabase";
 import { reviewSsm, submitSsm } from "./ssm";
@@ -5,7 +6,7 @@ import { reviewSsm, submitSsm } from "./ssm";
 const U6 = "00000000-0000-0000-0000-000000000006";
 const as = async (email: string) => {
   await supabase.auth.signOut();
-  const { error } = await supabase.auth.signInWithPassword({ email, password: "demo123" });
+  const { error } = await supabase.auth.signInWithPassword({ email, password: email === "admin@supplykita.com" ? adminPassword() : "demo123" });
   if (error) throw error;
 };
 const supplierRow = async () =>

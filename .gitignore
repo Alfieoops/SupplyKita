@@ -27,3 +27,5 @@ test-results/
 playwright-report/
 .claude/settings.local.json
 .playwright-mcp/
+.vercel/
+evaluation-timings-*.csv

@@ -15,6 +15,8 @@ vi.mock("@/lib/api/messages", () => ({
   getAttachmentUrl: vi.fn(async () => ""),
 }));
 vi.mock("@/lib/api/quotes", () => ({ listQuotes: vi.fn(async () => []) }));
+const toastError = vi.fn();
+vi.mock("sonner", () => ({ toast: { error: (...a: unknown[]) => toastError(...a), success: vi.fn() } }));
 
 import { MessagesPage } from "./MessagesPage";
 
@@ -31,5 +33,13 @@ describe("MessagesPage", () => {
     await waitFor(() => expect(screen.getByTestId("thread").textContent).toContain("Message in B"));
     await delay(200);
     expect(screen.getByTestId("thread").textContent).not.toContain("Message in A");
+  });
+
+  it("says so when a conversation's messages can't be loaded", async () => {
+    const api = await import("@/lib/api/messages");
+    vi.mocked(api.listMessages).mockRejectedValueOnce(new Error("offline"));
+    render(<MessagesPage me={me} conversations={[conv("C", "Gamma Supplies")]} onSelect={vi.fn()} onRead={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Gamma Supplies/ }));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn't load messages"));
   });
 });

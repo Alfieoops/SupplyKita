@@ -169,11 +169,11 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
           </div>
           <div>
             <label htmlFor="cart-po" className="block text-xs font-semibold text-gray-600 mb-1.5">Purchase order reference</label>
-            <Input id="cart-po" value={purchaseOrderNo} onChange={e => setPurchaseOrderNo(e.target.value)} placeholder="e.g. PO-MBC-2025-001" />
+            <Input id="cart-po" maxLength={50} value={purchaseOrderNo} onChange={e => setPurchaseOrderNo(e.target.value)} placeholder="e.g. PO-MBC-2025-001" />
           </div>
           <div>
             <label htmlFor="cart-address" className="block text-xs font-semibold text-gray-600 mb-1.5">Delivery address</label>
-            <Input id="cart-address" value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} placeholder="Project site delivery address" />
+            <Input id="cart-address" maxLength={500} value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} placeholder="Project site delivery address" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1.5">Payment method</label>

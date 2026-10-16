@@ -10,7 +10,9 @@ export default defineConfig({
   globalSetup: "./e2e/global-setup.ts",
   // Assertions wait up to 10 s: admin sign-in loads every user and order from the remote project.
   expect: { timeout: 10_000 },
-  use: { baseURL: "http://localhost:5173" },
+  // E2E_BASE_URL=<live URL> runs the tests against the deployed site instead of the dev server.
+  use: { baseURL: process.env.E2E_BASE_URL ?? "http://localhost:5173" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: { command: "npm run dev -- --port 5173 --strictPort", url: "http://localhost:5173", reuseExistingServer: true },
+  webServer: process.env.E2E_BASE_URL ? undefined
+    : { command: "npm run dev -- --port 5173 --strictPort", url: "http://localhost:5173", reuseExistingServer: true },
 });

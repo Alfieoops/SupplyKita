@@ -140,6 +140,41 @@ describe("quotations", () => {
     expect(error?.message).toMatch(/only 2/);
   });
 
+  it("rounds offered prices to sen", async () => {
+    const q = await request();
+    expect((await respond(S, q, 12.345)).error).toBeNull();
+    const { data } = await C.client.from("quote_revisions").select("items").eq("quote_id", q).eq("round", 1).single();
+    expect((data!.items as { unit_price: number }[])[0].unit_price).toBe(12.35);
+  });
+
+  it("refuses a delivery fee over RM 100,000", async () => {
+    const q = await request();
+    expect((await respond(S, q, 19, { fee: 100001 })).error?.message).toMatch(/100,000/);
+  });
+
+  it("refuses a needed-by date in the past", async () => {
+    const { error } = await C.client.rpc("request_quote", {
+      p_supplier_id: S.userId, p_project_id: project, p_delivery_address: "Site office", p_payment_method: "Online Banking",
+      p_needed_by: inDays(-1), p_items: [{ material_id: mat, quantity: 1 }] as unknown as Json,
+    });
+    expect(error?.message).toMatch(/Needed by/);
+  });
+
+  it("refuses an over-long quote note with a message", async () => {
+    const { error } = await C.client.rpc("request_quote", {
+      p_supplier_id: S.userId, p_project_id: project, p_delivery_address: "Site office", p_payment_method: "Online Banking",
+      p_needed_by: inDays(3), p_items: [{ material_id: mat, quantity: 1 }] as unknown as Json, p_note: "n".repeat(1001),
+    });
+    expect(error?.message).toMatch(/1000/);
+  });
+
+  it("treats a malformed attachment path as no access", async () => {
+    const file = new Blob([Uint8Array.from([137, 80, 78, 71])], { type: "image/png" });
+    const { error } = await C.client.storage.from("message-attachments").upload(`abc/${C.userId}/x.png`, file, { contentType: "image/png" });
+    expect(error?.message).not.toMatch(/invalid input syntax/i);
+    expect(error).not.toBeNull();
+  });
+
   it("declining closes the quote", async () => {
     const q = await request();
     await respond(S, q, 19);
