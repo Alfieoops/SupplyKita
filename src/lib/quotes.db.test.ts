@@ -147,6 +147,19 @@ describe("quotations", () => {
     expect((data!.items as { unit_price: number }[])[0].unit_price).toBe(12.35);
   });
 
+  it("refuses an offered price that rounds to RM 0.00", async () => {
+    const q = await request();
+    expect((await respond(S, q, 0.004)).error?.message).toMatch(/above RM 0/);
+  });
+
+  it("refuses a target price that rounds to RM 0.00", async () => {
+    const { error } = await C.client.rpc("request_quote", {
+      p_supplier_id: S.userId, p_project_id: project, p_delivery_address: "Site office", p_payment_method: "Online Banking",
+      p_needed_by: inDays(3), p_items: [{ material_id: mat, quantity: 1, target_price: 0.004 }] as unknown as Json,
+    });
+    expect(error?.message).toMatch(/above RM 0/);
+  });
+
   it("refuses a delivery fee over RM 100,000", async () => {
     const q = await request();
     expect((await respond(S, q, 19, { fee: 100001 })).error?.message).toMatch(/100,000/);
