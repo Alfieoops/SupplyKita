@@ -1,6 +1,6 @@
 # SupplyKita
 
-Web-based material supply management system connecting construction suppliers and contractors in Sabah (FYP, UMS FCI, BI23110268). React + TypeScript + Vite + Tailwind front end; Supabase back end from Sprint 1. Design spec and sprint plans live in `docs/superpowers/`.
+Web-based material supply management system connecting construction suppliers and contractors in Sabah (FYP, UMS FCI, BI23110268). React + TypeScript + Vite + Tailwind front end; Supabase back end from Sprint 1. Design spec, sprint plans, report, presentation and evaluation kit live outside this code folder, in `../SupplyKita-Docs/` (not tracked by git).
 
 - `npm run dev`: dev server on http://localhost:5173
 - `npm test`: unit tests (Vitest)
@@ -10,4 +10,4 @@ Web-based material supply management system connecting construction suppliers an
 - `npm run db:push` / `npm run db:types`: apply migrations / regenerate `src/types/database.ts`
 - `npm run db:seed`: (re)apply demo accounts and materials from `src/app/state/seed.ts`
 - `npm run db:clean-tests`: delete all `@test.supplykita.dev` accounts and their data
-- `docs/before-go-live.md`: development-only settings (demo logins, email confirmation off, raised login limit) that must be reversed before real users
+- `../SupplyKita-Docs/before-go-live.md`: development-only settings (demo logins, email confirmation off, raised login limit) that must be reversed before real users

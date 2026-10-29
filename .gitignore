@@ -32,3 +32,6 @@ evaluation-timings-*.csv
 
 # Private demo logins (includes the admin password). Never commit.
 DEMO-LOGINS.md
+
+# macOS Finder files
+.DS_Store

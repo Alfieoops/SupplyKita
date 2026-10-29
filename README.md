@@ -21,4 +21,4 @@ Other commands: `npm test` (unit), `npm run test:db` (database), `npm run e2e` (
 ## Before a demo
 
 The free Supabase project pauses after about a week without use. Open the live site the day before a demo or viva,
-and again that morning, to wake it up. See `docs/before-go-live.md` for settings that are deliberately relaxed for the evaluation.
+and again that morning, to wake it up. See `../SupplyKita-Docs/before-go-live.md` (kept outside this code folder) for settings that are deliberately relaxed for the evaluation.
