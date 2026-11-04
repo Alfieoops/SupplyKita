@@ -3,6 +3,7 @@ import type { User } from "@/types/domain";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
 
+// Page frame: the sidebar on the left and the top bar above the page content.
 export function Layout({ children, user, page, setPage, onLogout, cartCount, compareCount, title }: {
   children: React.ReactNode; user: User; page: string;
   setPage: (p: string) => void; onLogout: () => void;

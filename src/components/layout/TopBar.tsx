@@ -11,6 +11,7 @@ const SEARCH = {
   admin: { path: "/admin/users", placeholder: "Search users..." },
 } as const;
 
+// Top bar: page title, notification bell, cart button (contractors) and the user's name.
 export function TopBar({ title, user, cartCount, setPage, onMenu }: { title: string; user: User; cartCount: number; setPage: (p: string) => void; onMenu: () => void }) {
   const { notifications, markRead } = useAppState();
   const navigate = useNavigate();

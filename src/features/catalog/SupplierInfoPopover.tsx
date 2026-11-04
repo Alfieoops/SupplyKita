@@ -11,6 +11,7 @@ export function SupplierInfoPopover({ material, hours, distance, onClose, onMess
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // "Message supplier" button: opens (or creates) the chat with this supplier; shows an error if it fails.
   async function message() {
     if (!onMessage) return;
     setBusy(true); setError("");

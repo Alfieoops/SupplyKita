@@ -38,6 +38,8 @@ export interface AppState {
 
 const AppStateContext = createContext<AppState | null>(null);
 
+// Holds the data shared by every page (signed-in user, users, materials, orders, projects, cart,
+// compare list, notifications, chats) and the sign-in / sign-out actions.
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
@@ -53,6 +55,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const currentUser = users.find(u => u.id === currentUserId) ?? null;
 
+  // Reload helpers: fetch the latest copy from the database after a change.
   async function refreshUsers() { setUsers(await listUsers()); }
   async function refreshConversations() { setConversations(await listConversations()); }
   async function refreshMaterials() { setMaterials(await listMaterials()); }
@@ -62,6 +65,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setProjects(await listProjects(fresh));
   }
 
+  // Forgets everything about the signed-in user (used on sign-out and on errors).
   function clearSessionState() {
     setCurrentUserId(null); setCart([]); setCompareList([]); setUsers([]); setMaterials([]); setOrders([]); setProjects([]); setNotifications([]); setConversations([]);
   }
@@ -84,6 +88,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     return { user: me };
   }
 
+  // Same as enterSession, but any failure is returned as an error message instead of crashing the page.
   async function enterSessionSafely(): Promise<LoginResult> {
     try {
       return await enterSession();
@@ -118,29 +123,34 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     });
   }, [currentUserId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Marks notifications as read (all of them, or only the given ones).
   async function markRead(ids?: string[]) {
     const now = new Date().toISOString();
     setNotifications(prev => prev.map(n => (!n.readAt && (!ids || ids.includes(n.id)) ? { ...n, readAt: now } : n)));
     await markNotificationsRead(ids);
   }
 
+  // Sign in, then load the user's data.
   async function login(email: string, password: string): Promise<LoginResult> {
     const error = await signIn(email, password);
     if (error) return { error };
     return enterSessionSafely();
   }
 
+  // Create an account, then load the new user's data.
   async function register(data: SignUpData): Promise<LoginResult> {
     const error = await signUp(data);
     if (error) return { error };
     return enterSessionSafely();
   }
 
+  // Sign out and clear everything.
   async function logout() {
     await signOut();
     clearSessionState();
   }
 
+  // Saves the contractor's star rating for an order, then reloads orders.
   async function rateOrder(orderId: string, rating: number, comment: string) {
     await rateOrderApi(orderId, rating, comment);
     await refreshOrders();
@@ -154,6 +164,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }
 
+// Lets any page read the shared data and actions.
 export function useAppState(): AppState {
   const ctx = useContext(AppStateContext);
   if (!ctx) throw new Error("useAppState must be used inside AppStateProvider");

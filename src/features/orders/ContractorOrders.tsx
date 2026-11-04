@@ -11,6 +11,8 @@ export interface ContractorOrderActions {
   uploadSlip(id: string, file: File): Promise<void>;
 }
 
+// My Orders page (contractor). Left: list of the contractor's orders. Right: the selected order's progress
+// tracker, delivery details, payment slip upload, cancel / confirm delivery buttons and chat thread.
 export function ContractorOrders({ orders, user, actions, onRate, initialOrderId, renderThread }: {
   orders: Order[]; user: User; actions: ContractorOrderActions; onRate: (id: string) => void; initialOrderId?: string;
   renderThread?: (order: Order) => React.ReactNode;
@@ -19,23 +21,29 @@ export function ContractorOrders({ orders, user, actions, onRate, initialOrderId
   const [selId, setSelId] = useState<string | null>(initialOrderId ?? null);
   useEffect(() => { if (initialOrderId) setSelId(initialOrderId); }, [initialOrderId]);
   const sel = myOrders.find(o => o.id === selId) ?? null;
+  // Clicking an order in the list selects it and clears any old error message.
   const setSel = (o: Order | null) => { setSelId(o?.id ?? null); setError(""); };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const STEPS: OrderStatus[] = ["Pending", "Processing", "Shipped", "Delivered"];
   const STEP_ICONS = [FileText, CheckCircle, Truck, Star];
+  // When the order reached a step of the progress tracker (from its status history), if it has.
   const reachedAt = (o: Order, step: OrderStatus) => o.history?.find(h => h.status === step)?.at;
+  // Formats a date as e.g. "4 Nov" in Malaysian time.
   const shortDate = (ts: string) => new Date(ts).toLocaleDateString("en-MY", { timeZone: "Asia/Kuching", day: "numeric", month: "short" });
+  // Runs a button's action: disables the buttons while it works and shows any error; true if it worked.
   async function run(action: () => Promise<void>): Promise<boolean> {
     setBusy(true); setError("");
     try { await action(); return true; }
     catch (e) { setError(e instanceof Error ? e.message : "That didn't work. Please try again."); return false; }
     finally { setBusy(false); }
   }
+  // "Cancel Order" button: only for Pending orders, and asks "are you sure?" first.
   function cancelOrder(order: Order) {
     if (order.status !== "Pending" || !confirm(`Cancel order #${order.id}?`)) return;
     run(() => actions.cancel(order.id));
   }
+  // "Confirm Delivery" button: marks a Shipped order as Delivered, then opens the rating pop-up.
   async function confirmDelivery(order: Order) {
     if (await run(() => actions.confirmDelivery(order.id))) onRate(order.id);
   }

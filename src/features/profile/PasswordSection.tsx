@@ -14,6 +14,7 @@ export function PasswordSection({ onChangePassword, note }: {
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [pwState, setPwState] = useState({ busy: false, error: "", done: false });
 
+  // "Change password" button: the new password needs 8+ characters and must match the confirmation.
   async function changePassword() {
     if (pw.next.length < 8) { setPwState({ busy: false, error: "At least 8 characters", done: false }); return; }
     if (pw.next !== pw.confirm) { setPwState({ busy: false, error: "The new passwords don't match", done: false }); return; }

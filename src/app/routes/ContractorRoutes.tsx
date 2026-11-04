@@ -27,6 +27,7 @@ import { ContractorReports } from "@/features/reports/ContractorReports";
 import { ContractorProfile } from "@/features/profile/ContractorProfile";
 import { changePassword, updateContractorProfile } from "@/lib/api/users";
 
+// /contractor: contractor dashboard; creating a project reloads orders and projects.
 function Dashboard() {
   const { orders, currentUser, projects, refreshOrders } = useAppState();
   return <ContractorDashboard orders={orders} user={currentUser!} projects={projects} setPage={usePageNav()}
@@ -39,6 +40,7 @@ function useDirectoryHours() {
   return hours;
 }
 
+// /contractor/catalog: browse materials, with supplier opening hours and "Message supplier".
 function Catalog() {
   const navigate = useNavigate();
   const { materials, cart, setCart, compareList, setCompareList, projects, currentUser } = useAppState();
@@ -51,11 +53,13 @@ async function openChat(supplierId: string, materials: Material[], go: (conversa
   try { go(await startConversation(supplierId)); }
   catch { toast.error(`Couldn't open the chat with ${materials.find(m => m.supplierId === supplierId)?.supplier ?? "this supplier"}. Try again.`); }
 }
+// /contractor/compare: side-by-side comparison of the chosen materials.
 function Compare() {
   const { materials, compareList, setCompareList, cart, setCart, projects, currentUser } = useAppState();
   return <ContractorCompare materials={materials} compareList={compareList} setCompareList={setCompareList} cart={cart} setCart={setCart}
     setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} />;
 }
+// /contractor/cart: cart and checkout; placing the order reloads orders and stock.
 function Cart() {
   const s = useAppState();
   const navigate = useNavigate();
@@ -70,10 +74,12 @@ function Cart() {
     setPage={usePageNav()}
     onRequestQuote={supplierId => openChat(supplierId, s.materials, id => navigate(`/contractor/messages?c=${id}&quote=1`))} />;
 }
+// /contractor/orders: My Orders, with cancel, confirm delivery, payment slip upload and rating.
 function Orders() {
   const s = useAppState();
   const [ratingOrderId, setRatingOrderId] = useState<string | null>(null);
   const [params] = useSearchParams();
+  // After any order action, reload orders and stock so the screen matches the database.
   const refresh = () => Promise.all([s.refreshOrders(), s.refreshMaterials()]).then(() => {});
   const actions: ContractorOrderActions = {
     cancel: id => cancelOrder(id).then(refresh),
@@ -91,16 +97,19 @@ function Orders() {
     </>
   );
 }
+// /contractor/invoices: the contractor's purchase invoices.
 function Invoices() {
   const { orders, currentUser } = useAppState();
   return <InvoicesPage orders={orders} user={currentUser!} setPage={usePageNav()} />;
 }
 
+// /contractor/reports: spending report for the chosen date range.
 function Reports() {
   const r = useReport(getContractorReport);
   return <ContractorReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;
 }
 
+// /contractor/messages: chats with suppliers, including quote requests and negotiation.
 function Messages() {
   const { currentUser, conversations, refreshConversations, refreshOrders, refreshMaterials, materials, projects, cart } = useAppState();
   const [params, setParams] = useSearchParams();
@@ -143,6 +152,7 @@ function Messages() {
   );
 }
 
+// /contractor/profile: the contractor's details and password.
 function Profile() {
   const { currentUser, refreshUsers } = useAppState();
   const me = currentUser!;

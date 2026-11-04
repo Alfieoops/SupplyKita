@@ -3,12 +3,15 @@ import type { WeeklyHours } from "@/lib/hours";
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+// Checks the opening hours: on open days the closing time must be after the opening time.
 export function hoursError(hours: WeeklyHours): string | null {
   const bad = hours.find(h => !h.isClosed && (!h.opensAt || !h.closesAt || h.opensAt >= h.closesAt));
   return bad ? `${NAMES[bad.weekday]}: closing time must be after opening time.` : null;
 }
 
+// Opening hours editor: one row per weekday with open/close times and a "Closed" tick box.
 export function HoursEditor({ hours, onChange }: { hours: WeeklyHours; onChange: (h: WeeklyHours) => void }) {
+  // Changes one weekday's times or closed setting.
   const update = (weekday: number, patch: Partial<WeeklyHours[number]>) =>
     onChange(hours.map(h => (h.weekday === weekday ? { ...h, ...patch } : h)));
   return (

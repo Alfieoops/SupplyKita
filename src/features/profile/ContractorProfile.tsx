@@ -16,8 +16,10 @@ export function ContractorProfile({ me, onSave, onChangePassword }: {
 }) {
   const [form, setForm] = useState({ name: me.name, phone: me.phone ?? "", company: me.company, address: me.address ?? "", district: me.district ?? "" });
   const [state, setState] = useState({ busy: false, error: "" });
+  // Updates one field of the details form as the contractor types.
   const upd = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm(f => ({ ...f, [k]: e.target.value }));
 
+  // "Save details" button: name and company are required.
   async function save() {
     if (!form.name.trim() || !form.company.trim()) { setState({ busy: false, error: "Enter your name and company name." }); return; }
     setState({ busy: true, error: "" });

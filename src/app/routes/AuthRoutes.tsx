@@ -6,6 +6,7 @@ import { LoginPage } from "@/features/auth/LoginPage";
 import { SignupPage } from "@/features/auth/SignupPage";
 import { belongsToRole, homePath } from "./paths";
 
+// /login: signs out any current session, then shows the login page.
 export function LoginRoute() {
   const { currentUser, login, logout } = useAppState();
   const navigate = useNavigate();
@@ -24,6 +25,7 @@ export function LoginRoute() {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // After a successful login, go back to the page the user wanted, or to their role's dashboard.
   async function handleLogin(email: string, password: string): Promise<string | null> {
     const { error, user } = await login(email, password);
     if (error || !user) return error ?? "Sign-in failed.";
@@ -35,10 +37,12 @@ export function LoginRoute() {
   return <LoginPage onLogin={handleLogin} onSignup={() => navigate("/signup")} />;
 }
 
+// /signup: the sign-up page.
 export function SignupRoute() {
   const { register } = useAppState();
   const navigate = useNavigate();
 
+  // After creating the account, sign in and open the new user's dashboard.
   async function handleRegister(data: SignUpData): Promise<string | null> {
     const { error, user } = await register(data);
     if (error || !user) return error ?? "Sign-up failed.";

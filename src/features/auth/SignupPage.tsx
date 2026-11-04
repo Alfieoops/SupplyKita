@@ -2,11 +2,14 @@ import { useState } from "react";
 import { AlertTriangle, Box, ChevronRight } from "lucide-react";
 import type { SignUpData } from "@/lib/api/auth";
 
+// Sign-up page: a new supplier or contractor creates an account.
 export function SignupPage({ onBack, onRegister }: { onBack: () => void; onRegister: (u: SignUpData) => Promise<string | null> }) {
   const [form, setForm] = useState({ name: "", company: "", email: "", phone: "", password: "", role: "contractor" as SignUpData["role"] });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Updates one field of the sign-up form as the user types.
   const upd = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
+  // "Create Account" button: name, company, email and password are required.
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.name || !form.email || !form.password || !form.company) { setError("Please fill in name, company, email and password."); return; }

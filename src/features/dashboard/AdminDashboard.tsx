@@ -10,6 +10,7 @@ import { fmt } from "@/lib/format";
 import { NAVY, monthLabel } from "@/features/reports/format";
 
 const axis = { fontSize: 10, fill: "#94a3b8" };
+// Placeholder shown inside a chart card when there is no data yet.
 const Empty = ({ text }: { text: string }) => <p className="h-[180px] flex items-center justify-center text-sm text-gray-400">{text}</p>;
 
 import { monthlyRevenue } from "./revenue";
@@ -38,7 +39,9 @@ export function AdminDashboard({ me, users, orders, report, layout, layoutNotice
   const maxDemand = Math.max(1, ...regional.map(r => r.demand_value));
   const today = now.toLocaleDateString("en-MY", { timeZone: "Asia/Kuching", weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
+  // "Customise" button: opens the side panel with a draft copy of the current layout.
   function open() { setError(""); setDraft(draft ?? layout); }
+  // "Save" button in the customise panel: stores the new layout for this admin.
   async function save() {
     if (!draft) return;
     setBusy(true); setError("");

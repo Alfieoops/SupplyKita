@@ -3,12 +3,15 @@ import { AlertTriangle, CheckCircle, Upload, Shield, XCircle } from "lucide-reac
 import type { SSMStatus, User } from "@/types/domain";
 import { SSMBadge } from "@/components/badges";
 
+// SSM Verification page (supplier). Shows the current status and lets the supplier submit their SSM
+// registration number and certificate for the admin to check.
 export function SupplierSSM({ user, onSubmit }: { user: User; onSubmit: (regNo: string, file: File) => Promise<void> }) {
   const [uploading, setUploading] = useState(false);
   const [regNo, setRegNo] = useState(user.ssmRegNo || "");
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const liveUser = user;
+  // "Submit for verification" button: needs the registration number and a file; shows an error if upload fails.
   async function handleUpload() {
     if (!regNo.trim() || !file) return;
     setUploading(true); setError("");

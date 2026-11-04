@@ -11,6 +11,8 @@ export interface InventoryActions {
   remove(id: string): Promise<void>;
 }
 
+// My Inventory page (supplier). Table of the supplier's materials with search, category filter, quick price
+// edit, low-stock warnings, and Add / Edit / Delete material (with an optional photo).
 export function SupplierInventory({ materials, user, actions, initialSearch = "" }: { materials: Material[]; user: User; actions: InventoryActions; initialSearch?: string }) {
   const [search, setSearch] = useState(initialSearch);
   useEffect(() => setSearch(initialSearch), [initialSearch]);
@@ -27,13 +29,17 @@ export function SupplierInventory({ materials, user, actions, initialSearch = ""
   const supplierMaterials = materials.filter(material =>
     material.supplierId === user.id || (!material.supplierId && material.supplier === user.company)
   );
+  // Category filter buttons: "All" plus every category the supplier sells.
   const cats = useMemo(() => ["All", ...Array.from(new Set(supplierMaterials.map(m => m.category)))], [supplierMaterials]);
+  // The rows shown: only this supplier's materials, matching the search box and the chosen category.
   const filtered = useMemo(() => materials.filter(m => {
     if (m.supplierId !== user.id && (m.supplierId || m.supplier !== user.company)) return false;
     const ms = m.name.toLowerCase().includes(search.toLowerCase()) || m.category.toLowerCase().includes(search.toLowerCase());
     return ms && (catFilter === "All" || m.category === catFilter);
   }), [materials, search, catFilter, user.id, user.company]);
+  // "Add Material" button: opens an empty form with sensible defaults.
   function openAdd() { setEditing(null); setPhoto(null); setModalError(""); setForm({ supplierId: user.id, name: "", category: "Cement", qty: 0, unit: "bag", price: 0, status: "In stock", supplier: user.company, district: "Kota Kinabalu", minStock: 50 }); setShowModal(true); }
+  // "Edit" button: opens the form filled in with this material.
   function openEdit(m: Material) { setEditing(m); setPhoto(null); setModalError(""); setForm({ ...m }); setShowModal(true); }
   // Runs an API call, showing any failure in the page's red alert instead of failing silently.
   async function attempt(action: () => Promise<void>, onError: (msg: string) => void = setError): Promise<boolean> {
@@ -42,6 +48,8 @@ export function SupplierInventory({ materials, user, actions, initialSearch = ""
     catch (e) { onError(e instanceof Error ? e.message : "Something went wrong."); return false; }
     finally { setBusy(false); }
   }
+  // "Save" button in the form: checks the name, a whole quantity of 0 or more and a price above RM 0,
+  // then adds the new material or updates the existing one.
   async function save() {
     if (!form.name?.trim()) { setModalError("Give the material a name."); return; }
     const qty = Number(form.qty), price = Number(form.price), minStock = Number(form.minStock) || 0;
@@ -54,12 +62,15 @@ export function SupplierInventory({ materials, user, actions, initialSearch = ""
     const ok = await attempt(() => editing ? actions.update(editing.id, input, photo ?? undefined) : actions.create(input, photo ?? undefined), setModalError);
     if (ok) setShowModal(false);
   }
+  // "Delete" button: asks "are you sure?" first, then removes the material.
   function del(id: string) { if (confirm("Delete this material?")) attempt(() => actions.remove(id)); }
+  // Quick price edit in the table: saves the new price when it is a number above 0.
   function savePrice(id: string) {
     const p = parseFloat(tempPrice);
     setEditingPriceId(null);
     if (!isNaN(p) && p > 0) attempt(() => actions.update(id, { price: p }));
   }
+  // Updates one field of the add/edit form as the supplier types.
   const upd = (k: string, v: string | number) => setForm(f => ({ ...f, [k]: v }));
   return (
     <div className="space-y-4">

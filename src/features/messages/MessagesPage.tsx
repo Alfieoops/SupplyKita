@@ -23,11 +23,13 @@ export function MessagesPage({ me, conversations, initialConversationId, onSelec
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
+  // Link to an order's page (Fulfillment Hub for suppliers, My Orders for contractors).
   const orderLink = (orderId?: string) => orderId ? `/${me.role}/${me.role === "supplier" ? "fulfillment" : "orders"}?order=${orderId}` : undefined;
 
   // The conversation on screen right now; answers for any other one are ignored.
   const showing = useRef<string | undefined>(selId);
   showing.current = selId;
+  // Loads the open conversation's messages and quotes, and marks the other person's messages as read.
   async function reload() {
     const id = selId;
     if (!id) return;
@@ -50,6 +52,7 @@ export function MessagesPage({ me, conversations, initialConversationId, onSelec
   }, [selId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { bottom.current?.scrollIntoView({ block: "end" }); }, [messages.length]);
 
+  // "Send" button: sends the typed text and/or attached file, then refreshes the chat.
   async function send() {
     if (!selId || busy || (!text.trim() && !file)) return;
     setBusy(true); setError("");

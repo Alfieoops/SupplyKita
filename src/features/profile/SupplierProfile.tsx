@@ -15,6 +15,7 @@ export const SABAH_DISTRICTS = [
 
 const inputClass = "w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none bg-[#F4F7F6]";
 
+// Save button that turns green and says "Saved!" for a moment after saving.
 function SaveButton({ saved, busy, onClick, label }: { saved: boolean; busy: boolean; onClick: () => void; label: string }) {
   return (
     <button onClick={onClick} disabled={busy} className={`mt-5 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all disabled:opacity-60 ${saved ? "bg-green-500 text-white" : "bg-[#2C3E50] hover:bg-[#243342] text-white"}`}>
@@ -23,6 +24,7 @@ function SaveButton({ saved, busy, onClick, label }: { saved: boolean; busy: boo
   );
 }
 
+// Red error line under a section.
 function ErrorLine({ text }: { text: string }) {
   return <div className="mt-3 flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-xl border border-red-100"><AlertTriangle size={14} />{text}</div>;
 }
@@ -30,6 +32,7 @@ function ErrorLine({ text }: { text: string }) {
 // Runs a save, flashing "Saved!" for two seconds or showing the error.
 function useSaver() {
   const [state, setState] = useState<{ busy: boolean; saved: boolean; error: string }>({ busy: false, saved: false, error: "" });
+  // Runs one section's save and records whether it worked.
   async function run(save: () => Promise<void>) {
     setState({ busy: true, saved: false, error: "" });
     try {
@@ -43,6 +46,8 @@ function useSaver() {
   return { ...state, run };
 }
 
+// Supplier profile page: business details and delivery fee, shop location on the map, opening hours,
+// and password change. Each section saves on its own.
 export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePassword }: {
   user: User;
   onSave: (patch: SupplierProfilePatch) => Promise<void>;
@@ -61,8 +66,10 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePass
   const details = useSaver();
   const place = useSaver();
   const timetable = useSaver();
+  // Updates one field of the business details form as the supplier types.
   const upd = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
+  // "Save details" button: the delivery fee must be zero or more.
   function saveDetails() {
     const fee = Number(form.flatDeliveryFee);
     if (!Number.isFinite(fee) || fee < 0) { details.run(async () => { throw new Error("Delivery fee must be zero or more."); }); return; }
@@ -71,6 +78,7 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePass
       category: form.category, district: form.district || undefined, flatDeliveryFee: fee,
     }));
   }
+  // "Save hours" button: checks every open day closes after it opens, then saves the timetable.
   function saveHours() {
     if (!week) return;
     const problem = hoursError(week);

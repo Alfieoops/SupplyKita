@@ -7,11 +7,13 @@ import { MonthChart } from "./MonthChart";
 import { Stat, Table, card } from "./parts";
 import { NAVY } from "./format";
 
+// Reports page (contractor): spending by project, category and month, and orders by status.
 export function ContractorReports({ report, error, range, preset, onPreset, custom, onCustom }: {
   report: ContractorReport | null; error: string; range: DateRange;
   preset: RangePreset; onPreset: (p: RangePreset) => void; custom: { from?: string; to?: string }; onCustom: (c: { from?: string; to?: string }) => void;
 }) {
   const r = report;
+  // CSV file name, e.g. "supplykita-spending-2026-10.csv".
   const file = (name: string) => `supplykita-${name}-${rangeLabel(range)}.csv`;
   const options = r ? [
     { label: "Spend by project", onDownload: () => downloadCsv(file("spend-by-project"), toCsv(r.spend_by_project.map(p => ({ ...p })),

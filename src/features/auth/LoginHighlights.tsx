@@ -8,6 +8,7 @@ const HIGHLIGHTS = [
   { icon: Truck, title: "Track every order live", text: "From accepted to delivered, with driver details and digital invoices." },
 ];
 
+// The three feature cards on the login page.
 export function LoginHighlights() {
   return (
     <div className="relative grid grid-cols-3 gap-4">

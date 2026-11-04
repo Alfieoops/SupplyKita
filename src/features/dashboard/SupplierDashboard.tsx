@@ -8,6 +8,7 @@ import { OrderStatusBadge } from "@/components/badges";
 import { KPICard } from "@/components/KPICard";
 import { monthlyRevenue } from "./revenue";
 
+// Supplier dashboard: monthly revenue, low-stock alerts, recent orders, stock by category and reviews.
 export function SupplierDashboard({ orders, materials, user, setPage }: { orders: Order[]; materials: Material[]; user: User; setPage: (p: string) => void }) {
   const supplierMaterials = materials.filter(material =>
     material.supplierId === user.id || (!material.supplierId && material.supplier === user.company)
@@ -18,6 +19,7 @@ export function SupplierDashboard({ orders, materials, user, setPage }: { orders
   // FR-S6: what contractors said about this supplier, newest first.
   const reviews = supplierOrders.filter(o => o.rating).sort((a, b) => (b.rating!.at ?? "").localeCompare(a.rating!.at ?? ""));
   const averageRating = reviews.reduce((s, o) => s + o.rating!.score, 0) / (reviews.length || 1);
+  // Stock by category chart: total quantity in each category, biggest 7 first.
   const catData = useMemo(() => {
     const map: Record<string, number> = {};
     supplierMaterials.forEach(m => { map[m.category] = (map[m.category] || 0) + m.qty; });

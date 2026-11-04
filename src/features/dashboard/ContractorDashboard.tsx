@@ -9,6 +9,7 @@ import { fmt } from "@/lib/format";
 import { OrderStatusBadge } from "@/components/badges";
 import { KPICard } from "@/components/KPICard";
 
+// Contractor dashboard: active orders, total spent, suppliers used, recent orders and project folders.
 export function ContractorDashboard({ orders, user, projects, onCreateProject, setPage }: {
   orders: Order[]; user: User; projects: Project[]; onCreateProject: (input: ProjectInput) => Promise<Project>; setPage: (p: string) => void;
 }) {
@@ -24,6 +25,7 @@ export function ContractorDashboard({ orders, user, projects, onCreateProject, s
   const [saving, setSaving] = useState(false);
   const STATUS_STEPS: OrderStatus[] = ["Pending", "Processing", "Shipped", "Delivered"];
   const pStatus: Record<ProjectStatus, string> = { "Active": "bg-green-100 text-green-700", "On Hold": "bg-amber-100 text-amber-700", "Completed": "bg-gray-100 text-gray-600" };
+  // "Create Project" button: needs a name, location, district and a budget above 0 (map pin optional).
   async function createProject() {
     const budget = Number(projectForm.budget);
     if (!projectForm.name.trim() || !projectForm.location.trim() || !projectForm.district.trim() || !(budget > 0)) return;

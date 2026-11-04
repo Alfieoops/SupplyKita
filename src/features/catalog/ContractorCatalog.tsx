@@ -12,12 +12,15 @@ import { StockBadge, DistrictBadge } from "@/components/badges";
 
 type SortBy = "Relevance" | "Nearest" | "Price low to high";
 
+// Browse Catalog page (contractor). Shows verified suppliers' materials with search, filters (category,
+// supplier, district, availability, max price), sorting, distance from the chosen project and open-now status.
 export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage, projects, hours, userId, initialSearch = "", onMessageSupplier }: {
   materials: Material[]; cart: CartItem[]; setCart: (c: CartItem[]) => void;
   compareList: string[]; setCompareList: (l: string[]) => void; setPage: (p: string) => void;
   projects: Project[]; hours: Map<string, WeeklyHours>; userId: string; initialSearch?: string;
   onMessageSupplier?: (supplierId: string) => Promise<void>;
 }) {
+  // Which project site distances are measured from (see useDistanceFrom).
   const { project, choose, distanceTo } = useDistanceFrom(projects, userId);
   const [sortBy, setSortBy] = useState<SortBy>("Relevance");
   const [infoFor, setInfoFor] = useState<Material | null>(null);
@@ -28,9 +31,11 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
   const [distFilter, setDistFilter] = useState("All");
   const [availOnly, setAvailOnly] = useState(false);
   const [maxPrice, setMaxPrice] = useState(300);
+  // Choices for the Category, Supplier and District filter drop-downs ("All" plus every value in the catalog).
   const cats = useMemo(() => ["All", ...Array.from(new Set(materials.map(m => m.category)))], [materials]);
   const sups = useMemo(() => ["All", ...Array.from(new Set(materials.map(m => m.supplier)))], [materials]);
   const dists = useMemo(() => ["All", ...Array.from(new Set(materials.filter(m => m.district).map(m => m.district!)))], [materials]);
+  // The list actually shown: applies the search box and every filter, then the chosen sort order.
   const filtered = useMemo(() => materials.filter(m => {
     if (search && !m.name.toLowerCase().includes(search.toLowerCase()) && !m.category.toLowerCase().includes(search.toLowerCase())) return false;
     if (catFilter !== "All" && m.category !== catFilter) return false;
@@ -44,12 +49,14 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
     if (sortBy === "Nearest") return (distanceTo(a) ?? Infinity) - (distanceTo(b) ?? Infinity);
     return 0;
   }), [materials, search, catFilter, supFilter, distFilter, availOnly, maxPrice, sortBy, project]); // eslint-disable-line react-hooks/exhaustive-deps
+  // "Add to Cart" button: adds one unit, or one more if it is already in the cart, but never more than the stock.
   function addToCart(m: Material) {
     const ex = cart.find(c => c.material.id === m.id);
     if (m.qty <= 0 || (ex && ex.qty >= m.qty)) return;
     if (ex) setCart(cart.map(c => c.material.id === m.id ? { ...c, material: m, qty: c.qty + 1 } : c));
     else setCart([...cart, { material: m, qty: 1 }]);
   }
+  // "Compare" checkbox: adds or removes the material from the comparison list (up to 3 materials).
   function toggleCompare(id: string) {
     if (compareList.includes(id)) setCompareList(compareList.filter(i => i !== id));
     else if (compareList.length < 3) setCompareList([...compareList, id]);

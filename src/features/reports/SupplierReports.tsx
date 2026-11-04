@@ -7,11 +7,14 @@ import { MonthChart } from "./MonthChart";
 import { Stat, Table, card } from "./parts";
 import { fmtHours, fmtPct } from "./format";
 
+// Reports page (supplier): revenue by month, orders by status, top materials, low stock, rating and
+// service figures (time to accept, on-time delivery, quote response time).
 export function SupplierReports({ report, error, range, preset, onPreset, custom, onCustom }: {
   report: SupplierReport | null; error: string; range: DateRange;
   preset: RangePreset; onPreset: (p: RangePreset) => void; custom: { from?: string; to?: string }; onCustom: (c: { from?: string; to?: string }) => void;
 }) {
   const r = report;
+  // CSV file name, e.g. "supplykita-revenue-2026-10.csv".
   const file = (name: string) => `supplykita-${name}-${rangeLabel(range)}.csv`;
   const options = r ? [
     { label: "Revenue by month", onDownload: () => downloadCsv(file("revenue-by-month"), toCsv(r.revenue_by_month.map(m => ({ ...m })),

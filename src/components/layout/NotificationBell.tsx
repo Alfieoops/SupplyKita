@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import type { AppNotification } from "@/lib/api/notifications";
 
+// How long ago something happened: "just now", "5 min ago", "3 h ago", or the date.
 const ago = (ts: string) => {
   const mins = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
   if (mins < 1) return "just now";
@@ -10,6 +11,7 @@ const ago = (ts: string) => {
   return new Date(ts).toLocaleDateString("en-MY", { timeZone: "Asia/Kuching", day: "numeric", month: "short" });
 };
 
+// Notification bell: unread count, drop-down list, "Mark all read", and clicking one opens its page.
 export function NotificationBell({ notifications, onMarkRead, onOpen }: {
   notifications: AppNotification[]; onMarkRead: (ids?: string[]) => void; onOpen: (n: AppNotification) => void;
 }) {
@@ -19,6 +21,7 @@ export function NotificationBell({ notifications, onMarkRead, onOpen }: {
 
   useEffect(() => {
     if (!open) return;
+    // Closes the drop-down when the user clicks anywhere outside it.
     const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);

@@ -12,6 +12,7 @@ export function OrderMessages({ order, me, conversation }: { order: Order; me: U
   const [error, setError] = useState("");
   const convId = conversation?.id;
 
+  // Loads only the chat messages that are about this order.
   async function reload() {
     if (!convId) return;
     const all = await listMessages(convId).catch(() => null);
@@ -24,6 +25,7 @@ export function OrderMessages({ order, me, conversation }: { order: Order; me: U
     return subscribeToConversation(convId, () => { reload(); });
   }, [convId, order.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // "Send" button: sends a message tagged with this order, then refreshes the list.
   async function send() {
     if (!convId || !text.trim() || busy) return;
     setBusy(true); setError("");

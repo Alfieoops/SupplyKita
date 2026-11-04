@@ -14,6 +14,7 @@ export function ReportToolbar({ preset, onPreset, custom, onCustom, csv }: {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menu) return;
+    // Closes the CSV menu when the user clicks anywhere outside it.
     const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setMenu(false); };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
