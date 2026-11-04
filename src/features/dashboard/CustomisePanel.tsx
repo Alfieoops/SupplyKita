@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { WIDGETS, moveWidget, toggleWidget, DEFAULT_LAYOUT, type LayoutEntry } from "./widgets";
 
+// The display name of a dashboard widget.
 const title = (id: string) => WIDGETS.find(w => w.id === id)!.title;
 
 // Side panel that edits a draft layout; the dashboard previews the draft while it is open.

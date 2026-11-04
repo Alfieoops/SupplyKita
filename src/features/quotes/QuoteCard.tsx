@@ -10,6 +10,7 @@ const BADGE: Record<QuoteStatus, string> = {
   accepted: "bg-green-100 text-green-700", declined: "bg-gray-100 text-gray-500", expired: "bg-gray-100 text-gray-500",
 };
 const MAX_ROUNDS = 5;
+// The date n days from today (Malaysian time), used as the default "valid until" date.
 const inDays = (n: number) => new Date(Date.now() + n * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Kuching" });
 const input = "w-full px-2.5 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none bg-white";
 
@@ -38,10 +39,12 @@ export function QuoteCard({ quote, me, otherParty, actions, orderLink }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  // Runs a quote button's action (offer, accept, decline): disables buttons while it works, shows any error.
   async function run(action: () => Promise<unknown>) {
     setBusy(true); setError("");
     try { await action(); setMode("none"); } catch (e) { setError(e instanceof Error ? e.message : "That didn't work."); } finally { setBusy(false); }
   }
+  // "Make offer" / "Counter-offer" button: opens the price form, filled in with the last prices offered.
   function startRespond() {
     setPrices(Object.fromEntries(request.items.map(l => {
       const last = priced?.items.find(p => p.materialId === l.materialId)?.unitPrice ?? l.targetPrice;
@@ -49,6 +52,7 @@ export function QuoteCard({ quote, me, otherParty, actions, orderLink }: {
     })));
     setMode("respond");
   }
+  // "Send offer" button: every material needs a price above RM 0, then the offer is sent as the next round.
   function submitResponse() {
     const parsed = Object.fromEntries(Object.entries(prices).map(([k, v]) => [k, Number(v)]));
     if (Object.values(parsed).some(v => !(v > 0))) { setError("Give a price above RM 0 for every material."); return; }

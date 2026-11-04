@@ -4,6 +4,7 @@ import { useAppState } from "@/app/state/AppState";
 import { PAGE_TITLES, pageIdForPath } from "./paths";
 import { usePageNav } from "./usePageNav";
 
+// The frame around every signed-in page: sidebar, top bar and the page title.
 export function AppLayout() {
   const { currentUser, cart, compareList } = useAppState();
   const { pathname } = useLocation();

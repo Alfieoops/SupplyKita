@@ -6,6 +6,7 @@ import type { User } from "@/types/domain";
 
 const input = "w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/30 bg-[#F4F7F6]";
 const label = "block text-xs font-semibold text-gray-600 mb-1";
+// Red error box.
 const Err = ({ text }: { text: string }) => <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-xl border border-red-100"><AlertTriangle size={14} />{text}</div>;
 
 // The admin's own details and password. The sign-in email is fixed (the tests and demo logins use it).
@@ -16,6 +17,7 @@ export function AdminProfile({ me, onSaveDetails, onChangePassword }: {
   const [phone, setPhone] = useState(me.phone ?? "");
   const [details, setDetails] = useState({ busy: false, error: "" });
 
+  // "Save details" button: saves the admin's name and phone.
   async function saveDetails() {
     setDetails({ busy: true, error: "" });
     try {

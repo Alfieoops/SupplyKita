@@ -23,6 +23,7 @@ export const WIDGETS: { id: WidgetId; title: string; size: WidgetSize }[] = [
 export const DEFAULT_LAYOUT: LayoutEntry[] = WIDGETS.map(w => ({ id: w.id, visible: true }));
 const KNOWN = new Set<string>(WIDGETS.map(w => w.id));
 
+// Reads a saved layout safely: drops unknown or repeated widgets, and adds any new widgets at the end.
 export function mergeLayout(saved: unknown): LayoutEntry[] {
   if (!Array.isArray(saved)) return DEFAULT_LAYOUT;
   const out: LayoutEntry[] = [];
@@ -37,6 +38,7 @@ export function mergeLayout(saved: unknown): LayoutEntry[] {
   return [...out, ...DEFAULT_LAYOUT.filter(d => !seen.has(d.id))];
 }
 
+// Up / down arrows in the customise panel: swaps a widget with its neighbour.
 export function moveWidget(layout: LayoutEntry[], id: WidgetId, dir: -1 | 1): LayoutEntry[] {
   const i = layout.findIndex(e => e.id === id);
   const j = i + dir;
@@ -46,6 +48,7 @@ export function moveWidget(layout: LayoutEntry[], id: WidgetId, dir: -1 | 1): La
   return next;
 }
 
+// Show / hide checkbox in the customise panel.
 export function toggleWidget(layout: LayoutEntry[], id: WidgetId): LayoutEntry[] {
   return layout.map(e => (e.id === id ? { ...e, visible: !e.visible } : e));
 }
@@ -57,8 +60,10 @@ export function greeting(name: string, now: Date): string {
   return `Good ${part}, ${name.trim().split(/\s+/)[0]}`;
 }
 
+// How many suppliers are waiting for SSM verification.
 export const ssmQueueCount = (users: User[]) => users.filter(u => u.role === "supplier" && u.ssmStatus === "Pending").length;
 
+// The newest suppliers and contractors to join (admins left out), newest first.
 export function recentSignups(users: User[], n = 5): User[] {
   return users.filter(u => u.role !== "admin")
     .sort((a, b) => (b.joinedAt ?? "").localeCompare(a.joinedAt ?? ""))

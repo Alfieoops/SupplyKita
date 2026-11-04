@@ -8,6 +8,8 @@ import type { Material, CartItem } from "@/types/domain";
 import { fmt } from "@/lib/format";
 import { StockBadge, DistrictBadge } from "@/components/badges";
 
+// Compare Materials page (contractor). Shows 2 to 3 selected materials side by side: price, stock,
+// supplier rating, district, distance and opening hours.
 export function ContractorCompare({ materials, compareList, setCompareList, cart, setCart, setPage, projects, hours, userId }: {
   materials: Material[]; compareList: string[]; setCompareList: (l: string[]) => void;
   cart: CartItem[]; setCart: (c: CartItem[]) => void; setPage: (p: string) => void;
@@ -15,6 +17,7 @@ export function ContractorCompare({ materials, compareList, setCompareList, cart
 }) {
   const { project, distanceTo } = useDistanceFrom(projects, userId);
   const items = materials.filter(m => compareList.includes(m.id));
+  // "Add to Cart" button on a compared material (same rule as the catalog: never more than the stock).
   function addToCart(m: Material) {
     const ex = cart.find(c => c.material.id === m.id);
     if (m.qty <= 0 || (ex && ex.qty >= m.qty)) return;

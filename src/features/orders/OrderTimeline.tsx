@@ -1,5 +1,6 @@
 import type { OrderStatus } from "@/types/domain";
 
+// Formats a time as e.g. "4 Nov, 2:30 pm" in Malaysian time.
 const when = (ts: string) =>
   new Date(ts).toLocaleString("en-MY", { timeZone: "Asia/Kuching", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 

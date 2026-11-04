@@ -33,18 +33,22 @@ export function SupplierFulfillment({ orders, currentUser, actions, initialOrder
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  // Clicking an order in the list opens it and closes any half-filled form.
   function select(o: Order) { setSelId(o.id); setMode("none"); setError(""); setReason(""); }
+  // Runs a button's action (accept, ship, cancel, verify slip...): disables buttons while it works, shows any error.
   async function run(action: () => Promise<void>) {
     setBusy(true); setError("");
     try { await action(); setMode("none"); setReason(""); }
     catch (e) { setError(e instanceof Error ? e.message : "That didn't work. Please try again."); }
     finally { setBusy(false); }
   }
+  // "View slip" button: opens the contractor's uploaded bank-transfer slip in a new tab.
   async function viewSlip(path: string) {
     const tab = window.open("", "_blank"); // opened synchronously so it isn't blocked as a pop-up
     try { const url = await actions.openSlip(path); if (tab) tab.location.href = url; }
     catch (e) { tab?.close(); setError(e instanceof Error ? e.message : "The slip could not be opened."); }
   }
+  // True while the order is still waiting for money (Credit Terms orders are paid later, so they don't wait).
   const awaitingPayment = (o: Order) => o.paymentStatus !== "Paid" && o.paymentMethod !== "Credit Terms (30 days)";
 
   return (

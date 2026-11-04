@@ -23,8 +23,11 @@ export function RequestQuoteDialog({ supplierId, materials, projects, defaultAdd
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Updates one row of the material list (material, quantity or target price).
   const set = (i: number, patch: Partial<Row>) => setRows(rs => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
+  // "Send request" button: checks each material is listed once with a whole quantity, target prices are above
+  // RM 0, the date is not in the past, and a project and address are chosen, then sends the quote request.
   async function submit() {
     const items = rows.filter(r => r.materialId).map(r => ({ materialId: r.materialId, quantity: Number(r.quantity), targetPrice: r.targetPrice ? Number(r.targetPrice) : undefined }));
     if (items.length === 0) { setError("Add at least one material."); return; }

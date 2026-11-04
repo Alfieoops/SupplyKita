@@ -3,9 +3,12 @@ import { FileText } from "lucide-react";
 import type { Message } from "@/types/domain";
 import { getAttachmentUrl } from "@/lib/api/messages";
 
+// Formats a message time as e.g. "4 Nov, 2:30 pm" in Malaysian time.
 const time = (ts: string) => new Date(ts).toLocaleString("en-MY", { timeZone: "Asia/Kuching", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+// True for photo attachments (PNG/JPG); anything else is shown as a PDF link.
 const isImage = (path: string) => /\.(png|jpe?g)$/i.test(path);
 
+// A message's attachment: shows the photo, or an "Open PDF" link.
 function Attachment({ path, mine }: { path: string; mine: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => { getAttachmentUrl(path).then(setUrl).catch(() => setUrl(null)); }, [path]);
@@ -21,6 +24,7 @@ function Attachment({ path, mine }: { path: string; mine: boolean }) {
   );
 }
 
+// One chat message bubble: my messages on the right, theirs on the left, with time and "Seen".
 export function MessageBubble({ message, mine, showSeen }: { message: Message; mine: boolean; showSeen: boolean }) {
   return (
     <div className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
@@ -34,6 +38,7 @@ export function MessageBubble({ message, mine, showSeen }: { message: Message; m
   );
 }
 
+// A small centred note in the chat for events (e.g. "Order shipped"); clicking it opens the order.
 export function EventPill({ message, link }: { message: Message; link?: string }) {
   return (
     <div className="flex justify-center">

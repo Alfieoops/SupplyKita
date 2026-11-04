@@ -2,6 +2,7 @@ import { Package, ShoppingCart, LayoutDashboard, Users, LogOut, X, Truck, BarCha
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
 
+// Left menu with the pages for the user's role (cart and compare counts shown) and Sign Out.
 export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount, open, setOpen }: {
   user: User; page: string; setPage: (p: string) => void; onLogout: () => void;
   cartCount: number; compareCount: number; open: boolean; setOpen: (v: boolean) => void;

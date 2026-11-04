@@ -2,11 +2,13 @@ import { useState } from "react";
 import { AlertTriangle, Box } from "lucide-react";
 import { LoginHighlights } from "./LoginHighlights";
 
+// Login page: email and password form, demo login buttons, and a link to sign up.
 export function LoginPage({ onLogin, onSignup }: { onLogin: (e: string, p: string) => Promise<string | null>; onSignup: () => void }) {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Signs in with the given email and password; shows a friendly message if it fails or the server is unreachable.
   async function attempt(e: string, p: string) {
     setBusy(true); setError("");
     let err: string | null;
@@ -14,7 +16,9 @@ export function LoginPage({ onLogin, onSignup }: { onLogin: (e: string, p: strin
     setBusy(false);
     if (err) setError(/fetch|network/i.test(err) ? "Can't reach the server. Try again in a minute." : err);
   }
+  // "Sign In" button.
   function submit(e: React.FormEvent) { e.preventDefault(); attempt(email, pass); }
+  // Demo login buttons (Supplier / Contractor / Admin): fill in that demo account and sign in.
   function quick(role: "supplier" | "contractor" | "admin") {
     const m = { supplier: "supplier@supplykita.com", contractor: "contractor@supplykita.com", admin: "admin@supplykita.com" };
     // The admin password is only built into the local development server (vite.config.ts), never a deployed build.

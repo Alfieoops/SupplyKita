@@ -7,10 +7,13 @@ import { ReportToolbar } from "./ReportToolbar";
 import { NAVY, fmtHours, fmtPct, monthLabel } from "./format";
 import { Stat, Table, card, slug } from "./parts";
 
+// Reports page (admin): platform-wide sales, order status, top materials and suppliers, demand by
+// category and district, delivery times and user counts, with CSV downloads and printing.
 export function AdminReports({ report, error, range, preset, onPreset, custom, onCustom }: {
   report: AdminReport | null; error: string; range: DateRange;
   preset: RangePreset; onPreset: (p: RangePreset) => void; custom: { from?: string; to?: string }; onCustom: (c: { from?: string; to?: string }) => void;
 }) {
+  // Builds one "Download CSV" option for the given table.
   const csv = (name: string, rows: Record<string, string | number | null>[], columns: CsvColumn[]) => ({
     label: name, onDownload: () => downloadCsv(`supplykita-${slug(name)}-${rangeLabel(range)}.csv`, toCsv(rows, columns)),
   });

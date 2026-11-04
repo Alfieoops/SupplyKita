@@ -3,6 +3,7 @@ import type { Role } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
 import { homePath } from "./paths";
 
+// Page guard: sends signed-out visitors to the login page, and users of another role to their own dashboard.
 export function RequireRole({ role }: { role: Role }) {
   const { authReady, currentUser } = useAppState();
   const location = useLocation();
@@ -12,6 +13,7 @@ export function RequireRole({ role }: { role: Role }) {
   return <Outlet />;
 }
 
+// The "/" address: opens the user's dashboard, or the login page if not signed in.
 export function HomeRedirect() {
   const { authReady, currentUser } = useAppState();
   if (!authReady) return null;

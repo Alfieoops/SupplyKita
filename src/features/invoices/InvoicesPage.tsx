@@ -7,6 +7,8 @@ import { PaymentStatusBadge } from "@/components/badges";
 import { KPICard } from "@/components/KPICard";
 import { InvoiceModal } from "@/features/invoices/InvoiceModal";
 
+// Invoices page (supplier and contractor). Shows totals (invoices, paid, outstanding) and a table of the
+// user's invoices; clicking one opens the printable invoice.
 export function InvoicesPage({ orders, user, setPage }: { orders: Order[]; user: User; setPage: (p: string) => void }) {
   const invoices = orders.filter(order => (user.role === "contractor" ? order.contractorId : order.supplierId) === user.id);
   const [selected, setSelected] = useState<Order | null>(null);

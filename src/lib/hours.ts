@@ -13,6 +13,7 @@ export const DEFAULT_HOURS: WeeklyHours = DAYS.map((_, weekday) => ({
   isClosed: weekday === 0,
 }));
 
+// The weekday and minutes since midnight right now in Malaysian time.
 function malaysiaNow(now: Date): { weekday: number; minutes: number } {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Kuching", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
@@ -21,18 +22,22 @@ function malaysiaNow(now: Date): { weekday: number; minutes: number } {
   return { weekday: DAYS.indexOf(get("weekday")), minutes: Number(get("hour")) * 60 + Number(get("minute")) };
 }
 
+// "08:30" → 510 minutes since midnight.
 const toMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
+// "13:00" → "1:00 pm".
 function formatTime(hhmm: string): string {
   const m = toMinutes(hhmm);
   const h = Math.floor(m / 60), min = m % 60;
   return `${h % 12 || 12}:${String(min).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
 }
 
+// Open / closed label for a supplier, e.g. "Open · closes 5:00 pm" or "Closed · opens Mon 8:00 am".
 export function openStatus(hours: WeeklyHours, now: Date): { open: boolean; label: string } {
   if (hours.length === 0) return { open: false, label: "Hours not set" };
   const { weekday, minutes } = malaysiaNow(now);
   const byDay = new Map(hours.map(h => [h.weekday, h]));
+  // True when the supplier opens on that weekday.
   const isOpenDay = (d: number) => { const h = byDay.get(d); return !!h && !h.isClosed && !!h.opensAt && !!h.closesAt; };
 
   if (isOpenDay(weekday)) {

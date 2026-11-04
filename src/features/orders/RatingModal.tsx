@@ -2,12 +2,14 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import type { Order } from "@/types/domain";
 
+// "Rate this order" pop-up: 1 to 5 stars and an optional comment, shown after a delivery is confirmed.
 export function RatingModal({ orderId, onClose, onSubmit }: { orderId: string; onClose: () => void; onSubmit: (rating: number, comment: string) => Promise<void> | void }) {
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  // "Submit Rating" button: needs at least one star; shows an error if the rating could not be saved.
   async function submit() {
     if (rating === 0 || saving) return;
     setSaving(true); setError("");

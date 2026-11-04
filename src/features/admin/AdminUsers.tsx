@@ -3,15 +3,19 @@ import { Search, UserCheck, UserX } from "lucide-react";
 import type { Role, User } from "@/types/domain";
 import { SSMBadge } from "@/components/badges";
 
+// User Management page (admin). Searchable list of every supplier, contractor and admin, filterable by role.
 export function AdminUsers({ users, setUsers, initialSearch = "" }: { users: User[]; setUsers: (u: User[]) => void; initialSearch?: string }) {
   const [search, setSearch] = useState(initialSearch);
   useEffect(() => setSearch(initialSearch), [initialSearch]);
   const [roleFilter, setRoleFilter] = useState<"all" | Role>("all");
+  // The users shown: matching the search box (name, email or company) and the chosen role.
   const filtered = useMemo(() => users.filter(u => {
     const ms = u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase()) || u.company.toLowerCase().includes(search.toLowerCase());
     return ms && (roleFilter === "all" || u.role === roleFilter);
   }), [users, search, roleFilter]);
+  // "Suspend" / "Activate" button: switches the user's account between Active and Suspended.
   function toggle(id: string) { setUsers(users.map(u => u.id === id ? { ...u, status: u.status === "Active" ? "Suspended" : "Active" } : u)); }
+  // Colour of the role badge (blue supplier, orange contractor, purple admin).
   const rolePill = (r: Role) => ({ supplier: "bg-blue-100 text-blue-700", contractor: "bg-orange-100 text-orange-700", admin: "bg-purple-100 text-purple-700" }[r]);
   return (
     <div className="space-y-4">

@@ -15,6 +15,7 @@ import { AdminVerification } from "@/features/ssm/AdminVerification";
 import { AdminUsers } from "@/features/admin/AdminUsers";
 import { AdminReports } from "@/features/reports/AdminReports";
 
+// /admin: the admin dashboard, with its platform report and the admin's saved widget layout.
 function Dashboard() {
   const { users, orders, currentUser } = useAppState();
   const [report, setReport] = useState<AdminReport | null>(null);
@@ -29,11 +30,13 @@ function Dashboard() {
   return <AdminDashboard me={currentUser!} users={users} orders={orders} report={report} layout={layout} layoutNotice={notice}
     onSaveLayout={async l => { await saveDashboardLayout(l); setLayout(l); setNotice(""); }} />;
 }
+// /admin/verification: SSM review; after a decision the user list is reloaded.
 function Verification() {
   const { users, refreshUsers } = useAppState();
   return <AdminVerification users={users} openDocument={getSsmDocUrl}
     onReview={async (id, approve, reason) => { await reviewSsm(id, approve, reason); await refreshUsers(); }} />;
 }
+// /admin/users: user management; suspending or activating is saved to the database.
 function Users() {
   const { users, setUsers, refreshUsers } = useAppState();
   const [error, setError] = useState("");
@@ -59,6 +62,7 @@ function Users() {
     </div>
   );
 }
+// /admin/profile: the admin's own details and password.
 function Profile() {
   const { currentUser, refreshUsers } = useAppState();
   const me = currentUser!;
@@ -66,6 +70,7 @@ function Profile() {
     onSaveDetails={async p => { await updateMyProfile(me.id, p); await refreshUsers(); }}
     onChangePassword={(current, next) => changePassword(me.email, current, next)} />;
 }
+// /admin/reports: platform report for the chosen date range.
 function Reports() {
   const r = useReport(getAdminReport);
   return <AdminReports report={r.data} error={r.error} range={r.range} preset={r.preset} onPreset={r.setPreset} custom={r.custom} onCustom={r.setCustom} />;

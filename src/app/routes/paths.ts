@@ -22,14 +22,17 @@ export const PAGE_TITLES: Record<PageId, string> = {
   "a-users": "User Management", "a-reports": "Reports", "a-profile": "Profile",
 };
 
+// The dashboard address for each role.
 export function homePath(role: Role): "/supplier" | "/contractor" | "/admin" {
   return role === "supplier" ? "/supplier" : role === "contractor" ? "/contractor" : "/admin";
 }
 
+// Which sidebar page an address belongs to (to highlight it and show its title).
 export function pageIdForPath(pathname: string): PageId | undefined {
   return (Object.keys(PAGE_PATHS) as PageId[]).find(id => PAGE_PATHS[id] === pathname);
 }
 
+// True when an address is inside that role's part of the site (e.g. /supplier/...).
 export function belongsToRole(pathname: string, role: Role): boolean {
   const home = homePath(role);
   return pathname === home || pathname.startsWith(home + "/");

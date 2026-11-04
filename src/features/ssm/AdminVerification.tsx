@@ -4,6 +4,8 @@ import type { User } from "@/types/domain";
 import { SSMBadge } from "@/components/badges";
 import { KPICard } from "@/components/KPICard";
 
+// SSM Verification page (admin). Lists suppliers with their SSM status; the admin opens a submission,
+// views the certificate, and approves it or rejects it with a reason.
 export function AdminVerification({ users, onReview, openDocument }: {
   users: User[];
   onReview: (supplierId: string, approve: boolean, reason?: string) => Promise<void>;
@@ -15,7 +17,9 @@ export function AdminVerification({ users, onReview, openDocument }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const allSuppliers = users.filter(u => u.role === "supplier");
+  // Opens (or closes) the review pop-up for one supplier and resets the reject form.
   function setReviewUser(u: User | null) { setReviewUserState(u); setRejecting(false); setReason(""); setError(""); }
+  // "Approve" / "Reject" buttons: rejecting needs a reason so the supplier knows what to fix.
   async function decide(id: string, approve: boolean) {
     if (!approve && !reason.trim()) { setError("Give a reason so the supplier knows what to fix."); return; }
     setBusy(true); setError("");
@@ -23,6 +27,7 @@ export function AdminVerification({ users, onReview, openDocument }: {
     catch (e) { setError(e instanceof Error ? e.message : "Saving the decision failed."); }
     finally { setBusy(false); }
   }
+  // "View certificate" button: opens the uploaded SSM document in a new tab.
   async function viewDocument(path: string) {
     // Open the tab synchronously so the browser doesn't treat it as a pop-up.
     const tab = window.open("", "_blank");

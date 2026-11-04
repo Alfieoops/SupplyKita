@@ -15,11 +15,13 @@ export const KOTA_KINABALU = { lat: 5.9804, lng: 116.0735 };
 
 export interface PickedLocation { lat: number; lng: number; address?: string }
 
+// Clicking on the map moves the pin there.
 function ClickToMove({ onPick }: { onPick: (p: PickedLocation) => void }) {
   useMapEvents({ click: e => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }) });
   return null;
 }
 
+// Keeps the map centred on the pin when it moves.
 function FollowPosition({ lat, lng }: { lat: number; lng: number }) {
   const map = useMap();
   useEffect(() => { map.setView([lat, lng], Math.max(map.getZoom(), 13)); }, [lat, lng, map]);
@@ -34,6 +36,7 @@ export function LocationPicker({ value, onChange }: { value: { lat?: number; lng
   const [searching, setSearching] = useState(false);
   const [message, setMessage] = useState("");
 
+  // "Search" button: looks up the typed address and moves the pin to the first match.
   async function search(e: React.FormEvent) {
     e.preventDefault();
     if (!query.trim() || searching) return;

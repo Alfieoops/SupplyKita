@@ -8,6 +8,8 @@ import type { ProjectInput } from "@/lib/api/projects";
 import { LocationPicker } from "@/features/profile/LocationPicker";
 import { fmt } from "@/lib/format";
 
+// Cart & Checkout page (contractor). Lists the cart grouped by supplier, lets the contractor pick a
+// project folder (or create one), delivery address, PO number and payment method, then places the order.
 export function ContractorCart({ cart, setCart, user, materials, projects, onPlaceOrder, onCreateProject, setPage, onRequestQuote }: {
   cart: CartItem[]; setCart: (c: CartItem[]) => void; user: User; materials: Material[]; projects: Project[];
   onPlaceOrder: (input: PlaceOrderInput) => Promise<string[]>;
@@ -15,6 +17,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
   setPage: (p: string) => void;
   onRequestQuote?: (supplierId: string) => Promise<void>;
 }) {
+  // Project folders the contractor can order under (finished projects are hidden); the default folder is preselected.
   const myProjects = projects.filter(p => p.contractorId === user.id && p.status !== "Completed");
   const [selProject, setSelProject] = useState(() => (myProjects.find(p => p.isDefault) ?? myProjects[0])?.id ?? "");
   const [newProject, setNewProject] = useState({ name: "", location: "", district: "Kota Kinabalu", budget: "" });
@@ -25,6 +28,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Online Banking");
   const [stockError, setStockError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Quantity box / remove button: 0 removes the item; a quantity above the stock is ignored.
   function updateQty(id: string, qty: number) {
     const material = materials.find(item => item.id === id);
     if (qty <= 0) setCart(cart.filter(c => c.material.id !== id));
@@ -33,6 +37,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
       setStockError("");
     }
   }
+  // Always use the latest copy of a material (price and stock may have changed since it was added).
   const current = (m: Material) => materials.find(x => x.id === m.id) ?? m;
   // Estimate only: the database sets the final prices and delivery fees when the order is placed.
   const supplierBreakdown = Array.from(cart.reduce((groups, item) => {
@@ -45,6 +50,9 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
   const deliveryTotal = supplierBreakdown.reduce((s, [, g]) => s + g.fee, 0);
   const total = subtotal + deliveryTotal;
 
+  // "Confirm Purchase" button: checks the project, PO number and address are filled in, creates the new
+  // project folder first if one was being added, then places the order (the database makes one order per
+  // supplier), empties the cart and opens My Orders. Any error (e.g. not enough stock) is shown in the cart.
   async function placeOrder() {
     if (cart.length === 0 || busy) return;
     setStockError("");
