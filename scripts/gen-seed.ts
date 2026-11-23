@@ -175,6 +175,8 @@ const MILESTONES: [id: number, project: number, name: string, due: number, done:
   [5, 102, "Ward interior partitions", -10, true, [1033]],
   [6, 102, "Electrical and plumbing", 20, false, []],
 ];
+// Milestones added to the demo projects while trying things out are removed on each reset.
+out.push(`delete from public.project_milestones where project_id in (${TIMELINES.map(t => t[0]).join(", ")}) and milestone_id not in (${MILESTONES.map(m => m[0]).join(", ")});`);
 for (const [id, project, name, due, done, orderIds] of MILESTONES) {
   out.push(`insert into public.project_milestones (milestone_id, project_id, name, due_date, done_at)
 values (${id}, ${project}, ${q(name)}, ${today(due)}, ${done ? `(now() - interval '${-due} days')` : "null"})

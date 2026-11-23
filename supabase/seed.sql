@@ -455,6 +455,7 @@ values ('00000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-0000000
 on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;
 update public.projects set start_date = ((now() at time zone 'Asia/Kuching')::date + -60), end_date = ((now() at time zone 'Asia/Kuching')::date + 200) where project_id = 101;
 update public.projects set start_date = ((now() at time zone 'Asia/Kuching')::date + -90), end_date = ((now() at time zone 'Asia/Kuching')::date + 30) where project_id = 102;
+delete from public.project_milestones where project_id in (101, 102) and milestone_id not in (1, 2, 3, 4, 5, 6);
 insert into public.project_milestones (milestone_id, project_id, name, due_date, done_at)
 values (1, 101, 'Site clearing and foundation', ((now() at time zone 'Asia/Kuching')::date + -20), (now() - interval '20 days'))
 on conflict (milestone_id) do update set project_id = excluded.project_id, name = excluded.name, due_date = excluded.due_date, done_at = excluded.done_at;

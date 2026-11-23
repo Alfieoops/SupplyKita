@@ -62,7 +62,7 @@ export function ContractorDashboard({ orders, user, projects, onCreateProject, s
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {myProjects.map(p => {
-              const pct = Math.round((p.spent / p.budget) * 100);
+              const pct = p.budget > 0 ? Math.round((p.spent / p.budget) * 100) : 0;
               const due = completionLabel(p);
               const progress = milestoneProgress(p);
               const warnings = (p.milestones ?? []).map(m => milestoneWarning(m, myOrders)).filter((w): w is string => !!w);
@@ -75,7 +75,7 @@ export function ContractorDashboard({ orders, user, projects, onCreateProject, s
                   <h4 className="font-bold text-gray-900 text-sm leading-snug mb-1">{p.name}</h4>
                   <div className="flex items-center gap-1 text-xs text-gray-400 mb-3"><MapPin size={11} />{p.location}</div>
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-xs"><span className="text-gray-500">Budget utilised</span><span className="font-bold text-gray-700">{pct}%</span></div>
+                    <div className="flex justify-between text-xs"><span className="text-gray-500">Budget utilised</span><span className="font-bold text-gray-700">{p.budget > 0 ? `${pct}%` : "No budget set"}</span></div>
                     <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                       <div className={`h-full rounded-full ${pct > 80 ? "bg-red-500" : pct > 60 ? "bg-amber-500" : "bg-green-500"}`} style={{ width: `${pct}%` }} />
                     </div>
@@ -89,7 +89,7 @@ export function ContractorDashboard({ orders, user, projects, onCreateProject, s
                   )}
                   {warnings.map(w => <p key={w} className="mt-2 text-xs font-semibold text-amber-700 flex items-start gap-1"><AlertTriangle size={12} className="mt-0.5 flex-shrink-0" />{w}</p>)}
                   <div className="flex items-center justify-between mt-3">
-                    <p className="text-xs text-gray-400">{p.ordersCount} orders placed{due && <span className={due.overdue ? "text-red-600 font-semibold" : ""}> · {due.text}</span>}</p>
+                    <p className="text-xs text-gray-400">{p.ordersCount} order{p.ordersCount === 1 ? "" : "s"} placed{due && <span className={due.overdue ? "text-red-600 font-semibold" : ""}> · {due.text}</span>}</p>
                     {timeline && <button onClick={() => setTimelineFor(p.id)} className="text-xs font-bold text-[#2C3E50] hover:underline flex items-center gap-1"><CalendarDays size={12} />Timeline</button>}
                   </div>
                 </div>
