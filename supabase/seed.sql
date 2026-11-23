@@ -478,6 +478,9 @@ values (6, 102, 'Electrical and plumbing', ((now() at time zone 'Asia/Kuching'):
 on conflict (milestone_id) do update set project_id = excluded.project_id, name = excluded.name, due_date = excluded.due_date, done_at = excluded.done_at;
 select setval(pg_get_serial_sequence('public.project_milestones', 'milestone_id'), greatest((select max(milestone_id) from public.project_milestones), 999,
   coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.project_milestones', 'milestone_id'), '.', 2)), 0)));
+insert into public.material_reviews (order_id, material_id, contractor_id, score, comment, created_at)
+values (1033, 9, '00000000-0000-0000-0000-000000000002', 4, 'Boards were straight and dry; two had chipped corners.', now() - interval '5 days')
+on conflict (order_id, material_id) do update set score = excluded.score, comment = excluded.comment;
 select setval(pg_get_serial_sequence('public.materials', 'material_id'), greatest((select max(material_id) from public.materials), 999,
   coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.materials', 'material_id'), '.', 2)), 0)));
 commit;

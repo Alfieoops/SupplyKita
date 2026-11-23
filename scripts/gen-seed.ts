@@ -185,6 +185,11 @@ on conflict (milestone_id) do update set project_id = excluded.project_id, name 
 }
 out.push(keepCounterAhead("project_milestones", "milestone_id"));
 
+// V2 material reviews: the delivered gypsum order (ORD-1033) has a review of the boards themselves.
+out.push(`insert into public.material_reviews (order_id, material_id, contractor_id, score, comment, created_at)
+values (1033, 9, '00000000-0000-0000-0000-000000000002', 4, 'Boards were straight and dry; two had chipped corners.', now() - interval '5 days')
+on conflict (order_id, material_id) do update set score = excluded.score, comment = excluded.comment;`);
+
 // Ids below 1000 are reserved for the seed; everything else starts at 1000.
 out.push(keepCounterAhead("materials", "material_id"));
 out.push("commit;", "");

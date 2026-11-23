@@ -1,4 +1,4 @@
-import type { Material, Order, OrderStatus, PaymentMethod, PaymentStatus, Project, ProjectStatus, Role, SSMStatus, User, UserStatus } from "@/types/domain";
+import type { Material, Order, OrderStatus, PaymentMethod, PaymentStatus, Project, ProjectStatus, Role, SSMStatus, User, UserStatus, Fulfilment } from "@/types/domain";
 import type { Tables } from "@/types/database";
 import { supabase } from "@/lib/supabase";
 import { getStockStatus } from "@/lib/stock";
@@ -104,6 +104,7 @@ export function toOrder(row: OrderRow): Order {
     projectId: String(row.project_id),
     projectName: row.project_name,
     milestoneId: row.milestone_id != null ? String(row.milestone_id) : undefined,
+    fulfilment: row.fulfilment as Fulfilment,
     items: (row.order_items ?? []).map(i => ({
       name: i.material_name, qty: i.quantity, unit: i.uom, price: Number(i.price_at_purchase),
       materialId: i.material_id != null ? String(i.material_id) : undefined, supplierId: row.supplier_id,

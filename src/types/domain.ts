@@ -17,6 +17,8 @@ export interface User {
   joinedAt?: string; // when the account was created (ISO time)
 }
 
+export type Fulfilment = "Delivery" | "Pickup";
+
 export interface Material {
   id: string; name: string; category: string; qty: number;
   unit: string; price?: number;  // undefined = "Price on request" (V2): quote only
@@ -27,6 +29,7 @@ export interface Material {
   supplierLat?: number; supplierLng?: number; supplierRating?: number; supplierRatingCount?: number;
   supplierPhone?: string; supplierSsm?: string; supplierDeliveryFee?: number;
   supplierVerified?: boolean;  // SSM checked by the admin (optional badge in V2)
+  rating?: number; ratingCount?: number;  // V2 material reviews (average stars)
 }
 
 export interface OrderItem {
@@ -39,6 +42,7 @@ export interface Order {
   items: OrderItem[]; total: number; status: OrderStatus; date: string;
   supplierId?: string; supplierName?: string; procurementId?: string;
   projectId?: string; projectName?: string; milestoneId?: string;
+  fulfilment?: Fulfilment;  // V2: Delivery (default) or self-Pickup
   rated?: boolean; invoiceNo?: string; purchaseOrderNo?: string;
   paymentStatus?: PaymentStatus; paymentMethod?: PaymentMethod;
   dueDate?: string; deliveryAddress?: string;

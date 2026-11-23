@@ -150,7 +150,8 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
                     {distance != null && <span className="font-semibold text-[#2C3E50]">{formatKm(distance)}</span>}
                     <span className={open.open ? "text-green-600 font-semibold" : "text-gray-400"}>{open.label}</span>
                   </p>
-                  <p className="text-xs text-gray-400 mb-2">{m.category} · per {m.unit}</p>
+                  <p className="text-xs text-gray-400 mb-2">{m.category} · per {m.unit}
+                    {m.rating != null && <span className="ml-1.5 text-amber-600 font-semibold" title={`${m.ratingCount} material review${m.ratingCount === 1 ? "" : "s"}`}>★ {m.rating.toFixed(1)} ({m.ratingCount})</span>}</p>
                   {m.grade && <span className="text-xs text-[#2C3E50] font-semibold bg-slate-50 px-2 py-0.5 rounded-lg">{m.grade}</span>}
                   <div className="flex items-center justify-between mt-3">
                     {m.price == null ? (
