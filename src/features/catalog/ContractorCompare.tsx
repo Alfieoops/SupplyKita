@@ -20,7 +20,7 @@ export function ContractorCompare({ materials, compareList, setCompareList, cart
   // "Add to Cart" button on a compared material (same rule as the catalog: never more than the stock).
   function addToCart(m: Material) {
     const ex = cart.find(c => c.material.id === m.id);
-    if (m.qty <= 0 || (ex && ex.qty >= m.qty)) return;
+    if (m.price == null || m.qty <= 0 || (ex && ex.qty >= m.qty)) return;
     if (ex) setCart(cart.map(c => c.material.id === m.id ? { ...c, material: m, qty: c.qty + 1 } : c));
     else setCart([...cart, { material: m, qty: 1 }]);
   }
@@ -59,13 +59,14 @@ export function ContractorCompare({ materials, compareList, setCompareList, cart
                     <td key={m.id} className="px-5 py-3.5 border-l border-gray-50">
                       {key === "image" && <div className="w-full h-28 bg-gray-100 rounded-xl overflow-hidden">{m.image && <img src={m.image} alt={m.name} className="w-full h-full object-cover" />}</div>}
                       {key === "name" && <span className="font-bold text-gray-900">{m.name}</span>}
-                      {key === "price" && <span className="text-xl font-extrabold text-[#2C3E50]">{fmt(m.price)}</span>}
+                      {key === "price" && (m.price != null ? <span className="text-xl font-extrabold text-[#2C3E50]">{fmt(m.price)}</span> : <span className="text-sm font-bold text-gray-500">Price on request</span>)}
                       {key === "status" && <StockBadge status={m.status} />}
                       {key === "district" && m.district && <DistrictBadge district={m.district} />}
                       {key === "distance" && <span className="text-gray-700">{distanceTo(m) != null ? formatKm(distanceTo(m)!) : "—"}</span>}
                       {key === "hours" && (() => { const st = openStatus(hours.get(m.supplierId ?? "") ?? [], new Date()); return <span className={st.open ? "text-green-600 font-semibold" : "text-gray-500"}>{st.label}</span>; })()}
                       {key === "rating" && <span className="text-gray-700">{m.supplierRating != null && m.supplierRatingCount ? `★ ${m.supplierRating.toFixed(1)} (${m.supplierRatingCount})` : "No ratings yet"}</span>}
-                      {key === "actions" && <button onClick={() => addToCart(m)} disabled={m.qty <= 0 || (cart.find(c => c.material.id === m.id)?.qty || 0) >= m.qty}
+                      {key === "actions" && m.price == null && <span className="text-xs text-gray-500">Request a quote from the catalog</span>}
+                      {key === "actions" && m.price != null && <button onClick={() => addToCart(m)} disabled={m.qty <= 0 || (cart.find(c => c.material.id === m.id)?.qty || 0) >= m.qty}
                         className={`flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl ${m.qty <= 0 || (cart.find(c => c.material.id === m.id)?.qty || 0) >= m.qty ? "bg-gray-100 text-gray-400 cursor-not-allowed" : cart.some(c => c.material.id === m.id) ? "bg-green-50 text-green-700 border border-green-200" : "bg-[#2C3E50] text-white hover:bg-[#243342]"}`}>
                         {(cart.find(c => c.material.id === m.id)?.qty || 0) >= m.qty ? "Stock limit reached" : cart.some(c => c.material.id === m.id) ? <><CheckCircle size={12} />Add another</> : <><Plus size={12} />Add to Cart</>}
                       </button>}

@@ -49,7 +49,8 @@ function Catalog() {
   return <ContractorCatalog materials={materials} cart={cart} setCart={setCart} compareList={compareList} setCompareList={setCompareList}
     setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} initialSearch={useSearchParams()[0].get("q") ?? ""}
     initialSupplier={useSearchParams()[0].get("supplier") ?? "All"}
-    onMessageSupplier={supplierId => openChat(supplierId, materials, id => navigate(`/contractor/messages?c=${id}`))} />;
+    onMessageSupplier={supplierId => openChat(supplierId, materials, id => navigate(`/contractor/messages?c=${id}`))}
+    onRequestQuote={m => openChat(m.supplierId!, materials, id => navigate(`/contractor/messages?c=${id}&quote=1&material=${m.id}`))} />;
 }
 // /contractor/suppliers: the contractor's supplier network (invite, remove, open chat, view materials).
 function Suppliers() {
@@ -131,7 +132,8 @@ function Messages() {
   useEffect(() => { refreshConversations().catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const me = currentUser!;
   const conversation = conversations.find(c => c.id === params.get("c"));
-  // ?quote=1 (from the cart) opens the request with that supplier's cart lines filled in.
+  // ?quote=1 opens the request: with one material (?material=, a price-on-request item from the catalog)
+  // or, from the cart, with that supplier's cart lines filled in.
   useEffect(() => { if (params.get("quote") === "1" && conversation) setRequestFor(conversation.supplierId); }, [params.get("quote"), conversation?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [reloadThread, setReloadThread] = useState<() => void>(() => () => {});
   return (
@@ -152,7 +154,8 @@ function Messages() {
         )} />
       {requestFor && (
         <RequestQuoteDialog supplierId={requestFor} materials={materials} projects={projects} defaultAddress={me.address ?? ""}
-          initialRows={params.get("quote") === "1" ? cart.filter(i => i.material.supplierId === requestFor).map(i => ({ materialId: i.material.id, quantity: i.qty })) : undefined}
+          initialRows={params.get("material") ? [{ materialId: params.get("material")!, quantity: 1 }]
+            : params.get("quote") === "1" ? cart.filter(i => i.material.supplierId === requestFor).map(i => ({ materialId: i.material.id, quantity: i.qty })) : undefined}
           onClose={() => { setRequestFor(null); if (params.get("quote")) setParams({ c: params.get("c") ?? "" }, { replace: true }); }}
           onSubmit={async input => {
             await requestQuote(input);

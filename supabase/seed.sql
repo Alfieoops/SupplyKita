@@ -210,7 +210,7 @@ on conflict (material_id) do update set supplier_id = excluded.supplier_id, name
   image_path = excluded.image_path, is_active = true;
 insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
-values (3, '00000000-0000-0000-0000-000000000001', 'Red Clay Bricks', 'Bricks', 0.55, 12000, 'pcs',
+values (3, '00000000-0000-0000-0000-000000000001', 'Red Clay Bricks', 'Bricks', null, 12000, 'pcs',
   'Standard clay bricks 215x102x65mm', 'Class B', '~2.7kg/pc', 2000, 'Kota Kinabalu', 'https://images.unsplash.com/photo-1520758594221-872948699332?w=400&h=220&fit=crop&auto=format')
 on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
   unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,

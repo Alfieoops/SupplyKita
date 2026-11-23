@@ -8,7 +8,8 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export interface MaterialInput {
-  name: string; category: string; price: number; qty: number; unit: string; minStock: number;
+  name: string; category: string; price: number | null; qty: number;  // null price = "Price on request"
+  unit: string; minStock: number;
   district?: string; description?: string; grade?: string; weight?: string; imagePath?: string; isActive?: boolean;
 }
 

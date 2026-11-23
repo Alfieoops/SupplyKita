@@ -96,6 +96,7 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePass
             <div className="mt-1"><SSMBadge status={user.ssmStatus} /></div>
           </div>
         </div>
+        <p className="text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2 mb-4">Only your company name is needed. Everything else is optional, and only contractors in your network can see it.</p>
         <div className="space-y-4">
           {[["name", "Full Name"], ["company", "Company Name"], ["phone", "Phone Number"], ["category", "Business Category"]].map(([k, lbl]) => (
             <div key={k}>
@@ -131,7 +132,7 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePass
       </div>
 
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-        <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2"><MapPin size={16} className="text-[#2C3E50]" />Location</h3>
+        <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2"><MapPin size={16} className="text-[#2C3E50]" />Location <span className="text-xs font-normal text-gray-400">(optional: used to show contractors how far you are)</span></h3>
         <LocationPicker value={location} onChange={p => {
           setLocation({ lat: p.lat, lng: p.lng });
           if (p.address && !form.address) upd("address", p.address);

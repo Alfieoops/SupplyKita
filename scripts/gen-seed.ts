@@ -63,7 +63,7 @@ for (const m of INITIAL_MATERIALS) {
   if (!supplierId) throw new Error(`No seeded supplier for material ${m.name} (${m.supplier})`);
   out.push(`insert into public.materials (material_id, supplier_id, name, category, unit_price, stock_level, uom,
   description, grade, weight, min_stock, district, image_path)
-values (${Number(m.id)}, ${q(supplierId)}, ${q(m.name)}, ${q(m.category)}, ${m.price}, ${m.qty}, ${q(m.unit)},
+values (${Number(m.id)}, ${q(supplierId)}, ${q(m.name)}, ${q(m.category)}, ${m.price ?? "null"}, ${m.qty}, ${q(m.unit)},
   ${q(m.description)}, ${q(m.grade)}, ${q(m.weight)}, ${m.minStock ?? 0}, ${q(m.district)}, ${q(m.image)})
 on conflict (material_id) do update set supplier_id = excluded.supplier_id, name = excluded.name, category = excluded.category,
   unit_price = excluded.unit_price, stock_level = excluded.stock_level, uom = excluded.uom, description = excluded.description,

@@ -43,7 +43,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
   const supplierBreakdown = Array.from(cart.reduce((groups, item) => {
     const material = current(item.material);
     const g = groups.get(material.supplier) ?? { items: 0, fee: material.supplierDeliveryFee ?? 0, supplierId: material.supplierId };
-    groups.set(material.supplier, { ...g, items: g.items + material.price * item.qty });
+    groups.set(material.supplier, { ...g, items: g.items + (material.price ?? 0) * item.qty });
     return groups;
   }, new Map<string, { items: number; fee: number; supplierId?: string }>()).entries());
   const subtotal = supplierBreakdown.reduce((s, [, g]) => s + g.items, 0);
@@ -107,7 +107,8 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-gray-900 truncate">{material.name}</p>
-                <p className="text-xs text-gray-400">{fmt(material.price)} / {material.unit} · {material.qty.toLocaleString()} available</p>
+                <p className="text-xs text-gray-400">{material.price != null ? fmt(material.price) : "Price on request"} / {material.unit} · {material.qty.toLocaleString()} available</p>
+                {material.price == null && <p className="text-xs text-red-600 font-semibold mt-1">Now price on request: remove it and request a quote</p>}
                 {exceedsStock && <p className="text-xs text-red-600 font-semibold mt-1">Reduce quantity to available stock</p>}
               </div>
               <div className="flex items-center gap-2">
@@ -115,7 +116,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
                 <span className="w-8 text-center text-sm font-bold">{c.qty}</span>
                 <button onClick={() => updateQty(material.id, c.qty + 1)} disabled={c.qty >= material.qty} className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-50 font-bold disabled:opacity-40 disabled:cursor-not-allowed">+</button>
               </div>
-              <span className="w-24 text-right text-sm font-bold text-gray-900">{fmt(material.price * c.qty)}</span>
+              <span className="w-24 text-right text-sm font-bold text-gray-900">{material.price != null ? fmt(material.price * c.qty) : "—"}</span>
               <button onClick={() => setCart(cart.filter(ci => ci.material.id !== material.id))} className="text-gray-300 hover:text-red-500 transition-colors"><X size={15} /></button>
                 </>;
               })()}

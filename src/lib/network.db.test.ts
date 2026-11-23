@@ -98,3 +98,51 @@ describe("supplier network", () => {
     expect((await outsider.client.from("supplier_links").select("link_id").eq("contractor_id", C.userId)).data).toEqual([]);
   });
 });
+
+// V2 Stage 2: SSM is an optional badge and prices are optional.
+describe("suppliers share only what they choose", () => {
+  it("an unverified supplier can trade with a linked contractor, without a Verified badge", async () => {
+    const U = await signUpFresh("supplier");
+    const K = await signUpFresh("contractor");
+    const m = await addMaterial(U, { stock: 10 });
+    await connect(K, U);
+    const { data: dir } = await K.client.from("supplier_directory").select("ssm_verified, ssm_number").eq("supplier_id", U.userId).single();
+    expect(dir).toMatchObject({ ssm_verified: false, ssm_number: null });
+    const { error } = await K.client.rpc("place_order", {
+      p_project_id: await defaultProject(K), p_delivery_address: "Site office", p_payment_method: "Credit Terms (30 days)",
+      p_po_number: "UNV", p_items: [{ material_id: m, quantity: 1 }] as unknown as Json,
+    });
+    expect(error).toBeNull();
+  });
+
+  it("a price-on-request material can't go through checkout but can be quoted and bought", async () => {
+    const { data, error } = await S.client.from("materials").insert({
+      supplier_id: S.userId, name: `On request ${Date.now()}`, category: "Wood", unit_price: null, stock_level: 20, min_stock: 0, uom: "sheet",
+    }).select("material_id").single();
+    expect(error).toBeNull();
+    const id = data!.material_id;
+    const { data: seen } = await C.client.from("materials").select("unit_price").eq("material_id", id).single();
+    expect(seen!.unit_price).toBeNull();
+
+    const checkout = await C.client.rpc("place_order", {
+      p_project_id: await defaultProject(C), p_delivery_address: "Site office", p_payment_method: "Credit Terms (30 days)",
+      p_po_number: "POR", p_items: [{ material_id: id, quantity: 1 }] as unknown as Json,
+    });
+    expect(checkout.error?.message).toMatch(/price on request/);
+
+    const { data: q, error: qe } = await C.client.rpc("request_quote", {
+      p_supplier_id: S.userId, p_project_id: await defaultProject(C), p_delivery_address: "Site office",
+      p_payment_method: "Credit Terms (30 days)", p_needed_by: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+      p_items: [{ material_id: id, quantity: 2 }] as unknown as Json,
+    });
+    expect(qe).toBeNull();
+    expect((await S.client.rpc("respond_quote", {
+      p_quote_id: q!, p_items: [{ material_id: id, unit_price: 55 }] as unknown as Json,
+      p_delivery_fee: 0, p_lead_time_days: 2, p_valid_until: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10),
+    })).error).toBeNull();
+    const { data: orderId, error: ae } = await C.client.rpc("accept_quote", { p_quote_id: q! });
+    expect(ae).toBeNull();
+    const { data: order } = await C.client.from("orders").select("total_amount").eq("order_id", orderId as number).single();
+    expect(Number(order!.total_amount)).toBe(110);
+  });
+});

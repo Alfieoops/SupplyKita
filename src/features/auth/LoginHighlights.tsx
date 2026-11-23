@@ -3,7 +3,7 @@ import { MessageSquare, ShieldCheck, Truck } from "lucide-react";
 // What SupplyKita does, for the login page. Shown instead of live platform numbers, which look
 // thin while the platform is new (lecturer feedback).
 const HIGHLIGHTS = [
-  { icon: ShieldCheck, title: "SSM-verified suppliers only", text: "Every supplier's business registration is checked before they can sell." },
+  { icon: ShieldCheck, title: "Your own supplier network", text: "Invite the suppliers you already trust. Only they see your requests, and SSM-verified ones carry a badge." },
   { icon: MessageSquare, title: "Negotiate prices in chat", text: "Request a quote, counter-offer and agree a price, all in one thread." },
   { icon: Truck, title: "Track every order live", text: "From accepted to delivered, with driver details and digital invoices." },
 ];

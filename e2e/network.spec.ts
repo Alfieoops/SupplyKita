@@ -39,3 +39,16 @@ test("supplier accepts a connection request", async ({ page }) => {
   await expect(request).toHaveCount(0);
   await expect(page.getByText("Sinar Jaya Builders")).toBeVisible();
 });
+
+// V2 Stage 2: a price-on-request material opens a quote request instead of the cart.
+test("price on request: the catalog offers a quote instead of the cart", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Contractor", exact: true }).click();
+  await page.getByRole("button", { name: "Browse Catalog" }).click();
+  const card = page.getByTestId("material-card").filter({ hasText: "Red Clay Bricks" });
+  await expect(card.getByText("Price on request")).toBeVisible();
+  await expect(card.getByRole("button", { name: /Add to Cart/ })).toHaveCount(0);
+  await card.getByRole("button", { name: "Request quote" }).click();
+  await expect(page.getByRole("dialog", { name: "Request a quote" })).toBeVisible();
+  await expect(page).toHaveURL(/material=3/);
+});

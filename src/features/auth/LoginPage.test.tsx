@@ -31,7 +31,7 @@ describe("LoginPage", () => {
 
   it("sells what SupplyKita does instead of showing early-stage numbers", () => {
     render(<LoginPage onLogin={vi.fn(async () => null)} onSignup={vi.fn()} />);
-    for (const title of ["SSM-verified suppliers only", "Negotiate prices in chat", "Track every order live"]) {
+    for (const title of ["Your own supplier network", "Negotiate prices in chat", "Track every order live"]) {
       expect(screen.getByText(title)).toBeTruthy();
     }
     expect(screen.queryByText("Verified Suppliers")).toBeNull();
