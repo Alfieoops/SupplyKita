@@ -1,3 +1,4 @@
+import { setMilestone } from "./projects";
 import type { Order, PaymentMethod } from "@/types/domain";
 import { supabase } from "@/lib/supabase";
 import { ApiError, check } from "./errors";
@@ -25,6 +26,7 @@ export async function listOrders(): Promise<Order[]> {
 export interface PlaceOrderInput {
   projectId: string; deliveryAddress: string; paymentMethod: PaymentMethod; poNumber: string;
   items: { materialId: string; qty: number }[];
+  milestoneId?: string;  // V2: tag the new orders to a milestone of the project
 }
 
 // Only ids and quantities are sent; the database sets prices, fees and party details.
@@ -33,7 +35,10 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string[]> {
     p_project_id: Number(input.projectId), p_delivery_address: input.deliveryAddress, p_payment_method: input.paymentMethod,
     p_po_number: input.poNumber, p_items: input.items.map(i => ({ material_id: Number(i.materialId), quantity: i.qty })),
   }, "Placing the order") as { order_ids: number[] }[];
-  return (data?.[0]?.order_ids ?? []).map(id => `ORD-${id}`);
+  const ids = (data?.[0]?.order_ids ?? []).map(id => `ORD-${id}`);
+  // The orders exist now; a failed tag is not a failed order, so it can't make the contractor order twice.
+  if (input.milestoneId) await setMilestone(input.milestoneId, ids).catch(() => {});
+  return ids;
 }
 
 export const acceptOrder = (id: string) => rpc("accept_order", { p_order_id: orderNumber(id) }, "Accepting the order").then(() => {});

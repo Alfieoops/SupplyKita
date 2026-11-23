@@ -17,6 +17,8 @@ export function RequestQuoteDialog({ supplierId, materials, projects, defaultAdd
   const [rows, setRows] = useState<Row[]>(initialRows?.map(r => ({ materialId: r.materialId, quantity: String(r.quantity), targetPrice: "" }))
     ?? [{ materialId: "", quantity: "", targetPrice: "" }]);
   const [projectId, setProjectId] = useState((projects.find(p => p.isDefault) ?? projects[0])?.id ?? "");
+  const [milestoneId, setMilestoneId] = useState("");
+  const milestones = (projects.find(p => p.id === projectId)?.milestones ?? []).filter(m => !m.doneAt);
   const [neededBy, setNeededBy] = useState("");
   const [address, setAddress] = useState(defaultAddress);
   const [method, setMethod] = useState<PaymentMethod>("Credit Terms (30 days)");
@@ -37,7 +39,7 @@ export function RequestQuoteDialog({ supplierId, materials, projects, defaultAdd
     if (neededBy && neededBy < malaysiaToday()) { setError("Needed by can't be in the past."); return; }
     if (!projectId || !address.trim()) { setError("Choose a project folder and a delivery address."); return; }
     setBusy(true); setError("");
-    try { await onSubmit({ supplierId, projectId, deliveryAddress: address.trim(), paymentMethod: method, neededBy: neededBy || undefined, items, note }); }
+    try { await onSubmit({ supplierId, projectId, deliveryAddress: address.trim(), paymentMethod: method, neededBy: neededBy || undefined, items, note, milestoneId: milestoneId || undefined }); }
     catch (e) { setError(e instanceof Error ? e.message : "The request could not be sent."); setBusy(false); }
   }
 
@@ -64,12 +66,20 @@ export function RequestQuoteDialog({ supplierId, materials, projects, defaultAdd
           <button onClick={() => setRows(rs => [...rs, { materialId: "", quantity: "", targetPrice: "" }])} className="text-xs font-bold text-[#2C3E50] flex items-center gap-1"><Plus size={12} />Add material</button>
           <div className="grid grid-cols-2 gap-2">
             <label className="text-xs font-semibold text-gray-600">Project folder
-              <select aria-label="Project folder" value={projectId} onChange={e => setProjectId(e.target.value)} className={input}>
+              <select aria-label="Project folder" value={projectId} onChange={e => { setProjectId(e.target.value); setMilestoneId(""); }} className={input}>
                 {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </label>
             <label className="text-xs font-semibold text-gray-600">Needed by<input aria-label="Needed by" type="date" min={malaysiaToday()} value={neededBy} onChange={e => setNeededBy(e.target.value)} className={input} /></label>
           </div>
+          {milestones.length > 0 && (
+            <label className="block text-xs font-semibold text-gray-600">Milestone (optional)
+              <select aria-label="Milestone" value={milestoneId} onChange={e => { setMilestoneId(e.target.value); const due = milestones.find(m => m.id === e.target.value)?.dueDate; if (due && !neededBy && due >= malaysiaToday()) setNeededBy(due); }} className={input}>
+                <option value="">None</option>
+                {milestones.map(m => <option key={m.id} value={m.id}>{m.name}{m.dueDate ? ` (due ${m.dueDate})` : ""}</option>)}
+              </select>
+            </label>
+          )}
           <label className="block text-xs font-semibold text-gray-600">Delivery address<input aria-label="Delivery address" maxLength={500} value={address} onChange={e => setAddress(e.target.value)} className={input} /></label>
           <label className="block text-xs font-semibold text-gray-600">Payment method
             <select aria-label="Payment method" value={method} onChange={e => setMethod(e.target.value as PaymentMethod)} className={input}>

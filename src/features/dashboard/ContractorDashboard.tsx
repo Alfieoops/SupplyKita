@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Package, FileText, X, Truck, Building2, MapPin, TrendingUp, Folder, FolderPlus } from "lucide-react";
+import { Package, FileText, X, Truck, Building2, MapPin, TrendingUp, Folder, FolderPlus, CalendarDays, AlertTriangle } from "lucide-react";
+import { ProjectTimeline, type TimelineActions } from "@/features/projects/ProjectTimeline";
+import { completionLabel, milestoneProgress, milestoneWarning } from "@/features/projects/timeline";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import type { ProjectInput } from "@/lib/api/projects";
@@ -9,9 +11,11 @@ import { fmt } from "@/lib/format";
 import { OrderStatusBadge } from "@/components/badges";
 import { KPICard } from "@/components/KPICard";
 
-// Contractor dashboard: active orders, total spent, suppliers used, recent orders and project folders.
-export function ContractorDashboard({ orders, user, projects, onCreateProject, setPage }: {
+// Contractor dashboard: active orders, total spent, suppliers used, recent orders and project folders
+// (with their timeline: expected completion, milestone progress and delivery warnings).
+export function ContractorDashboard({ orders, user, projects, onCreateProject, setPage, timeline }: {
   orders: Order[]; user: User; projects: Project[]; onCreateProject: (input: ProjectInput) => Promise<Project>; setPage: (p: string) => void;
+  timeline?: (projectId: string) => TimelineActions;
 }) {
   const myOrders = orders.filter(o => o.contractorId === user.id);
   const myProjects = projects.filter(p => p.contractorId === user.id);
@@ -23,6 +27,7 @@ export function ContractorDashboard({ orders, user, projects, onCreateProject, s
   const [pin, setPin] = useState<{ lat?: number; lng?: number }>({});
   const [projectError, setProjectError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [timelineFor, setTimelineFor] = useState<string | null>(null);
   const STATUS_STEPS: OrderStatus[] = ["Pending", "Processing", "Shipped", "Delivered"];
   const pStatus: Record<ProjectStatus, string> = { "Active": "bg-green-100 text-green-700", "On Hold": "bg-amber-100 text-amber-700", "Completed": "bg-gray-100 text-gray-600" };
   // "Create Project" button: needs a name, location, district and a budget above 0 (map pin optional).
@@ -58,8 +63,11 @@ export function ContractorDashboard({ orders, user, projects, onCreateProject, s
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {myProjects.map(p => {
               const pct = Math.round((p.spent / p.budget) * 100);
+              const due = completionLabel(p);
+              const progress = milestoneProgress(p);
+              const warnings = (p.milestones ?? []).map(m => milestoneWarning(m, myOrders)).filter((w): w is string => !!w);
               return (
-                <div key={p.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 hover:shadow-md transition-shadow">
+                <div key={p.id} data-testid="project-card" className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 hover:shadow-md transition-shadow">
                   <div className="flex items-start justify-between mb-3">
                     <div className="w-9 h-9 rounded-xl bg-[#2C3E50]/10 flex items-center justify-center flex-shrink-0"><Folder size={17} className="text-[#2C3E50]" /></div>
                     <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${pStatus[p.status]}`}>{p.status}</span>
@@ -73,7 +81,17 @@ export function ContractorDashboard({ orders, user, projects, onCreateProject, s
                     </div>
                     <div className="flex justify-between text-xs text-gray-400"><span>{fmt(p.spent)} spent</span><span>{fmt(p.budget)} budget</span></div>
                   </div>
-                  <p className="text-xs text-gray-400 mt-3">{p.ordersCount} orders placed</p>
+                  {progress.total > 0 && (
+                    <div className="mt-3 space-y-1">
+                      <div className="flex justify-between text-xs"><span className="text-gray-500">Milestones</span><span className="font-bold text-gray-700">{progress.done} of {progress.total}</span></div>
+                      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden"><div className="h-full rounded-full bg-[#2C3E50]" style={{ width: `${(progress.done / progress.total) * 100}%` }} /></div>
+                    </div>
+                  )}
+                  {warnings.map(w => <p key={w} className="mt-2 text-xs font-semibold text-amber-700 flex items-start gap-1"><AlertTriangle size={12} className="mt-0.5 flex-shrink-0" />{w}</p>)}
+                  <div className="flex items-center justify-between mt-3">
+                    <p className="text-xs text-gray-400">{p.ordersCount} orders placed{due && <span className={due.overdue ? "text-red-600 font-semibold" : ""}> · {due.text}</span>}</p>
+                    {timeline && <button onClick={() => setTimelineFor(p.id)} className="text-xs font-bold text-[#2C3E50] hover:underline flex items-center gap-1"><CalendarDays size={12} />Timeline</button>}
+                  </div>
                 </div>
               );
             })}
@@ -119,6 +137,10 @@ export function ContractorDashboard({ orders, user, projects, onCreateProject, s
           </button>
         </div>
       </div>
+      {timeline && timelineFor && (() => {
+        const p = myProjects.find(x => x.id === timelineFor);
+        return p ? <ProjectTimeline project={p} orders={myOrders} actions={timeline(p.id)} onClose={() => setTimelineFor(null)} /> : null;
+      })()}
       {showProjectModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">

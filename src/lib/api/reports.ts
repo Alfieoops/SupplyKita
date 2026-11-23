@@ -24,6 +24,7 @@ export interface SupplierReport {
 }
 export interface ContractorReport {
   total_orders: number; total_spend: number; spend_by_project: { project: string; budget: number; spent: number }[];
+  spend_by_milestone: { project: string; milestone: string; due_date: string | null; done: boolean; spent: number }[];  // V2
   spend_by_category: { category: string; value: number }[]; spend_by_month: MonthValue[]; orders_by_status: StatusCount[];
 }
 export interface PublicStats { verified_suppliers: number; delivered_value: number; on_time_rate: number | null }

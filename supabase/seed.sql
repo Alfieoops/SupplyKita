@@ -453,6 +453,30 @@ on conflict (contractor_id, invited_email) do update set supplier_id = excluded.
 insert into public.supplier_links (contractor_id, supplier_id, invited_email, status, responded_at)
 values ('00000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000001', 'supplier@supplykita.com', 'pending', null)
 on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;
+update public.projects set start_date = ((now() at time zone 'Asia/Kuching')::date + -60), end_date = ((now() at time zone 'Asia/Kuching')::date + 200) where project_id = 101;
+update public.projects set start_date = ((now() at time zone 'Asia/Kuching')::date + -90), end_date = ((now() at time zone 'Asia/Kuching')::date + 30) where project_id = 102;
+insert into public.project_milestones (milestone_id, project_id, name, due_date, done_at)
+values (1, 101, 'Site clearing and foundation', ((now() at time zone 'Asia/Kuching')::date + -20), (now() - interval '20 days'))
+on conflict (milestone_id) do update set project_id = excluded.project_id, name = excluded.name, due_date = excluded.due_date, done_at = excluded.done_at;
+insert into public.project_milestones (milestone_id, project_id, name, due_date, done_at)
+values (2, 101, 'Structure: columns and slabs', ((now() at time zone 'Asia/Kuching')::date + 5), null)
+on conflict (milestone_id) do update set project_id = excluded.project_id, name = excluded.name, due_date = excluded.due_date, done_at = excluded.done_at;
+update public.orders set milestone_id = 2 where order_id in (1042);
+insert into public.project_milestones (milestone_id, project_id, name, due_date, done_at)
+values (3, 101, 'Roofing', ((now() at time zone 'Asia/Kuching')::date + 60), null)
+on conflict (milestone_id) do update set project_id = excluded.project_id, name = excluded.name, due_date = excluded.due_date, done_at = excluded.done_at;
+insert into public.project_milestones (milestone_id, project_id, name, due_date, done_at)
+values (4, 101, 'Finishing and handover', ((now() at time zone 'Asia/Kuching')::date + 190), null)
+on conflict (milestone_id) do update set project_id = excluded.project_id, name = excluded.name, due_date = excluded.due_date, done_at = excluded.done_at;
+insert into public.project_milestones (milestone_id, project_id, name, due_date, done_at)
+values (5, 102, 'Ward interior partitions', ((now() at time zone 'Asia/Kuching')::date + -10), (now() - interval '10 days'))
+on conflict (milestone_id) do update set project_id = excluded.project_id, name = excluded.name, due_date = excluded.due_date, done_at = excluded.done_at;
+update public.orders set milestone_id = 5 where order_id in (1033);
+insert into public.project_milestones (milestone_id, project_id, name, due_date, done_at)
+values (6, 102, 'Electrical and plumbing', ((now() at time zone 'Asia/Kuching')::date + 20), null)
+on conflict (milestone_id) do update set project_id = excluded.project_id, name = excluded.name, due_date = excluded.due_date, done_at = excluded.done_at;
+select setval(pg_get_serial_sequence('public.project_milestones', 'milestone_id'), greatest((select max(milestone_id) from public.project_milestones), 999,
+  coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.project_milestones', 'milestone_id'), '.', 2)), 0)));
 select setval(pg_get_serial_sequence('public.materials', 'material_id'), greatest((select max(material_id) from public.materials), 999,
   coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.materials', 'material_id'), '.', 2)), 0)));
 commit;

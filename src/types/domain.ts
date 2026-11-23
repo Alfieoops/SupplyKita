@@ -38,7 +38,7 @@ export interface Order {
   id: string; contractor: string; contractorId: string;
   items: OrderItem[]; total: number; status: OrderStatus; date: string;
   supplierId?: string; supplierName?: string; procurementId?: string;
-  projectId?: string; projectName?: string;
+  projectId?: string; projectName?: string; milestoneId?: string;
   rated?: boolean; invoiceNo?: string; purchaseOrderNo?: string;
   paymentStatus?: PaymentStatus; paymentMethod?: PaymentMethod;
   dueDate?: string; deliveryAddress?: string;
@@ -56,7 +56,12 @@ export interface Project {
   status: ProjectStatus; budget: number; spent: number;
   ordersCount: number; contractorId: string;
   lat?: number; lng?: number; isDefault?: boolean;
+  startDate?: string; endDate?: string;  // V2 timeline: "YYYY-MM-DD", end = expected completion
+  milestones?: Milestone[];  // due-date order
 }
+
+// V2: a stage of a project (e.g. Foundation) with its own due date; orders can be tagged to it.
+export interface Milestone { id: string; projectId: string; name: string; dueDate?: string; doneAt?: string }
 
 export interface Conversation {
   id: string; supplierId: string; contractorId: string; otherParty: string;

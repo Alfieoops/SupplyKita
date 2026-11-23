@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { WeeklyHours } from "@/lib/hours";
 import { listDirectoryHours } from "@/lib/api/hours";
 import { cancelOrder, confirmDelivery, placeOrder, uploadPaymentSlip } from "@/lib/api/orders";
-import { createProject } from "@/lib/api/projects";
+import { addMilestone, createProject, deleteMilestone, updateMilestone, updateProjectDates } from "@/lib/api/projects";
 import { useNavigate, useSearchParams, type RouteObject } from "react-router";
 import { startConversation } from "@/lib/api/messages";
 import { toast } from "sonner";
@@ -33,7 +33,13 @@ import { ContractorSuppliers } from "@/features/network/ContractorSuppliers";
 function Dashboard() {
   const { orders, currentUser, projects, refreshOrders } = useAppState();
   return <ContractorDashboard orders={orders} user={currentUser!} projects={projects} setPage={usePageNav()}
-    onCreateProject={async input => { const p = await createProject(input); await refreshOrders(); return p; }} />;
+    onCreateProject={async input => { const p = await createProject(input); await refreshOrders(); return p; }}
+    timeline={projectId => ({
+      saveDates: async (start, end) => { await updateProjectDates(projectId, start, end); await refreshOrders(); },
+      addMilestone: async (name, due) => { await addMilestone(projectId, name, due); await refreshOrders(); },
+      updateMilestone: async (id, patch) => { await updateMilestone(id, patch); await refreshOrders(); },
+      deleteMilestone: async id => { await deleteMilestone(id); await refreshOrders(); },
+    })} />;
 }
 // Opening hours of listable suppliers, loaded once per page visit.
 function useDirectoryHours() {

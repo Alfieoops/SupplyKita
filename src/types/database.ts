@@ -451,6 +451,7 @@ export type Database = {
           due_date: string | null
           eta: string | null
           invoice_number: string | null
+          milestone_id: number | null
           order_date: string
           order_id: number
           order_status: string
@@ -481,6 +482,7 @@ export type Database = {
           due_date?: string | null
           eta?: string | null
           invoice_number?: string | null
+          milestone_id?: number | null
           order_date?: string
           order_id?: number
           order_status?: string
@@ -511,6 +513,7 @@ export type Database = {
           due_date?: string | null
           eta?: string | null
           invoice_number?: string | null
+          milestone_id?: number | null
           order_date?: string
           order_id?: number
           order_status?: string
@@ -535,6 +538,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "contractors"
             referencedColumns: ["contractor_id"]
+          },
+          {
+            foreignKeyName: "orders_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "project_milestones"
+            referencedColumns: ["milestone_id"]
           },
           {
             foreignKeyName: "orders_procurement_id_fkey"
@@ -666,6 +676,41 @@ export type Database = {
           },
         ]
       }
+      project_milestones: {
+        Row: {
+          created_at: string
+          done_at: string | null
+          due_date: string | null
+          milestone_id: number
+          name: string
+          project_id: number
+        }
+        Insert: {
+          created_at?: string
+          done_at?: string | null
+          due_date?: string | null
+          milestone_id?: number
+          name: string
+          project_id: number
+        }
+        Update: {
+          created_at?: string
+          done_at?: string | null
+          due_date?: string | null
+          milestone_id?: number
+          name?: string
+          project_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_milestones_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["project_id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           budget: number
@@ -776,6 +821,7 @@ export type Database = {
           conversation_id: number
           created_at: string
           delivery_address: string
+          milestone_id: number | null
           needed_by: string | null
           order_id: number | null
           payment_method: string
@@ -790,6 +836,7 @@ export type Database = {
           conversation_id: number
           created_at?: string
           delivery_address: string
+          milestone_id?: number | null
           needed_by?: string | null
           order_id?: number | null
           payment_method: string
@@ -804,6 +851,7 @@ export type Database = {
           conversation_id?: number
           created_at?: string
           delivery_address?: string
+          milestone_id?: number | null
           needed_by?: string | null
           order_id?: number | null
           payment_method?: string
@@ -827,6 +875,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "conversations"
             referencedColumns: ["conversation_id"]
+          },
+          {
+            foreignKeyName: "quotes_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "project_milestones"
+            referencedColumns: ["milestone_id"]
           },
           {
             foreignKeyName: "quotes_order_id_fkey"
@@ -1231,6 +1286,7 @@ export type Database = {
           due_date: string | null
           eta: string | null
           invoice_number: string | null
+          milestone_id: number | null
           order_date: string
           order_id: number
           order_status: string
@@ -1383,6 +1439,14 @@ export type Database = {
           p_order_id?: number
         }
         Returns: number
+      }
+      set_milestone: {
+        Args: {
+          p_milestone_id: number
+          p_order_ids?: number[]
+          p_quote_id?: number
+        }
+        Returns: undefined
       }
       ship_order: {
         Args: {

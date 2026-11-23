@@ -20,6 +20,8 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
   // Project folders the contractor can order under (finished projects are hidden); the default folder is preselected.
   const myProjects = projects.filter(p => p.contractorId === user.id && p.status !== "Completed");
   const [selProject, setSelProject] = useState(() => (myProjects.find(p => p.isDefault) ?? myProjects[0])?.id ?? "");
+  const [milestoneId, setMilestoneId] = useState("");  // optional; reset when the project changes
+  const milestones = (myProjects.find(p => p.id === selProject)?.milestones ?? []).filter(m => !m.doneAt);
   const [newProject, setNewProject] = useState({ name: "", location: "", district: "Kota Kinabalu", budget: "" });
   const [newPin, setNewPin] = useState<{ lat?: number; lng?: number }>({});
   const [showNew, setShowNew] = useState(false);
@@ -72,7 +74,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
         setShowNew(false);
       }
       await onPlaceOrder({ projectId, deliveryAddress: deliveryAddress.trim(), paymentMethod, poNumber: purchaseOrderNo.trim(),
-        items: cart.map(c => ({ materialId: c.material.id, qty: c.qty })) });
+        items: cart.map(c => ({ materialId: c.material.id, qty: c.qty })), milestoneId: showNew ? undefined : milestoneId || undefined });
       setCart([]);
       setPage("c-orders");
     } catch (e) {
@@ -134,9 +136,15 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
         <div className="flex items-center gap-2 mb-3"><Folder size={16} className="text-amber-600" /><h4 className="font-bold text-amber-900 text-sm">Link to Project Folder</h4><span className="text-xs text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full font-semibold">Required</span></div>
         <p className="text-xs text-amber-700 mb-3">Assign this order to a project for cost accounting purposes.</p>
         {!showNew && (
-          <select id="cart-project" aria-label="Project folder" value={selProject} onChange={e => setSelProject(e.target.value)} className="w-full px-3 py-2 border border-amber-200 rounded-xl text-sm focus:outline-none bg-white mb-2">
+          <select id="cart-project" aria-label="Project folder" value={selProject} onChange={e => { setSelProject(e.target.value); setMilestoneId(""); }} className="w-full px-3 py-2 border border-amber-200 rounded-xl text-sm focus:outline-none bg-white mb-2">
             <option value="">Select a project...</option>
             {myProjects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        )}
+        {!showNew && milestones.length > 0 && (
+          <select aria-label="Milestone" value={milestoneId} onChange={e => setMilestoneId(e.target.value)} className="w-full px-3 py-2 border border-amber-200 rounded-xl text-sm focus:outline-none bg-white mb-2">
+            <option value="">No milestone (optional)</option>
+            {milestones.map(m => <option key={m.id} value={m.id}>For milestone: {m.name}</option>)}
           </select>
         )}
         {showNew && (
