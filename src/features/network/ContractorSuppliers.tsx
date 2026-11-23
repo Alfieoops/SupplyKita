@@ -61,7 +61,7 @@ export function ContractorSuppliers({ links, materials, actions }: { links: Supp
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">
           <span>Supplier not on SupplyKita yet? Send them this link; they'll be asked to connect once they sign up with the same email:</span>
           <span className="font-mono text-gray-700">{signupLink}</span>
-          <button type="button" onClick={copySignup} className="inline-flex items-center gap-1 font-bold text-[#2C3E50] hover:underline"><Copy size={12} />Copy link</button>
+          <button type="button" onClick={copySignup} className="inline-flex items-center gap-1 text-xs font-bold text-[#2C3E50] hover:underline"><Copy size={12} />Copy link</button>
         </div>
       </form>
 
