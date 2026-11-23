@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { signInAs, signUpFresh } from "@/test/dbClients";
-import { addMaterial, placeOrder, verifiedSupplier, type Client, type Party } from "@/test/orderFixtures";
+import { addMaterial, connect, placeOrder, verifiedSupplier, type Client, type Party } from "@/test/orderFixtures";
 
 let admin: Client, S: Party, C: Party, O: Party, conv: number;
 const notes = async (p: Party, type: string) =>
@@ -11,6 +11,7 @@ beforeAll(async () => {
   S = await verifiedSupplier(admin);
   C = await signUpFresh("contractor");
   O = await signUpFresh("contractor");
+  await connect(C, S); await connect(O, S);
 });
 
 describe("messaging", () => {
@@ -74,6 +75,7 @@ describe("messaging", () => {
 
   it("placing an order opens the conversation and posts order events", async () => {
     const S2 = await verifiedSupplier(admin);
+    await connect(C, S2);
     const mat = await addMaterial(S2);
     const id = await placeOrder(C, [{ material_id: mat, quantity: 1 }]);
     await S2.client.rpc("accept_order", { p_order_id: id });

@@ -2,11 +2,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/types/database";
 import { signInAs, signUpFresh } from "@/test/dbClients";
+import { connect } from "@/test/orderFixtures";
 
 // Tests run in order and share these accounts: two freshly verified suppliers (A, B)
 // each selling one material (stock 10, RM 20, delivery fee RM 15), and one contractor.
 type Client = SupabaseClient<Database>;
-type Party = { client: Client; userId: string };
+type Party = { client: Client; userId: string; email?: string };
 let A: Party, B: Party, C: Party, admin: Client;
 let matA: number, matB: number, projectId: number;
 
@@ -45,6 +46,7 @@ beforeAll(async () => {
   A = await verifiedSupplier();
   B = await verifiedSupplier();
   C = await signUpFresh("contractor");
+  await connect(C, A); await connect(C, B);
   matA = await addMaterial(A);
   matB = await addMaterial(B);
   projectId = (await C.client.from("projects").select("project_id").single()).data!.project_id;

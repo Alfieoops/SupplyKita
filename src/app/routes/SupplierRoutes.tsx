@@ -1,3 +1,5 @@
+import { removeLink, respondToLink } from "@/lib/api/network";
+import { SupplierContractors } from "@/features/network/SupplierContractors";
 import { useEffect, useState } from "react";
 import { useSearchParams, type RouteObject } from "react-router";
 import type { WeeklyHours } from "@/lib/hours";
@@ -103,10 +105,19 @@ function Messages() {
     )} />;
 }
 
+// /supplier/contractors: connection requests and connected contractors.
+function Contractors() {
+  const { links, refreshLinks } = useAppState();
+  return <SupplierContractors links={links}
+    onRespond={async (id, accept) => { await respondToLink(id, accept); await refreshLinks(); }}
+    onRemove={async id => { await removeLink(id); await refreshLinks(); }} />;
+}
+
 export const supplierRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
   { path: "inventory", element: <Inventory /> },
   { path: "fulfillment", element: <Fulfillment /> },
+  { path: "contractors", element: <Contractors /> },
   { path: "invoices", element: <Invoices /> },
   { path: "reports", element: <Reports /> },
   { path: "messages", element: <Messages /> },

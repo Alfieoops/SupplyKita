@@ -441,6 +441,18 @@ select setval(pg_get_serial_sequence('public.procurements', 'procurement_id'), g
   coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.procurements', 'procurement_id'), '.', 2)), 0)));
 select setval(pg_get_serial_sequence('public.orders', 'order_id'), greatest((select max(order_id) from public.orders), 999,
   coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.orders', 'order_id'), '.', 2)), 0)));
+insert into public.supplier_links (contractor_id, supplier_id, invited_email, status, responded_at)
+values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'supplier@supplykita.com', 'accepted', now())
+on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;
+insert into public.supplier_links (contractor_id, supplier_id, invited_email, status, responded_at)
+values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000007', 'supplier5@supplykita.com', 'accepted', now())
+on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;
+insert into public.supplier_links (contractor_id, supplier_id, invited_email, status, responded_at)
+values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000004', 'supplier2@supplykita.com', 'pending', null)
+on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;
+insert into public.supplier_links (contractor_id, supplier_id, invited_email, status, responded_at)
+values ('00000000-0000-0000-0000-000000000008', '00000000-0000-0000-0000-000000000001', 'supplier@supplykita.com', 'pending', null)
+on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;
 select setval(pg_get_serial_sequence('public.materials', 'material_id'), greatest((select max(material_id) from public.materials), 999,
   coalesce((select last_value from pg_sequences where schemaname = 'public' and sequencename = split_part(pg_get_serial_sequence('public.materials', 'material_id'), '.', 2)), 0)));
 commit;

@@ -145,6 +145,21 @@ for (const [table, column] of [["projects", "project_id"], ["procurements", "pro
   out.push(keepCounterAhead(table, column));
 }
 
+// V2 supplier network: the demo contractor works with Borneo Building Supplies and Premier Timber,
+// and is waiting on Sabah Cement; Sinar Jaya has asked Borneo Building Supplies to connect.
+const LINKS: [contractor: string, supplier: string, status: string][] = [
+  ["00000000-0000-0000-0000-000000000002", "00000000-0000-0000-0000-000000000001", "accepted"],
+  ["00000000-0000-0000-0000-000000000002", "00000000-0000-0000-0000-000000000007", "accepted"],
+  ["00000000-0000-0000-0000-000000000002", "00000000-0000-0000-0000-000000000004", "pending"],
+  ["00000000-0000-0000-0000-000000000008", "00000000-0000-0000-0000-000000000001", "pending"],
+];
+for (const [contractor, supplier, status] of LINKS) {
+  const email = userById.get(supplier)!.email.toLowerCase();
+  out.push(`insert into public.supplier_links (contractor_id, supplier_id, invited_email, status, responded_at)
+values (${q(contractor)}, ${q(supplier)}, ${q(email)}, ${q(status)}, ${status === "accepted" ? "now()" : "null"})
+on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;`);
+}
+
 // Ids below 1000 are reserved for the seed; everything else starts at 1000.
 out.push(keepCounterAhead("materials", "material_id"));
 out.push("commit;", "");

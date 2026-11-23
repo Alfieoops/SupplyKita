@@ -956,6 +956,58 @@ export type Database = {
           },
         ]
       }
+      supplier_links: {
+        Row: {
+          contractor_id: string
+          created_at: string
+          invited_email: string
+          link_id: number
+          responded_at: string | null
+          status: string
+          supplier_id: string | null
+        }
+        Insert: {
+          contractor_id: string
+          created_at?: string
+          invited_email: string
+          link_id?: number
+          responded_at?: string | null
+          status?: string
+          supplier_id?: string | null
+        }
+        Update: {
+          contractor_id?: string
+          created_at?: string
+          invited_email?: string
+          link_id?: number
+          responded_at?: string | null
+          status?: string
+          supplier_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_links_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["contractor_id"]
+          },
+          {
+            foreignKeyName: "supplier_links_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_directory"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "supplier_links_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["supplier_id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           avg_rating: number | null
@@ -1123,6 +1175,7 @@ export type Database = {
         Args: { p_from: string; p_to: string; p_ts: string }
         Returns: boolean
       }
+      invite_supplier: { Args: { p_email: string }; Returns: number }
       is_active_user: { Args: never; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
       is_conversation_party: {
@@ -1146,6 +1199,20 @@ export type Database = {
           supplier_company: string
           supplier_id: string
           unread: number
+        }[]
+      }
+      list_supplier_links: {
+        Args: never
+        Returns: {
+          contractor_company: string
+          contractor_id: string
+          created_at: string
+          invited_email: string
+          link_id: number
+          responded_at: string
+          status: string
+          supplier_company: string
+          supplier_id: string
         }[]
       }
       lock_order_for: {
@@ -1209,6 +1276,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      notify_link_request: {
+        Args: { p_link: Database["public"]["Tables"]["supplier_links"]["Row"] }
+        Returns: undefined
+      }
       on_time_rate: { Args: { p_order_ids: number[] }; Returns: number }
       place_order: {
         Args: {
@@ -1257,6 +1328,7 @@ export type Database = {
         Returns: undefined
       }
       record_payment: { Args: { p_order_id: number }; Returns: undefined }
+      remove_supplier_link: { Args: { p_link_id: number }; Returns: undefined }
       report_admin: { Args: { p_from?: string; p_to?: string }; Returns: Json }
       report_contractor: {
         Args: { p_from?: string; p_to?: string }
@@ -1287,6 +1359,10 @@ export type Database = {
           p_quote_id: number
           p_valid_until: string
         }
+        Returns: undefined
+      }
+      respond_supplier_link: {
+        Args: { p_accept: boolean; p_link_id: number }
         Returns: undefined
       }
       review_payment: {

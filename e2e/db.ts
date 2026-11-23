@@ -33,3 +33,12 @@ export async function signUpTestUser(role: "supplier" | "contractor"): Promise<{
   if (error) throw error;
   return { email, password };
 }
+
+// V2 supplier network: links a contractor to a demo supplier (invite, then the supplier accepts).
+export async function connectToSupplier(contractorEmail: string, contractorPassword: string, supplierEmail = "supplier@supplykita.com") {
+  const contractor = await asUser(contractorEmail, contractorPassword);
+  const { data: linkId, error } = await contractor.rpc("invite_supplier", { p_email: supplierEmail });
+  if (error) throw error;
+  const accepted = await (await asUser(supplierEmail)).rpc("respond_supplier_link", { p_link_id: linkId!, p_accept: true });
+  if (accepted.error) throw accepted.error;
+}

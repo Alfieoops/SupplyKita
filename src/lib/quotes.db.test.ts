@@ -2,7 +2,7 @@ import { execSync } from "node:child_process";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Json } from "@/types/database";
 import { signInAs, signUpFresh } from "@/test/dbClients";
-import { addMaterial, defaultProject, verifiedSupplier, type Client, type Party } from "@/test/orderFixtures";
+import { addMaterial, connect, defaultProject, verifiedSupplier, type Client, type Party } from "@/test/orderFixtures";
 
 let admin: Client, S: Party, C: Party, O: Party, mat: number, project: number;
 const inDays = (n: number) => new Date(Date.now() + n * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Kuching" });
@@ -27,6 +27,7 @@ beforeAll(async () => {
   S = await verifiedSupplier(admin);
   C = await signUpFresh("contractor");
   O = await signUpFresh("contractor");
+  await connect(C, S); await connect(O, S);
   mat = await addMaterial(S, { stock: 100, price: 20 });
   project = await defaultProject(C);
 });

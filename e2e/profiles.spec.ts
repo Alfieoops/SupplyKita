@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signUpTestUser } from "./db";
+import { connectToSupplier, signUpTestUser } from "./db";
 
 async function signInWith(page: Page, email: string, password: string) {
   await page.goto("/login");
@@ -10,6 +10,7 @@ async function signInWith(page: Page, email: string, password: string) {
 
 test("a contractor's office address becomes the delivery address at checkout", async ({ page }) => {
   const { email, password } = await signUpTestUser("contractor");
+  await connectToSupplier(email, password);
   await signInWith(page, email, password);
   await expect(page).toHaveURL("/contractor");
   await page.locator("aside nav button", { hasText: "Profile" }).click();

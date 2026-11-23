@@ -12,12 +12,12 @@ import { StockBadge, DistrictBadge } from "@/components/badges";
 
 type SortBy = "Relevance" | "Nearest" | "Price low to high";
 
-// Browse Catalog page (contractor). Shows verified suppliers' materials with search, filters (category,
-// supplier, district, availability, max price), sorting, distance from the chosen project and open-now status.
-export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage, projects, hours, userId, initialSearch = "", onMessageSupplier }: {
+// Browse Catalog page (contractor). Shows materials from the suppliers in the contractor's network, with search,
+// filters (category, supplier, district, availability, max price), sorting, distance from the chosen project and open-now status.
+export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage, projects, hours, userId, initialSearch = "", initialSupplier = "All", onMessageSupplier }: {
   materials: Material[]; cart: CartItem[]; setCart: (c: CartItem[]) => void;
   compareList: string[]; setCompareList: (l: string[]) => void; setPage: (p: string) => void;
-  projects: Project[]; hours: Map<string, WeeklyHours>; userId: string; initialSearch?: string;
+  projects: Project[]; hours: Map<string, WeeklyHours>; userId: string; initialSearch?: string; initialSupplier?: string;
   onMessageSupplier?: (supplierId: string) => Promise<void>;
 }) {
   // Which project site distances are measured from (see useDistanceFrom).
@@ -27,7 +27,8 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
   const [search, setSearch] = useState(initialSearch);
   useEffect(() => setSearch(initialSearch), [initialSearch]);
   const [catFilter, setCatFilter] = useState("All");
-  const [supFilter, setSupFilter] = useState("All");
+  const [supFilter, setSupFilter] = useState(initialSupplier);
+  useEffect(() => setSupFilter(initialSupplier), [initialSupplier]);
   const [distFilter, setDistFilter] = useState("All");
   const [availOnly, setAvailOnly] = useState(false);
   const [maxPrice, setMaxPrice] = useState(300);
@@ -161,7 +162,15 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
               </div>
             );
           })}
-          {filtered.length === 0 && (
+          {materials.length === 0 && (
+            <div className="col-span-3 text-center py-16 text-gray-400">
+              <Building2 size={40} className="mx-auto mb-3 opacity-40" />
+              <p className="text-sm font-semibold text-gray-600">Your catalog is empty</p>
+              <p className="text-sm mt-1">It shows materials from the suppliers in your network. Invite the suppliers you work with to get started.</p>
+              <button onClick={() => setPage("c-suppliers")} className="mt-4 px-4 py-2 bg-[#2C3E50] text-white text-xs font-bold rounded-lg">Invite a supplier</button>
+            </div>
+          )}
+          {materials.length > 0 && filtered.length === 0 && (
             <div className="col-span-3 text-center py-16 text-gray-400">
               <Package size={40} className="mx-auto mb-3 opacity-40" /><p className="text-sm">No materials match your filters</p>
               <button onClick={() => { setSearch(""); setCatFilter("All"); setDistFilter("All"); setSupFilter("All"); setAvailOnly(false); setMaxPrice(300); }} className="mt-3 text-xs text-[#2C3E50] font-bold hover:underline">Clear all filters</button>

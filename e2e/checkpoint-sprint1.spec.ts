@@ -16,13 +16,14 @@ test("new supplier is approved and their stock reaches the catalogue", async ({ 
   const stamp = Date.now();
   const company = `Checkpoint Supplies ${stamp}`;
   const material = `Checkpoint Sand ${stamp}`;
+  const email = `checkpoint-${stamp}@test.supplykita.dev`;
 
   // 1. Sign up as a supplier.
   await page.goto("/signup");
   await page.getByRole("button", { name: "supplier", exact: true }).click();
   await page.getByLabel("Full Name").fill("Checkpoint Tester");
   await page.getByLabel("Company Name").fill(company);
-  await page.getByLabel("Email").fill(`checkpoint-${stamp}@test.supplykita.dev`);
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("checkpoint-123");
   await page.getByRole("button", { name: "Create Account" }).click();
   await expect(page).toHaveURL("/supplier");
@@ -48,8 +49,12 @@ test("new supplier is approved and their stock reaches the catalogue", async ({ 
   await expect(page.getByText(material, { exact: true })).toBeVisible();
   await signOut(page);
 
-  // 4. A contractor can't see it yet.
+  // 4. A contractor invites the supplier (V2 network) but can't see it yet.
   await quickLogin(page, "Contractor");
+  await page.getByRole("button", { name: "My Suppliers" }).click();
+  await page.getByLabel("Supplier email").fill(email);
+  await page.getByRole("button", { name: "Send invite" }).click();
+  await expect(page.getByTestId("pending-link").filter({ hasText: company })).toBeVisible();
   await page.getByRole("button", { name: "Browse Catalog" }).click();
   await expect(page.getByTestId("material-card").filter({ hasText: "Portland Cement 50kg" })).toBeVisible();
   await expect(page.getByTestId("material-card").filter({ hasText: material })).toHaveCount(0);
@@ -61,6 +66,15 @@ test("new supplier is approved and their stock reaches the catalogue", async ({ 
   await page.getByRole("row", { name: new RegExp(company) }).getByRole("button", { name: "Review Document" }).click();
   await page.getByRole("button", { name: "Approve and Verify" }).click();
   await expect(page.getByRole("row", { name: new RegExp(company) })).toContainText("Verified");
+  await signOut(page);
+
+  // 5b. The supplier accepts the contractor's request.
+  await page.getByPlaceholder("your@email.com").fill(email);
+  await page.locator('input[type="password"]').fill("checkpoint-123");
+  await page.getByRole("button", { name: "Sign In" }).click();
+  await page.getByRole("button", { name: /My Contractors/ }).click();
+  await page.getByTestId("link-request").filter({ hasText: "Maju Bina Construction" }).getByRole("button", { name: "Accept" }).click();
+  await expect(page.getByTestId("link-request")).toHaveCount(0);
   await signOut(page);
 
   // 6. Now the contractor sees it, with its photo.

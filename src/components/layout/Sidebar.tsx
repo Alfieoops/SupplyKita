@@ -1,4 +1,4 @@
-import { Package, ShoppingCart, LayoutDashboard, Users, LogOut, X, Truck, BarChart2, Building2, Box, Menu, Shield, Scale, Receipt, ClipboardList, Home, MessageSquare, UserCircle } from "lucide-react";
+import { Package, ShoppingCart, LayoutDashboard, Users, LogOut, X, Truck, BarChart2, Building2, Box, Menu, Shield, Scale, Receipt, ClipboardList, Home, MessageSquare, UserCircle, HardHat } from "lucide-react";
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
 
@@ -7,12 +7,13 @@ export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount
   user: User; page: string; setPage: (p: string) => void; onLogout: () => void;
   cartCount: number; compareCount: number; open: boolean; setOpen: (v: boolean) => void;
 }) {
-  const { users, conversations } = useAppState();
+  const { users, conversations, links } = useAppState();
   const unreadMessages = conversations.reduce((sum, c) => sum + c.unread, 0) || null;
   const supplierNav = [
     { id: "s-dashboard", label: "Dashboard", icon: <LayoutDashboard size={16} /> },
     { id: "s-inventory", label: "Inventory", icon: <Package size={16} /> },
     { id: "s-fulfillment", label: "Fulfillment Hub", icon: <Truck size={16} /> },
+    { id: "s-contractors", label: "My Contractors", icon: <HardHat size={16} />, badge: links.filter(l => l.status === "pending").length || null },
     { id: "s-messages", label: "Messages", icon: <MessageSquare size={16} />, badge: unreadMessages },
     { id: "s-invoices", label: "Invoices", icon: <Receipt size={16} /> },
     { id: "s-reports", label: "Reports", icon: <BarChart2 size={16} /> },
@@ -21,6 +22,7 @@ export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount
   ];
   const contractorNav = [
     { id: "c-dashboard", label: "Dashboard", icon: <Home size={16} /> },
+    { id: "c-suppliers", label: "My Suppliers", icon: <Users size={16} /> },
     { id: "c-catalog", label: "Browse Catalog", icon: <Package size={16} /> },
     { id: "c-compare", label: "Compare Materials", icon: <Scale size={16} />, badge: compareCount > 0 ? compareCount : null },
     { id: "c-cart", label: "Cart", icon: <ShoppingCart size={16} />, badge: cartCount > 0 ? cartCount : null },
