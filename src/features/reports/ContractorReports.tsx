@@ -18,6 +18,8 @@ export function ContractorReports({ report, error, range, preset, onPreset, cust
   const options = r ? [
     { label: "Spend by project", onDownload: () => downloadCsv(file("spend-by-project"), toCsv(r.spend_by_project.map(p => ({ ...p })),
       [{ key: "project", label: "Project" }, { key: "budget", label: "Budget (RM)" }, { key: "spent", label: "Spent (RM)" }])) },
+    { label: "Spend by milestone", onDownload: () => downloadCsv(file("spend-by-milestone"), toCsv(r.spend_by_milestone.map(m => ({ ...m, done: m.done ? "Yes" : "No" })),
+      [{ key: "project", label: "Project" }, { key: "milestone", label: "Milestone" }, { key: "due_date", label: "Due" }, { key: "done", label: "Done" }, { key: "spent", label: "Spent (RM)" }])) },
     { label: "Spend by category", onDownload: () => downloadCsv(file("spend-by-category"), toCsv(r.spend_by_category.map(c => ({ ...c })),
       [{ key: "category", label: "Category" }, { key: "value", label: "Spent (RM)" }])) },
     { label: "Spend by month", onDownload: () => downloadCsv(file("spend-by-month"), toCsv(r.spend_by_month.map(m => ({ ...m })),
@@ -57,6 +59,13 @@ export function ContractorReports({ report, error, range, preset, onPreset, cust
               </ul>
             )}
           </div>
+          {r.spend_by_milestone.length > 0 && (
+            <div className={card}>
+              <h3 className="font-bold text-gray-900 mb-4">Spend per milestone</h3>
+              <Table head={["Project", "Milestone", "Due", "Status", "Spent"]}
+                rows={r.spend_by_milestone.map(m => [m.project, m.milestone, m.due_date ?? "—", m.done ? "Done" : "Open", fmt(m.spent)])} />
+            </div>
+          )}
           <div className={card}><h3 className="font-bold text-gray-900 mb-4">Spend by month</h3><MonthChart data={r.spend_by_month} label="Spend" /></div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className={card}>

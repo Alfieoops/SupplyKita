@@ -103,6 +103,7 @@ export function toOrder(row: OrderRow): Order {
     supplierSsm: row.supplier_ssm_number ?? undefined,
     projectId: String(row.project_id),
     projectName: row.project_name,
+    milestoneId: row.milestone_id != null ? String(row.milestone_id) : undefined,
     items: (row.order_items ?? []).map(i => ({
       name: i.material_name, qty: i.quantity, unit: i.uom, price: Number(i.price_at_purchase),
       materialId: i.material_id != null ? String(i.material_id) : undefined, supplierId: row.supplier_id,
@@ -134,7 +135,7 @@ export function toOrder(row: OrderRow): Order {
 }
 
 // Spend and order count are computed from the orders, never stored (spec §2).
-export function toProject(row: Tables<"projects">, orders: Order[]): Project {
+export function toProject(row: Tables<"projects"> & { project_milestones?: Tables<"project_milestones">[] }, orders: Order[]): Project {
   const id = String(row.project_id);
   const counted = orders.filter(o => o.projectId === id && o.status !== "Cancelled");
   return {
@@ -142,5 +143,9 @@ export function toProject(row: Tables<"projects">, orders: Order[]): Project {
     status: row.status as ProjectStatus, budget: Number(row.budget),
     spent: counted.reduce((sum, o) => sum + o.total, 0), ordersCount: counted.length,
     contractorId: row.contractor_id, lat: row.lat ?? undefined, lng: row.lng ?? undefined, isDefault: row.is_default,
+    startDate: row.start_date ?? undefined, endDate: row.end_date ?? undefined,
+    milestones: [...(row.project_milestones ?? [])]
+      .sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.milestone_id - b.milestone_id)
+      .map(m => ({ id: String(m.milestone_id), projectId: String(m.project_id), name: m.name, dueDate: m.due_date ?? undefined, doneAt: m.done_at ?? undefined })),
   };
 }

@@ -1,3 +1,4 @@
+import { setMilestone } from "./projects";
 import type { PaymentMethod, Quote } from "@/types/domain";
 import { supabase } from "@/lib/supabase";
 import { ApiError, check } from "./errors";
@@ -19,12 +20,13 @@ export async function listQuotes(conversationId?: string): Promise<Quote[]> {
 export interface QuoteRequestInput {
   supplierId: string; projectId: string; deliveryAddress: string; paymentMethod: PaymentMethod; neededBy?: string;
   items: { materialId: string; quantity: number; targetPrice?: number }[]; note?: string;
+  milestoneId?: string;  // V2: the order made from this quote is tagged to it
 }
 export const requestQuote = (i: QuoteRequestInput) => rpc<number>("request_quote", {
   p_supplier_id: i.supplierId, p_project_id: Number(i.projectId), p_delivery_address: i.deliveryAddress,
   p_payment_method: i.paymentMethod, p_needed_by: i.neededBy || null, p_note: i.note || null,
   p_items: i.items.map(l => ({ material_id: Number(l.materialId), quantity: l.quantity, ...(l.targetPrice ? { target_price: l.targetPrice } : {}) })),
-}).then(String);
+}).then(async id => { if (i.milestoneId) await setMilestone(i.milestoneId, [], String(id)).catch(() => {}); return String(id); });
 
 export interface QuoteResponseInput { prices: Record<string, number>; deliveryFee: number; leadTimeDays: number; validUntil: string; note?: string }
 export const respondQuote = (quoteId: string, i: QuoteResponseInput) => rpc("respond_quote", {

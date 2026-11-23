@@ -160,6 +160,29 @@ values (${q(contractor)}, ${q(supplier)}, ${q(email)}, ${q(status)}, ${status ==
 on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;`);
 }
 
+// V2 project timelines: dates relative to today (Malaysian calendar). Taman Sri Perdana's "Structure"
+// milestone is due in 5 days with the cement order (ORD-1042) still Pending, so it shows a warning.
+const today = (days: number) => `((now() at time zone 'Asia/Kuching')::date + ${days})`;
+const TIMELINES: [project: number, start: number, end: number][] = [[101, -60, 200], [102, -90, 30]];
+for (const [project, start, end] of TIMELINES) {
+  out.push(`update public.projects set start_date = ${today(start)}, end_date = ${today(end)} where project_id = ${project};`);
+}
+const MILESTONES: [id: number, project: number, name: string, due: number, done: boolean, orders: number[]][] = [
+  [1, 101, "Site clearing and foundation", -20, true, []],
+  [2, 101, "Structure: columns and slabs", 5, false, [1042]],
+  [3, 101, "Roofing", 60, false, []],
+  [4, 101, "Finishing and handover", 190, false, []],
+  [5, 102, "Ward interior partitions", -10, true, [1033]],
+  [6, 102, "Electrical and plumbing", 20, false, []],
+];
+for (const [id, project, name, due, done, orderIds] of MILESTONES) {
+  out.push(`insert into public.project_milestones (milestone_id, project_id, name, due_date, done_at)
+values (${id}, ${project}, ${q(name)}, ${today(due)}, ${done ? `(now() - interval '${-due} days')` : "null"})
+on conflict (milestone_id) do update set project_id = excluded.project_id, name = excluded.name, due_date = excluded.due_date, done_at = excluded.done_at;`);
+  if (orderIds.length) out.push(`update public.orders set milestone_id = ${id} where order_id in (${orderIds.join(", ")});`);
+}
+out.push(keepCounterAhead("project_milestones", "milestone_id"));
+
 // Ids below 1000 are reserved for the seed; everything else starts at 1000.
 out.push(keepCounterAhead("materials", "material_id"));
 out.push("commit;", "");
