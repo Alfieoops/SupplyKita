@@ -28,13 +28,20 @@ async function currentUserId(): Promise<string> {
 
 // RLS decides visibility: suppliers see their own, contractors see listable ones.
 export async function listMaterials(): Promise<Material[]> {
-  const [materials, directory] = await Promise.all([
+  const [materials, directory, ratings] = await Promise.all([
     supabase.from("materials").select(MATERIAL_SELECT).order("material_id"),
     supabase.from("supplier_directory").select("*"),
+    supabase.from("material_rating_summary").select("*"),
   ]);
   const rows = check(materials, "Loading materials") as unknown as MaterialWithSupplier[];
   const bySupplier = new Map((check(directory, "Loading suppliers") ?? []).map(d => [d.supplier_id!, d as DirectoryEntry]));
-  return rows.map(r => toMaterial(r, bySupplier.get(r.supplier_id)));
+  // Material stars are a nice-to-have: a failed load shows no stars rather than no catalog.
+  const stars = new Map((ratings.data ?? []).map(r => [String(r.material_id), r]));
+  return rows.map(r => {
+    const m = toMaterial(r, bySupplier.get(r.supplier_id));
+    const s = stars.get(m.id);
+    return s?.review_count ? { ...m, rating: Number(s.avg_score), ratingCount: s.review_count } : m;
+  });
 }
 
 export async function createMaterial(input: MaterialInput): Promise<Material> {

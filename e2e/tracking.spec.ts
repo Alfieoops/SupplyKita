@@ -14,7 +14,7 @@ test("contractor sees the driver, confirms delivery and rates", async ({ page })
   await expect(delivery).toContainText("SAA 4521 B");
 
   await page.getByRole("button", { name: "Confirm delivery received" }).click();
-  await page.getByRole("button", { name: "4 stars" }).click();
+  await page.getByRole("button", { name: "4 stars", exact: true }).click();
   await page.getByRole("button", { name: "Submit Rating" }).click();
   await expect(page.getByTestId("order-detail").getByText("Delivered", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("You rated this order")).toBeVisible();

@@ -1,5 +1,5 @@
 import { setMilestone } from "./projects";
-import type { Order, PaymentMethod } from "@/types/domain";
+import type { Fulfilment, Order, PaymentMethod } from "@/types/domain";
 import { supabase } from "@/lib/supabase";
 import { ApiError, check } from "./errors";
 import { toOrder, type OrderRow } from "./mappers";
@@ -27,6 +27,7 @@ export interface PlaceOrderInput {
   projectId: string; deliveryAddress: string; paymentMethod: PaymentMethod; poNumber: string;
   items: { materialId: string; qty: number }[];
   milestoneId?: string;  // V2: tag the new orders to a milestone of the project
+  fulfilment?: Fulfilment;  // V2: "Pickup" means no delivery fee and no driver
 }
 
 // Only ids and quantities are sent; the database sets prices, fees and party details.
@@ -34,12 +35,22 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string[]> {
   const data = await rpc("place_order", {
     p_project_id: Number(input.projectId), p_delivery_address: input.deliveryAddress, p_payment_method: input.paymentMethod,
     p_po_number: input.poNumber, p_items: input.items.map(i => ({ material_id: Number(i.materialId), quantity: i.qty })),
+    p_fulfilment: input.fulfilment ?? "Delivery",
   }, "Placing the order") as { order_ids: number[] }[];
   const ids = (data?.[0]?.order_ids ?? []).map(id => `ORD-${id}`);
   // The orders exist now; a failed tag is not a failed order, so it can't make the contractor order twice.
   if (input.milestoneId) await setMilestone(input.milestoneId, ids).catch(() => {});
   return ids;
 }
+
+// V2 self-pickup: the supplier says the order can be collected (no driver details).
+export const readyForPickup = (id: string) => rpc("ready_for_pickup", { p_order_id: orderNumber(id) }, "Marking the order ready").then(() => {});
+
+// V2 material reviews: stars (and an optional comment) for each material in a delivered order.
+export const reviewMaterials = (orderId: string, items: { materialId: string; score: number; comment?: string }[]) =>
+  rpc("review_materials", { p_order_id: orderNumber(orderId),
+    p_items: items.map(i => ({ material_id: Number(i.materialId), score: i.score, ...(i.comment ? { comment: i.comment } : {}) })) },
+    "Saving the material reviews").then(() => {});
 
 export const acceptOrder = (id: string) => rpc("accept_order", { p_order_id: orderNumber(id) }, "Accepting the order").then(() => {});
 

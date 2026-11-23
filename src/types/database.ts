@@ -172,6 +172,65 @@ export type Database = {
           },
         ]
       }
+      material_reviews: {
+        Row: {
+          comment: string | null
+          contractor_id: string
+          created_at: string
+          material_id: number
+          order_id: number
+          review_id: number
+          score: number
+        }
+        Insert: {
+          comment?: string | null
+          contractor_id: string
+          created_at?: string
+          material_id: number
+          order_id: number
+          review_id?: number
+          score: number
+        }
+        Update: {
+          comment?: string | null
+          contractor_id?: string
+          created_at?: string
+          material_id?: number
+          order_id?: number
+          review_id?: number
+          score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "material_reviews_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["contractor_id"]
+          },
+          {
+            foreignKeyName: "material_reviews_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "material_rating_summary"
+            referencedColumns: ["material_id"]
+          },
+          {
+            foreignKeyName: "material_reviews_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["material_id"]
+          },
+          {
+            foreignKeyName: "material_reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["order_id"]
+          },
+        ]
+      }
       materials: {
         Row: {
           category: string
@@ -386,6 +445,13 @@ export type Database = {
             foreignKeyName: "order_items_material_id_fkey"
             columns: ["material_id"]
             isOneToOne: false
+            referencedRelation: "material_rating_summary"
+            referencedColumns: ["material_id"]
+          },
+          {
+            foreignKeyName: "order_items_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
             referencedRelation: "materials"
             referencedColumns: ["material_id"]
           },
@@ -450,6 +516,7 @@ export type Database = {
           driver_phone: string | null
           due_date: string | null
           eta: string | null
+          fulfilment: string
           invoice_number: string | null
           milestone_id: number | null
           order_date: string
@@ -481,6 +548,7 @@ export type Database = {
           driver_phone?: string | null
           due_date?: string | null
           eta?: string | null
+          fulfilment?: string
           invoice_number?: string | null
           milestone_id?: number | null
           order_date?: string
@@ -512,6 +580,7 @@ export type Database = {
           driver_phone?: string | null
           due_date?: string | null
           eta?: string | null
+          fulfilment?: string
           invoice_number?: string | null
           milestone_id?: number | null
           order_date?: string
@@ -1164,6 +1233,14 @@ export type Database = {
       }
     }
     Views: {
+      material_rating_summary: {
+        Row: {
+          avg_score: number | null
+          material_id: number | null
+          review_count: number | null
+        }
+        Relationships: []
+      }
       supplier_directory: {
         Row: {
           avg_rating: number | null
@@ -1285,6 +1362,7 @@ export type Database = {
           driver_phone: string | null
           due_date: string | null
           eta: string | null
+          fulfilment: string
           invoice_number: string | null
           milestone_id: number | null
           order_date: string
@@ -1341,6 +1419,7 @@ export type Database = {
       place_order: {
         Args: {
           p_delivery_address: string
+          p_fulfilment?: string
           p_items: Json
           p_payment_method: string
           p_po_number: string
@@ -1384,6 +1463,10 @@ export type Database = {
         Args: { p_comment?: string; p_order_id: number; p_score: number }
         Returns: undefined
       }
+      ready_for_pickup: {
+        Args: { p_order_id: number; p_ready_date?: string }
+        Returns: undefined
+      }
       record_payment: { Args: { p_order_id: number }; Returns: undefined }
       remove_supplier_link: { Args: { p_link_id: number }; Returns: undefined }
       report_admin: { Args: { p_from?: string; p_to?: string }; Returns: Json }
@@ -1420,6 +1503,10 @@ export type Database = {
       }
       respond_supplier_link: {
         Args: { p_accept: boolean; p_link_id: number }
+        Returns: undefined
+      }
+      review_materials: {
+        Args: { p_items: Json; p_order_id: number }
         Returns: undefined
       }
       review_payment: {

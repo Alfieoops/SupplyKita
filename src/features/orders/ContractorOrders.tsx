@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FileText, X, CheckCircle, Truck, Building2, ShoppingBag, Eye, Star, Folder, XCircle } from "lucide-react";
+import { FileText, X, CheckCircle, Truck, Building2, ShoppingBag, Eye, Star, Folder, XCircle, Package, RotateCcw } from "lucide-react";
 import { Select } from "@/app/components/ui/select";
 import type { OrderStatus, User, Order } from "@/types/domain";
 import { fmt } from "@/lib/format";
@@ -13,9 +13,10 @@ export interface ContractorOrderActions {
 
 // My Orders page (contractor). Left: list of the contractor's orders. Right: the selected order's progress
 // tracker, delivery details, payment slip upload, cancel / confirm delivery buttons and chat thread.
-export function ContractorOrders({ orders, user, actions, onRate, initialOrderId, renderThread }: {
+export function ContractorOrders({ orders, user, actions, onRate, initialOrderId, renderThread, onOrderAgain }: {
   orders: Order[]; user: User; actions: ContractorOrderActions; onRate: (id: string) => void; initialOrderId?: string;
   renderThread?: (order: Order) => React.ReactNode;
+  onOrderAgain?: (order: Order) => void;  // V2: copy this order's items into the cart
 }) {
   const myOrders = orders.filter(o => o.contractorId === user.id);
   const [selId, setSelId] = useState<string | null>(initialOrderId ?? null);
@@ -59,7 +60,7 @@ export function ContractorOrders({ orders, user, actions, onRate, initialOrderId
               <button key={o.id} onClick={() => setSel(o)} className={`w-full text-left px-5 py-4 hover:bg-gray-50/70 transition-colors ${sel?.id === o.id ? "bg-yellow-50/60 border-l-2 border-[#F1C40F]" : ""}`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-mono text-xs font-bold text-gray-500">#{o.id}</span>
-                  <OrderStatusBadge status={o.status} />
+                  <OrderStatusBadge status={o.status} pickup={o.fulfilment === "Pickup"} />
                 </div>
                 <p className="text-sm font-bold text-gray-900">{o.items[0]?.name}{o.items.length > 1 ? ` +${o.items.length - 1} more` : ""}</p>
                 {o.supplierName && <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-1"><Building2 size={10} />{o.supplierName}</p>}
@@ -74,7 +75,7 @@ export function ContractorOrders({ orders, user, actions, onRate, initialOrderId
         {sel ? (
           <div data-testid="order-detail" className="bg-white rounded-xl border border-gray-100 shadow-sm">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <div className="flex items-center gap-2"><h3 className="font-bold text-gray-900">#{sel.id}</h3><OrderStatusBadge status={sel.status} /></div>
+              <div className="flex items-center gap-2"><h3 className="font-bold text-gray-900">#{sel.id}</h3><OrderStatusBadge status={sel.status} pickup={sel.fulfilment === "Pickup"} /></div>
               <button onClick={() => setSel(null)} className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
             </div>
             <div className="p-5 space-y-5">
@@ -101,7 +102,7 @@ export function ContractorOrders({ orders, user, actions, onRate, initialOrderId
                       return (
                         <div key={s} className="flex flex-col items-center gap-1.5">
                           <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${active ? "bg-[#2C3E50] border-[#2C3E50] text-white" : "bg-white border-gray-200 text-gray-400"}`}><Icon size={14} /></div>
-                          <span className={`text-[10px] font-bold ${active ? "text-[#2C3E50]" : "text-gray-300"}`}>{s}</span>
+                          <span className={`text-[10px] font-bold ${active ? "text-[#2C3E50]" : "text-gray-300"}`}>{sel.fulfilment === "Pickup" ? { Shipped: "Ready", Delivered: "Collected" }[s as string] ?? s : s}</span>
                           <span className="text-[10px] text-gray-400 h-3">{reachedAt(sel, s) ? shortDate(reachedAt(sel, s)!) : ""}</span>
                         </div>
                       );
@@ -109,6 +110,12 @@ export function ContractorOrders({ orders, user, actions, onRate, initialOrderId
                   </div>
                 </div>
               </div>}
+              {sel.fulfilment === "Pickup" && sel.status !== "Cancelled" && (
+                <div data-testid="pickup-details" className="bg-slate-50 rounded-xl p-3 text-sm">
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wide flex items-center gap-1.5"><Package size={12} />Self-pickup</p>
+                  <p className="text-gray-700 mt-1">{sel.status === "Shipped" ? `Ready to collect from ${sel.supplierName} since ${sel.deliveryDate}.` : sel.status === "Delivered" ? "Collected." : `${sel.supplierName} will tell you when it's ready to collect.`}</p>
+                </div>
+              )}
               {(sel.status === "Shipped" || sel.status === "Delivered") && sel.driverName && (
                 <div data-testid="delivery-details" className="bg-slate-50 rounded-xl p-3 text-sm space-y-1">
                   <p className="text-xs font-bold text-gray-500 uppercase tracking-wide flex items-center gap-1.5"><Truck size={12} />Delivery</p>
@@ -136,14 +143,19 @@ export function ContractorOrders({ orders, user, actions, onRate, initialOrderId
                     <span className="font-semibold">{fmt(item.qty * item.price)}</span>
                   </div>
                 ))}
-                <div className="flex justify-between text-sm text-gray-500"><span>Delivery fee</span><span>{fmt(sel.deliveryFee ?? 0)}</span></div>
+                <div className="flex justify-between text-sm text-gray-500"><span>{sel.fulfilment === "Pickup" ? "Self-pickup" : "Delivery fee"}</span><span>{fmt(sel.deliveryFee ?? 0)}</span></div>
                 <div className="flex justify-between font-bold mt-2 pt-2 border-t border-gray-100 text-sm">
                   <span>Total</span><span className="text-[#2C3E50]">{fmt(sel.total)}</span>
                 </div>
               </div>
               {sel.status === "Shipped" && (
                 <button disabled={busy} onClick={() => confirmDelivery(sel)} className="w-full py-2.5 bg-[#2C3E50] hover:bg-[#243342] text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-50">
-                  <CheckCircle size={15} />Confirm delivery received
+                  <CheckCircle size={15} />{sel.fulfilment === "Pickup" ? "Confirm collected" : "Confirm delivery received"}
+                </button>
+              )}
+              {onOrderAgain && (
+                <button onClick={() => onOrderAgain(sel)} className="w-full py-2 border border-gray-200 text-gray-700 hover:bg-gray-50 font-bold rounded-xl text-sm flex items-center justify-center gap-2">
+                  <RotateCcw size={14} />Order again
                 </button>
               )}
               {error && <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-xl border border-red-100"><XCircle size={14} />{error}</div>}

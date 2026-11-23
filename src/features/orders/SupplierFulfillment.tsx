@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle, ExternalLink, Eye, Folder, Phone, Receipt, Truck, X, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle, ExternalLink, Eye, Folder, Phone, Receipt, Truck, X, XCircle, Package } from "lucide-react";
 import type { Order, OrderStatus, User } from "@/types/domain";
 import type { ShipDetails } from "@/lib/api/orders";
 import { fmt } from "@/lib/format";
@@ -10,6 +10,7 @@ import { OrderTimeline } from "./OrderTimeline";
 export interface FulfilmentActions {
   accept(id: string): Promise<void>;
   ship(id: string, details: ShipDetails): Promise<void>;
+  readyForPickup(id: string): Promise<void>;  // V2 self-pickup orders
   cancel(id: string, reason: string): Promise<void>;
   reviewPayment(id: string, approve: boolean, reason?: string): Promise<void>;
   recordPayment(id: string): Promise<void>;
@@ -67,9 +68,9 @@ export function SupplierFulfillment({ orders, currentUser, actions, initialOrder
             <button key={o.id} onClick={() => select(o)} className={`w-full text-left px-5 py-4 hover:bg-gray-50/70 transition-colors ${sel?.id === o.id ? "bg-yellow-50/60 border-l-2 border-[#F1C40F]" : ""}`}>
               <div className="flex items-center justify-between mb-1">
                 <span className="font-mono text-xs font-bold text-gray-500">#{o.id}</span>
-                <OrderStatusBadge status={o.status} />
+                <OrderStatusBadge status={o.status} pickup={o.fulfilment === "Pickup"} />
               </div>
-              <p className="text-sm font-bold text-gray-900">{o.contractor}</p>
+              <p className="text-sm font-bold text-gray-900">{o.contractor}{o.fulfilment === "Pickup" && <span className="ml-2 text-[10px] font-bold uppercase text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">Self-pickup</span>}</p>
               <div className="flex justify-between items-center mt-1">
                 <span className="text-xs text-gray-400">{o.items.length} item{o.items.length > 1 ? "s" : ""} · {o.date} · {o.paymentStatus}</span>
                 <span className="text-sm font-bold text-gray-900">{fmt(o.total)}</span>
@@ -83,7 +84,7 @@ export function SupplierFulfillment({ orders, currentUser, actions, initialOrder
         {sel ? (
           <div data-testid="order-detail" className="bg-white rounded-xl border border-gray-100 shadow-sm">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <div className="flex items-center gap-2"><h3 className="font-bold text-gray-900">#{sel.id}</h3><OrderStatusBadge status={sel.status} /></div>
+              <div className="flex items-center gap-2"><h3 className="font-bold text-gray-900">#{sel.id}</h3><OrderStatusBadge status={sel.status} pickup={sel.fulfilment === "Pickup"} /></div>
               <button onClick={() => setSelId(null)} aria-label="Close" className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
             </div>
             <div className="p-5 space-y-5">
@@ -92,7 +93,7 @@ export function SupplierFulfillment({ orders, currentUser, actions, initialOrder
                 <p className="text-sm font-bold text-gray-900">{sel.contractor}</p>
                 {sel.contractorPhone && <a href={`tel:${sel.contractorPhone.replace(/[^\d+]/g, "")}`} className="text-xs text-[#2C3E50] font-semibold flex items-center gap-1 mt-0.5 hover:underline"><Phone size={11} />{sel.contractorPhone}</a>}
                 {sel.projectName && <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-1"><Folder size={11} />{sel.projectName}</p>}
-                <p className="text-xs text-gray-500 mt-0.5">PO {sel.purchaseOrderNo} · deliver to {sel.deliveryAddress}</p>
+                <p className="text-xs text-gray-500 mt-0.5">PO {sel.purchaseOrderNo} · {sel.fulfilment === "Pickup" ? "self-pickup: the contractor collects from you" : `deliver to ${sel.deliveryAddress}`}</p>
               </div>
               <div>
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">Items</p>
@@ -150,7 +151,9 @@ export function SupplierFulfillment({ orders, currentUser, actions, initialOrder
                 )}
                 {sel.status === "Processing" && mode === "none" && (
                   <div className="space-y-2">
-                    <button disabled={busy} onClick={() => setMode("ship")} className={primary}><Truck size={15} />Mark as shipped</button>
+                    {sel.fulfilment === "Pickup"
+                      ? <button disabled={busy} onClick={() => run(() => actions.readyForPickup(sel.id))} className={primary}><Package size={15} />Mark ready for pickup</button>
+                      : <button disabled={busy} onClick={() => setMode("ship")} className={primary}><Truck size={15} />Mark as shipped</button>}
                     <button disabled={busy} onClick={() => setMode("cancel")} className={secondary}><XCircle size={14} />Cancel order</button>
                   </div>
                 )}
@@ -178,13 +181,16 @@ export function SupplierFulfillment({ orders, currentUser, actions, initialOrder
                     </div>
                   </div>
                 )}
-                {sel.status === "Shipped" && (
+                {sel.status === "Shipped" && sel.fulfilment === "Pickup" && (
+                  <p className="text-sm font-semibold text-gray-700 flex items-center gap-1.5"><Package size={14} />Ready for pickup since {sel.deliveryDate}: awaiting collection</p>
+                )}
+                {sel.status === "Shipped" && sel.fulfilment !== "Pickup" && (
                   <div className="text-sm text-gray-700 space-y-0.5">
                     <p className="font-semibold flex items-center gap-1.5"><Truck size={14} />On the way: awaiting the contractor's confirmation</p>
                     <p className="text-xs text-gray-500">{sel.deliveryDate} · {sel.driverName} ({sel.driverPhone}) · {sel.vehicleNo}{sel.eta ? ` · ETA ${sel.eta}` : ""}</p>
                   </div>
                 )}
-                {sel.status === "Delivered" && <p className="text-sm text-green-700 font-semibold">Delivered{sel.rating ? ` · rated ${"★".repeat(sel.rating.score)}` : ""}</p>}
+                {sel.status === "Delivered" && <p className="text-sm text-green-700 font-semibold">{sel.fulfilment === "Pickup" ? "Collected" : "Delivered"}{sel.rating ? ` · rated ${"★".repeat(sel.rating.score)}` : ""}</p>}
                 {sel.status === "Cancelled" && <p className="text-sm text-red-600">Cancelled{sel.cancelReason ? `: ${sel.cancelReason}` : ""}</p>}
                 {error && <div className="mt-3 flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-xl border border-red-100"><AlertTriangle size={14} />{error}</div>}
               </div>

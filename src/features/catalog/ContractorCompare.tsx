@@ -36,7 +36,7 @@ export function ContractorCompare({ materials, compareList, setCompareList, cart
   }
   const rows: { label: string; key: string }[] = [
     { label: "Photo", key: "image" }, { label: "Product Name", key: "name" }, { label: "Category", key: "category" },
-    { label: "Supplier", key: "supplier" }, { label: "Supplier Rating", key: "rating" }, { label: "District", key: "district" },
+    { label: "Supplier", key: "supplier" }, { label: "Supplier Rating", key: "rating" }, { label: "Material Rating", key: "materialRating" }, { label: "District", key: "district" },
     { label: project ? `Distance (${project.name})` : "Distance", key: "distance" }, { label: "Opening Hours", key: "hours" }, { label: "Grade / Spec", key: "grade" },
     { label: "Weight / Vol", key: "weight" }, { label: "Price per Unit", key: "price" }, { label: "Unit", key: "unit" },
     { label: "Availability", key: "status" }, { label: "Stock Qty", key: "qty" }, { label: "Order", key: "actions" },
@@ -65,12 +65,13 @@ export function ContractorCompare({ materials, compareList, setCompareList, cart
                       {key === "distance" && <span className="text-gray-700">{distanceTo(m) != null ? formatKm(distanceTo(m)!) : "—"}</span>}
                       {key === "hours" && (() => { const st = openStatus(hours.get(m.supplierId ?? "") ?? [], new Date()); return <span className={st.open ? "text-green-600 font-semibold" : "text-gray-500"}>{st.label}</span>; })()}
                       {key === "rating" && <span className="text-gray-700">{m.supplierRating != null && m.supplierRatingCount ? `★ ${m.supplierRating.toFixed(1)} (${m.supplierRatingCount})` : "No ratings yet"}</span>}
+                      {key === "materialRating" && <span className="text-gray-700">{m.rating != null ? `★ ${m.rating.toFixed(1)} (${m.ratingCount})` : "No reviews yet"}</span>}
                       {key === "actions" && m.price == null && <span className="text-xs text-gray-500">Request a quote from the catalog</span>}
                       {key === "actions" && m.price != null && <button onClick={() => addToCart(m)} disabled={m.qty <= 0 || (cart.find(c => c.material.id === m.id)?.qty || 0) >= m.qty}
                         className={`flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl ${m.qty <= 0 || (cart.find(c => c.material.id === m.id)?.qty || 0) >= m.qty ? "bg-gray-100 text-gray-400 cursor-not-allowed" : cart.some(c => c.material.id === m.id) ? "bg-green-50 text-green-700 border border-green-200" : "bg-[#2C3E50] text-white hover:bg-[#243342]"}`}>
                         {(cart.find(c => c.material.id === m.id)?.qty || 0) >= m.qty ? "Stock limit reached" : cart.some(c => c.material.id === m.id) ? <><CheckCircle size={12} />Add another</> : <><Plus size={12} />Add to Cart</>}
                       </button>}
-                      {!["image","name","price","status","district","actions","distance","hours","rating"].includes(key) && <span className="text-gray-700">{(m as any)[key] ?? "—"}</span>}
+                      {!["image","name","price","status","district","actions","distance","hours","rating","materialRating"].includes(key) && <span className="text-gray-700">{(m as any)[key] ?? "—"}</span>}
                     </td>
                   ))}
                 </tr>

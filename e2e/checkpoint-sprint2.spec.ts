@@ -67,7 +67,7 @@ test("one order from catalogue to rating", async ({ page }) => {
   await openOrder(page, id);
   await expect(page.getByTestId("delivery-details")).toContainText("Jainal");
   await page.getByRole("button", { name: "Confirm delivery received" }).click();
-  await page.getByRole("button", { name: "5 stars" }).click();
+  await page.getByRole("button", { name: "5 stars", exact: true }).click();
   const review = `Checkpoint delivery was spot on (${po}).`;
   await page.getByPlaceholder(/Share your experience/).fill(review);
   await page.getByRole("button", { name: "Submit Rating" }).click();

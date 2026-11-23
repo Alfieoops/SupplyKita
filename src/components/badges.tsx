@@ -2,7 +2,8 @@ import { CheckCircle, MapPin, XCircle } from "lucide-react";
 import type { OrderStatus, StockStatus, SSMStatus, PaymentStatus } from "@/types/domain";
 
 // Coloured badge for an order's status (Pending, Processing, Shipped, Delivered, Cancelled).
-export function OrderStatusBadge({ status }: { status: OrderStatus }) {
+// A self-pickup order (V2) says "Ready for pickup" instead of "Shipped" and "Collected" instead of "Delivered".
+export function OrderStatusBadge({ status, pickup }: { status: OrderStatus; pickup?: boolean }) {
   const cfg: Record<OrderStatus, string> = {
     Pending: "bg-orange-100 text-orange-700 border border-orange-200",
     Processing: "bg-blue-100 text-blue-700 border border-blue-200",
@@ -10,7 +11,8 @@ export function OrderStatusBadge({ status }: { status: OrderStatus }) {
     Delivered: "bg-green-100 text-green-700 border border-green-200",
     Cancelled: "bg-red-100 text-red-700 border border-red-200",
   };
-  return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${cfg[status]}`}>{status}</span>;
+  const label = pickup && status === "Shipped" ? "Ready for pickup" : pickup && status === "Delivered" ? "Collected" : status;
+  return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${cfg[status]}`}>{label}</span>;
 }
 
 // Coloured badge for stock: In stock, Low or Out of stock.

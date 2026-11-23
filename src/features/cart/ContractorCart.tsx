@@ -28,6 +28,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
   const [purchaseOrderNo, setPurchaseOrderNo] = useState("PO-" + new Date().getFullYear() + "-");
   const [deliveryAddress, setDeliveryAddress] = useState(user.address || "");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Online Banking");
+  const [pickup, setPickup] = useState(false);  // V2: collect from the suppliers instead of delivery
   const [stockError, setStockError] = useState("");
   const [busy, setBusy] = useState(false);
   // Quantity box / remove button: 0 removes the item; a quantity above the stock is ignored.
@@ -44,7 +45,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
   // Estimate only: the database sets the final prices and delivery fees when the order is placed.
   const supplierBreakdown = Array.from(cart.reduce((groups, item) => {
     const material = current(item.material);
-    const g = groups.get(material.supplier) ?? { items: 0, fee: material.supplierDeliveryFee ?? 0, supplierId: material.supplierId };
+    const g = groups.get(material.supplier) ?? { items: 0, fee: pickup ? 0 : material.supplierDeliveryFee ?? 0, supplierId: material.supplierId };
     groups.set(material.supplier, { ...g, items: g.items + (material.price ?? 0) * item.qty });
     return groups;
   }, new Map<string, { items: number; fee: number; supplierId?: string }>()).entries());
@@ -62,7 +63,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
     if (showNew && (!newProject.name.trim() || !newProject.location.trim() || !(Number(newProject.budget) > 0))) {
       setStockError("Complete the new project's name, site location and budget."); return;
     }
-    if (!purchaseOrderNo.trim() || !deliveryAddress.trim()) { setStockError("Enter the purchase order reference and delivery address."); return; }
+    if (!purchaseOrderNo.trim() || (!pickup && !deliveryAddress.trim())) { setStockError("Enter the purchase order reference and delivery address."); return; }
     setBusy(true);
     try {
       let projectId = selProject;
@@ -73,7 +74,8 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
         setSelProject(projectId);
         setShowNew(false);
       }
-      await onPlaceOrder({ projectId, deliveryAddress: deliveryAddress.trim(), paymentMethod, poNumber: purchaseOrderNo.trim(),
+      await onPlaceOrder({ projectId, deliveryAddress: pickup ? "Self-pickup from the supplier" : deliveryAddress.trim(), paymentMethod,
+        fulfilment: pickup ? "Pickup" : "Delivery", poNumber: purchaseOrderNo.trim(),
         items: cart.map(c => ({ materialId: c.material.id, qty: c.qty })), milestoneId: showNew ? undefined : milestoneId || undefined });
       setCart([]);
       setPage("c-orders");
@@ -178,7 +180,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
             </div>
             {supplierBreakdown.map(([supplierName, g]) => (
               <div key={supplierName} className="flex items-center justify-between px-3 py-2.5 text-xs">
-                <span className="font-semibold text-gray-700">{supplierName}<span className="block font-normal text-gray-400">Delivery fee {fmt(g.fee)}</span>
+                <span className="font-semibold text-gray-700">{supplierName}<span className="block font-normal text-gray-400">{pickup ? "Self-pickup, no delivery fee" : `Delivery fee ${fmt(g.fee)}`}</span>
                   {onRequestQuote && g.supplierId && <button onClick={() => onRequestQuote(g.supplierId!)} className="block font-bold text-amber-700 hover:underline mt-0.5">Request a quote instead</button>}</span>
                 <span className="font-bold text-gray-900">{fmt(g.items + g.fee)}</span>
               </div>
@@ -188,10 +190,22 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
             <label htmlFor="cart-po" className="block text-xs font-semibold text-gray-600 mb-1.5">Purchase order reference</label>
             <Input id="cart-po" maxLength={50} value={purchaseOrderNo} onChange={e => setPurchaseOrderNo(e.target.value)} placeholder="e.g. PO-MBC-2025-001" />
           </div>
+          <div role="radiogroup" aria-label="Delivery or pickup" className="grid grid-cols-2 gap-2">
+            {([["Delivery", false, "Supplier delivers to site"], ["Self-pickup", true, "You collect, no delivery fee"]] as const).map(([label, value, hint]) => (
+              <button key={label} type="button" role="radio" aria-checked={pickup === value} onClick={() => setPickup(value)}
+                className={`text-left px-3 py-2 rounded-xl border text-xs ${pickup === value ? "border-[#2C3E50] bg-slate-50 ring-1 ring-[#2C3E50]" : "border-gray-200 hover:bg-gray-50"}`}>
+                <span className="block font-bold text-gray-900">{label}</span><span className="text-gray-500">{hint}</span>
+              </button>
+            ))}
+          </div>
+          {pickup ? (
+            <p className="text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">Each supplier tells you when your order is ready to collect. Message them for directions or a pickup time.</p>
+          ) : (
           <div>
             <label htmlFor="cart-address" className="block text-xs font-semibold text-gray-600 mb-1.5">Delivery address</label>
             <Input id="cart-address" maxLength={500} value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} placeholder="Project site delivery address" />
           </div>
+          )}
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1.5">Payment method</label>
             <Select value={paymentMethod} onValueChange={(value) => setPaymentMethod(value as PaymentMethod)}>

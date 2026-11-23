@@ -10,7 +10,7 @@ import { SupplierDashboard } from "@/features/dashboard/SupplierDashboard";
 import { SupplierInventory, type InventoryActions } from "@/features/inventory/SupplierInventory";
 import { createMaterial, deleteMaterial, updateMaterial, uploadMaterialImage } from "@/lib/api/materials";
 import { SupplierFulfillment, type FulfilmentActions } from "@/features/orders/SupplierFulfillment";
-import { acceptOrder, cancelOrder, getPaymentSlipUrl, recordPayment, reviewPayment, shipOrder } from "@/lib/api/orders";
+import { acceptOrder, cancelOrder, getPaymentSlipUrl, recordPayment, reviewPayment, shipOrder, readyForPickup } from "@/lib/api/orders";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { SupplierSSM } from "@/features/ssm/SupplierSSM";
 import { SupplierProfile } from "@/features/profile/SupplierProfile";
@@ -49,6 +49,7 @@ function Fulfillment() {
   const actions: FulfilmentActions = {
     accept: id => then(acceptOrder(id), true),
     ship: (id, d) => then(shipOrder(id, d)),
+    readyForPickup: id => then(readyForPickup(id)),
     cancel: (id, reason) => then(cancelOrder(id, reason), true),
     reviewPayment: (id, approve, reason) => then(reviewPayment(id, approve, reason)),
     recordPayment: id => then(recordPayment(id)),

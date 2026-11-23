@@ -109,7 +109,7 @@ export function SupplierInventory({ materials, user, actions, initialSearch = ""
                       </div>
                     </label>
                   </td>
-                  <td className="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">{m.name}</td>
+                  <td className="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">{m.name}{m.rating != null && <span className="ml-1.5 text-xs font-semibold text-amber-600">★ {m.rating.toFixed(1)} ({m.ratingCount})</span>}</td>
                   <td className="px-4 py-3 text-gray-500 text-xs">{m.category}</td>
                   <td className="px-4 py-3"><DistrictBadge district={m.district || "KK"} /></td>
                   <td className="px-4 py-3 font-mono font-medium text-gray-800">{m.qty.toLocaleString()}</td>

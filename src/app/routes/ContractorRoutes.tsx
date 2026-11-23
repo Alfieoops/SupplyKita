@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { WeeklyHours } from "@/lib/hours";
 import { listDirectoryHours } from "@/lib/api/hours";
-import { cancelOrder, confirmDelivery, placeOrder, uploadPaymentSlip } from "@/lib/api/orders";
+import { cancelOrder, confirmDelivery, placeOrder, uploadPaymentSlip, reviewMaterials } from "@/lib/api/orders";
 import { addMilestone, createProject, deleteMilestone, updateMilestone, updateProjectDates } from "@/lib/api/projects";
 import { useNavigate, useSearchParams, type RouteObject } from "react-router";
 import { startConversation } from "@/lib/api/messages";
@@ -14,6 +14,7 @@ import { ContractorCompare } from "@/features/catalog/ContractorCompare";
 import { ContractorCart } from "@/features/cart/ContractorCart";
 import { ContractorOrders, type ContractorOrderActions } from "@/features/orders/ContractorOrders";
 import { RatingModal } from "@/features/orders/RatingModal";
+import { reorder } from "@/features/orders/reorder";
 import { InvoicesPage } from "@/features/invoices/InvoicesPage";
 import { usePageNav } from "./usePageNav";
 import { MessagesPage } from "@/features/messages/MessagesPage";
@@ -98,6 +99,7 @@ function Cart() {
 // /contractor/orders: My Orders, with cancel, confirm delivery, payment slip upload and rating.
 function Orders() {
   const s = useAppState();
+  const navigate = useNavigate();
   const [ratingOrderId, setRatingOrderId] = useState<string | null>(null);
   const [params] = useSearchParams();
   // After any order action, reload orders and stock so the screen matches the database.
@@ -110,10 +112,22 @@ function Orders() {
   return (
     <>
       <ContractorOrders orders={s.orders} user={s.currentUser!} actions={actions} onRate={setRatingOrderId} initialOrderId={params.get("order") ?? undefined}
+        onOrderAgain={o => {
+          const { cart, skipped } = reorder(o, s.materials, s.cart);
+          s.setCart(cart);
+          if (skipped.length) toast.warning(`Not added: ${skipped.join(", ")} (no longer available, out of stock or price on request).`);
+          navigate("/contractor/cart");
+        }}
         renderThread={o => <OrderMessages order={o} me={s.currentUser!} conversation={s.conversations.find(c => c.supplierId === o.supplierId)} />} />
       {ratingOrderId && (
         <RatingModal orderId={ratingOrderId} onClose={() => setRatingOrderId(null)}
-          onSubmit={async (r, c) => { await s.rateOrder(ratingOrderId, r, c); setRatingOrderId(null); }} />
+          materials={(s.orders.find(o => o.id === ratingOrderId)?.items ?? []).filter(i => i.materialId).map(i => ({ id: i.materialId!, name: i.name }))}
+          onSubmit={async (r, c, scores) => {
+            await s.rateOrder(ratingOrderId, r, c);
+            // The supplier rating is saved; a failed material review is reported but doesn't undo it.
+            if (scores.length) await reviewMaterials(ratingOrderId, scores).then(s.refreshMaterials, e => toast.error(e instanceof Error ? e.message : "Material reviews were not saved."));
+            setRatingOrderId(null);
+          }} />
       )}
     </>
   );
