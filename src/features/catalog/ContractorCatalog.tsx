@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { Package, Search, Plus, CheckCircle, Building2, Filter, Scale } from "lucide-react";
+import { Package, Search, Plus, CheckCircle, Building2, Filter, Scale, FileText } from "lucide-react";
 import type { Project } from "@/types/domain";
 import type { WeeklyHours } from "@/lib/hours";
 import { openStatus } from "@/lib/hours";
@@ -14,11 +14,12 @@ type SortBy = "Relevance" | "Nearest" | "Price low to high";
 
 // Browse Catalog page (contractor). Shows materials from the suppliers in the contractor's network, with search,
 // filters (category, supplier, district, availability, max price), sorting, distance from the chosen project and open-now status.
-export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage, projects, hours, userId, initialSearch = "", initialSupplier = "All", onMessageSupplier }: {
+export function ContractorCatalog({ materials, cart, setCart, compareList, setCompareList, setPage, projects, hours, userId, initialSearch = "", initialSupplier = "All", onMessageSupplier, onRequestQuote }: {
   materials: Material[]; cart: CartItem[]; setCart: (c: CartItem[]) => void;
   compareList: string[]; setCompareList: (l: string[]) => void; setPage: (p: string) => void;
   projects: Project[]; hours: Map<string, WeeklyHours>; userId: string; initialSearch?: string; initialSupplier?: string;
   onMessageSupplier?: (supplierId: string) => Promise<void>;
+  onRequestQuote?: (m: Material) => Promise<void>;
 }) {
   // Which project site distances are measured from (see useDistanceFrom).
   const { project, choose, distanceTo } = useDistanceFrom(projects, userId);
@@ -43,17 +44,17 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
     if (supFilter !== "All" && m.supplier !== supFilter) return false;
     if (distFilter !== "All" && m.district !== distFilter) return false;
     if (availOnly && m.status === "Out of stock") return false;
-    if (m.price > maxPrice) return false;
+    if (m.price != null && m.price > maxPrice) return false;  // price-on-request items always show
     return true;
   }).sort((a, b) => {
-    if (sortBy === "Price low to high") return a.price - b.price;
+    if (sortBy === "Price low to high") return (a.price ?? Infinity) - (b.price ?? Infinity);
     if (sortBy === "Nearest") return (distanceTo(a) ?? Infinity) - (distanceTo(b) ?? Infinity);
     return 0;
   }), [materials, search, catFilter, supFilter, distFilter, availOnly, maxPrice, sortBy, project]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Add to Cart" button: adds one unit, or one more if it is already in the cart, but never more than the stock.
   function addToCart(m: Material) {
     const ex = cart.find(c => c.material.id === m.id);
-    if (m.qty <= 0 || (ex && ex.qty >= m.qty)) return;
+    if (m.price == null || m.qty <= 0 || (ex && ex.qty >= m.qty)) return;
     if (ex) setCart(cart.map(c => c.material.id === m.id ? { ...c, material: m, qty: c.qty + 1 } : c));
     else setCart([...cart, { material: m, qty: 1 }]);
   }
@@ -152,11 +153,21 @@ export function ContractorCatalog({ materials, cart, setCart, compareList, setCo
                   <p className="text-xs text-gray-400 mb-2">{m.category} · per {m.unit}</p>
                   {m.grade && <span className="text-xs text-[#2C3E50] font-semibold bg-slate-50 px-2 py-0.5 rounded-lg">{m.grade}</span>}
                   <div className="flex items-center justify-between mt-3">
+                    {m.price == null ? (
+                      <>
+                        <span className="text-sm font-bold text-gray-500">Price on request</span>
+                        <button onClick={() => onRequestQuote?.(m)} disabled={!onRequestQuote}
+                          className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-[#F1C40F] hover:bg-[#d4ac0d] text-[#1a252f] disabled:opacity-50">
+                          <FileText size={12} />Request quote
+                        </button>
+                      </>
+                    ) : (<>
                     <span className="text-xl font-extrabold text-gray-900">{fmt(m.price)}</span>
                     <button onClick={() => addToCart(m)} disabled={m.qty <= 0 || atStockLimit}
                       className={`flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${m.qty <= 0 || atStockLimit ? "bg-gray-100 text-gray-400 cursor-not-allowed" : cartIds.has(m.id) ? "bg-green-50 text-green-700 border-2 border-green-200" : "bg-[#2C3E50] hover:bg-[#243342] text-white"}`}>
                       {atStockLimit ? "Stock limit reached" : cartIds.has(m.id) ? <><CheckCircle size={12} />Add another</> : <><Plus size={12} />Add to Cart</>}
                     </button>
+                    </>)}
                   </div>
                 </div>
               </div>

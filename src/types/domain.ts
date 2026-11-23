@@ -19,12 +19,14 @@ export interface User {
 
 export interface Material {
   id: string; name: string; category: string; qty: number;
-  unit: string; price: number; status: StockStatus; supplier: string;
+  unit: string; price?: number;  // undefined = "Price on request" (V2): quote only
+  status: StockStatus; supplier: string;
   supplierId?: string;
   image?: string; district?: string; description?: string;
   grade?: string; weight?: string; minStock?: number;
   supplierLat?: number; supplierLng?: number; supplierRating?: number; supplierRatingCount?: number;
   supplierPhone?: string; supplierSsm?: string; supplierDeliveryFee?: number;
+  supplierVerified?: boolean;  // SSM checked by the admin (optional badge in V2)
 }
 
 export interface OrderItem {

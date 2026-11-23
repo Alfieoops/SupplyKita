@@ -22,6 +22,7 @@ export function SupplierInventory({ materials, user, actions, initialSearch = ""
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [tempPrice, setTempPrice] = useState("");
   const [form, setForm] = useState<Partial<Material>>({});
+  const [onRequest, setOnRequest] = useState(false);  // "Price on request" tick box in the form
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,9 +39,9 @@ export function SupplierInventory({ materials, user, actions, initialSearch = ""
     return ms && (catFilter === "All" || m.category === catFilter);
   }), [materials, search, catFilter, user.id, user.company]);
   // "Add Material" button: opens an empty form with sensible defaults.
-  function openAdd() { setEditing(null); setPhoto(null); setModalError(""); setForm({ supplierId: user.id, name: "", category: "Cement", qty: 0, unit: "bag", price: 0, status: "In stock", supplier: user.company, district: "Kota Kinabalu", minStock: 50 }); setShowModal(true); }
+  function openAdd() { setOnRequest(false); setEditing(null); setPhoto(null); setModalError(""); setForm({ supplierId: user.id, name: "", category: "Cement", qty: 0, unit: "bag", price: 0, status: "In stock", supplier: user.company, district: "Kota Kinabalu", minStock: 50 }); setShowModal(true); }
   // "Edit" button: opens the form filled in with this material.
-  function openEdit(m: Material) { setEditing(m); setPhoto(null); setModalError(""); setForm({ ...m }); setShowModal(true); }
+  function openEdit(m: Material) { setOnRequest(m.price == null); setEditing(m); setPhoto(null); setModalError(""); setForm({ ...m }); setShowModal(true); }
   // Runs an API call, showing any failure in the page's red alert instead of failing silently.
   async function attempt(action: () => Promise<void>, onError: (msg: string) => void = setError): Promise<boolean> {
     setBusy(true); setError(""); onError("");
@@ -48,15 +49,15 @@ export function SupplierInventory({ materials, user, actions, initialSearch = ""
     catch (e) { onError(e instanceof Error ? e.message : "Something went wrong."); return false; }
     finally { setBusy(false); }
   }
-  // "Save" button in the form: checks the name, a whole quantity of 0 or more and a price above RM 0,
-  // then adds the new material or updates the existing one.
+  // "Save" button in the form: checks the name, a whole quantity of 0 or more and a price above RM 0
+  // (unless "Price on request" is ticked), then adds the new material or updates the existing one.
   async function save() {
     if (!form.name?.trim()) { setModalError("Give the material a name."); return; }
     const qty = Number(form.qty), price = Number(form.price), minStock = Number(form.minStock) || 0;
     if (!Number.isFinite(qty) || qty < 0 || !Number.isInteger(qty)) { setModalError("Quantity must be a whole number, 0 or more."); return; }
-    if (!Number.isFinite(price) || price <= 0) { setModalError("Price must be more than RM 0."); return; }
+    if (!onRequest && (!Number.isFinite(price) || price <= 0)) { setModalError("Price must be more than RM 0, or tick \"Price on request\"."); return; }
     const input: MaterialInput = {
-      name: form.name.trim(), category: form.category || "Cement", qty, price, minStock,
+      name: form.name.trim(), category: form.category || "Cement", qty, price: onRequest ? null : price, minStock,
       unit: form.unit?.trim() || "unit", district: form.district || undefined,
     };
     const ok = await attempt(() => editing ? actions.update(editing.id, input, photo ?? undefined) : actions.create(input, photo ?? undefined), setModalError);
@@ -123,8 +124,8 @@ export function SupplierInventory({ materials, user, actions, initialSearch = ""
                       </div>
                     ) : (
                       <div className="flex items-center gap-1 group">
-                        <span className="font-semibold text-gray-900">{m.price.toFixed(2)}</span>
-                        <button onClick={() => { setEditingPriceId(m.id); setTempPrice(String(m.price)); }} className="opacity-0 group-hover:opacity-100 p-0.5 text-gray-400 hover:text-[#2C3E50] transition-all"><DollarSign size={13} /></button>
+                        {m.price != null ? <span className="font-semibold text-gray-900">{m.price.toFixed(2)}</span> : <span className="text-xs text-gray-500">On request</span>}
+                        <button onClick={() => { setEditingPriceId(m.id); setTempPrice(m.price != null ? String(m.price) : ""); }} className="opacity-0 group-hover:opacity-100 p-0.5 text-gray-400 hover:text-[#2C3E50] transition-all"><DollarSign size={13} /></button>
                       </div>
                     )}
                   </td>
@@ -169,8 +170,12 @@ export function SupplierInventory({ materials, user, actions, initialSearch = ""
                 <div><label htmlFor="mat-unit" className="block text-sm font-semibold text-gray-700 mb-1">Unit</label>
                   <input id="mat-unit" value={form.unit || ""} onChange={e => upd("unit", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none" /></div>
                 <div><label htmlFor="mat-price" className="block text-sm font-semibold text-gray-700 mb-1">Price (RM)</label>
-                  <input id="mat-price" type="number" min="0.01" step="0.01" value={form.price ?? ""} onChange={e => upd("price", Number(e.target.value))} className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none" /></div>
+                  <input id="mat-price" type="number" min="0.01" step="0.01" value={onRequest ? "" : form.price ?? ""} disabled={onRequest} onChange={e => upd("price", Number(e.target.value))} className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none disabled:bg-gray-50" /></div>
               </div>
+              <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                <input type="checkbox" checked={onRequest} onChange={e => setOnRequest(e.target.checked)} className="mt-0.5 accent-[#2C3E50]" />
+                <span><span className="font-semibold">Price on request</span><span className="block text-xs text-gray-400">Contractors won't see a price; they ask you for a quote instead.</span></span>
+              </label>
               <div className="grid grid-cols-2 gap-3">
                 <div><label htmlFor="mat-district" className="block text-sm font-semibold text-gray-700 mb-1">District</label>
                   <input id="mat-district" value={form.district || ""} onChange={e => upd("district", e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none" /></div>

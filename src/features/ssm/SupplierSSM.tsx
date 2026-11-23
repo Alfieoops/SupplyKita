@@ -38,7 +38,7 @@ export function SupplierSSM({ user, onSubmit }: { user: User; onSubmit: (regNo: 
           <div className="w-12 h-12 rounded-2xl bg-[#2C3E50]/10 flex items-center justify-center"><Shield size={22} className="text-[#2C3E50]" /></div>
           <div>
             <h2 className="font-bold text-gray-900">SSM Business Verification</h2>
-            <p className="text-sm text-gray-500 mt-0.5">Verify your business to unlock full platform features</p>
+            <p className="text-sm text-gray-500 mt-0.5">Optional. You can trade without it; once checked, contractors see a Verified badge next to your name.</p>
           </div>
           <div className="ml-auto"><SSMBadge status={currentStatus as SSMStatus} /></div>
         </div>

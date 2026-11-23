@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, Clock, Copy, MessageSquare, Package, Send, UserPlus, X } from "lucide-react";
+import { Building2, Clock, Copy, MessageSquare, Package, Send, ShieldCheck, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import type { Material } from "@/types/domain";
 import type { SupplierLink } from "@/lib/api/network";
@@ -76,7 +76,9 @@ export function ContractorSuppliers({ links, materials, actions }: { links: Supp
               return (
                 <li key={l.id} data-testid="supplier-link" className="px-5 py-4 flex flex-wrap items-center gap-3">
                   <div className="flex-1 min-w-[12rem]">
-                    <p className="font-semibold text-gray-900">{l.supplierCompany}</p>
+                    <p className="font-semibold text-gray-900 flex items-center gap-2">{l.supplierCompany}
+                      {materials.some(m => m.supplierId === l.supplierId && m.supplierVerified) && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-100 text-green-700"><ShieldCheck size={10} />SSM Verified</span>}
+                    </p>
                     <p className="text-xs text-gray-400">{l.invitedEmail} · connected {since(l.respondedAt ?? l.createdAt)}</p>
                     {count === 0 && <p className="text-xs text-amber-600 mt-0.5">No materials listed yet, or not available right now</p>}
                   </div>

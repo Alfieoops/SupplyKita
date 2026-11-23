@@ -186,7 +186,7 @@ export type Database = {
           name: string
           stock_level: number
           supplier_id: string
-          unit_price: number
+          unit_price: number | null
           uom: string
           weight: string | null
         }
@@ -203,7 +203,7 @@ export type Database = {
           name: string
           stock_level?: number
           supplier_id: string
-          unit_price: number
+          unit_price?: number | null
           uom: string
           weight?: string | null
         }
@@ -220,7 +220,7 @@ export type Database = {
           name?: string
           stock_level?: number
           supplier_id?: string
-          unit_price?: number
+          unit_price?: number | null
           uom?: string
           weight?: string | null
         }
@@ -1121,6 +1121,7 @@ export type Database = {
           phone_number: string | null
           rating_count: number | null
           ssm_number: string | null
+          ssm_verified: boolean | null
           supplier_id: string | null
         }
         Relationships: [

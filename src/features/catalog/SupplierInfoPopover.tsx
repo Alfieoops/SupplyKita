@@ -4,7 +4,8 @@ import type { Material } from "@/types/domain";
 import { openStatus, type WeeklyHours } from "@/lib/hours";
 import { formatKm } from "@/lib/geo";
 
-// FR-C3: legitimacy, rating and contact for the supplier of a material.
+// FR-C3: legitimacy, rating and contact for the supplier of a material. The SSM badge is optional in V2,
+// and contact details only show if the supplier chose to share them.
 export function SupplierInfoPopover({ material, hours, distance, onClose, onMessage }: {
   material: Material; hours: WeeklyHours | undefined; distance: number | undefined; onClose: () => void;
   onMessage?: () => Promise<void>;
@@ -27,8 +28,10 @@ export function SupplierInfoPopover({ material, hours, distance, onClose, onMess
         </div>
         <div className="p-6 space-y-4 text-sm">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700"><Shield size={11} />SSM Verified</span>
-            {material.supplierSsm && <span className="text-xs text-gray-400 font-mono">{material.supplierSsm}</span>}
+            {material.supplierVerified ? <>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700"><Shield size={11} />SSM Verified</span>
+              {material.supplierSsm && <span className="text-xs text-gray-400 font-mono">{material.supplierSsm}</span>}
+            </> : <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-500">SSM not verified</span>}
           </div>
           <div className="flex items-center gap-2 text-gray-700">
             <Star size={15} className="text-amber-400 fill-amber-400" />
