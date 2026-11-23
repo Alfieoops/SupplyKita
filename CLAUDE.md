@@ -11,3 +11,7 @@ Web-based material supply management system connecting construction suppliers an
 - `npm run db:seed`: (re)apply demo accounts and materials from `src/app/state/seed.ts`
 - `npm run db:clean-tests`: delete all `@test.supplykita.dev` accounts and their data
 - `../SupplyKita-Docs/before-go-live.md`: development-only settings (demo logins, email confirmation off, raised login limit) that must be reversed before real users
+
+## Versions
+- **V2 (this folder, `main`)**: Supabase project `supplykita-v2` (xrcrjchbnxzsbtdnpyun), site https://supplykita-v2.vercel.app. All new work goes here.
+- **V1 (frozen backup)**: tag `v1.0` / branch `v1`, folder `~/Desktop/SupplyKita-V1`, Supabase `supplykita` (jchynacdvpsqbcnefbrw), site https://supplykita.vercel.app. Don't change it.
