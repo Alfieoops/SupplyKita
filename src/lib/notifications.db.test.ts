@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import { beforeAll, describe, expect, it } from "vitest";
 import { signInAs, signUpFresh } from "@/test/dbClients";
-import { addMaterial, placeOrder, verifiedSupplier, type Client, type Party } from "@/test/orderFixtures";
+import { addMaterial, connect, placeOrder, verifiedSupplier, type Client, type Party } from "@/test/orderFixtures";
 
 let admin: Client, S: Party, C: Party, O: Party, mat: number;
 const mine = async (p: { client: Client }) =>
@@ -12,6 +12,7 @@ beforeAll(async () => {
   S = await verifiedSupplier(admin);
   C = await signUpFresh("contractor");
   O = await signUpFresh("contractor");
+  await connect(C, S); await connect(O, S);
   mat = await addMaterial(S, { stock: 10, minStock: 5 });
 });
 

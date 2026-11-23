@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import { beforeAll, describe, expect, it } from "vitest";
 import { signInAs, signUpFresh } from "@/test/dbClients";
-import { addMaterial, defaultProject, placeOrder, verifiedSupplier, type Client, type Party } from "@/test/orderFixtures";
+import { addMaterial, connect, defaultProject, placeOrder, verifiedSupplier, type Client, type Party } from "@/test/orderFixtures";
 import type { Json } from "@/types/database";
 
 // Sprint 5 integrity fixes: slips must exist, text has limits, suspended suppliers can't touch photos,
@@ -15,6 +15,7 @@ beforeAll(async () => {
   admin = await signInAs("admin@supplykita.com");
   S = await verifiedSupplier(admin);
   C = await signUpFresh("contractor");
+  await connect(C, S);
   mat = await addMaterial(S, { stock: 1000, price: 20 });
 });
 
@@ -65,6 +66,7 @@ describe("integrity fixes", () => {
 
   it("excludes quote orders from time-to-accept", async () => {
     const T = await verifiedSupplier(admin);
+    await connect(C, T);
     const m = await addMaterial(T, { stock: 100, price: 20 });
     const normal = await placeOrder(C, [{ material_id: m, quantity: 1 }]);
     expect((await T.client.rpc("accept_order", { p_order_id: normal })).error).toBeNull();

@@ -4,7 +4,7 @@ import { signUpFresh } from "./dbClients";
 
 // Shared setup for database tests that need suppliers, materials and orders.
 export type Client = SupabaseClient<Database>;
-export type Party = { client: Client; userId: string };
+export type Party = { client: Client; userId: string; email?: string };
 
 export async function verifiedSupplier(admin: Client, deliveryFee = 15): Promise<Party> {
   const s = await signUpFresh("supplier");
@@ -13,6 +13,15 @@ export async function verifiedSupplier(admin: Client, deliveryFee = 15): Promise
   if (error) throw error;
   await s.client.from("suppliers").update({ flat_delivery_fee: deliveryFee }).eq("supplier_id", s.userId);
   return s;
+}
+
+// V2 supplier network: the contractor invites the supplier by email and the supplier accepts.
+export async function connect(c: Party, s: Party): Promise<number> {
+  const { data: linkId, error } = await c.client.rpc("invite_supplier", { p_email: s.email! });
+  if (error) throw error;
+  const accepted = await s.client.rpc("respond_supplier_link", { p_link_id: linkId!, p_accept: true });
+  if (accepted.error) throw accepted.error;
+  return linkId!;
 }
 
 export async function addMaterial(s: Party, opts: { stock?: number; minStock?: number; price?: number } = {}): Promise<number> {

@@ -26,6 +26,8 @@ import { useReport } from "@/features/reports/useReport";
 import { ContractorReports } from "@/features/reports/ContractorReports";
 import { ContractorProfile } from "@/features/profile/ContractorProfile";
 import { changePassword, updateContractorProfile } from "@/lib/api/users";
+import { inviteSupplier, removeLink } from "@/lib/api/network";
+import { ContractorSuppliers } from "@/features/network/ContractorSuppliers";
 
 // /contractor: contractor dashboard; creating a project reloads orders and projects.
 function Dashboard() {
@@ -46,7 +48,19 @@ function Catalog() {
   const { materials, cart, setCart, compareList, setCompareList, projects, currentUser } = useAppState();
   return <ContractorCatalog materials={materials} cart={cart} setCart={setCart} compareList={compareList} setCompareList={setCompareList}
     setPage={usePageNav()} projects={projects} hours={useDirectoryHours()} userId={currentUser!.id} initialSearch={useSearchParams()[0].get("q") ?? ""}
+    initialSupplier={useSearchParams()[0].get("supplier") ?? "All"}
     onMessageSupplier={supplierId => openChat(supplierId, materials, id => navigate(`/contractor/messages?c=${id}`))} />;
+}
+// /contractor/suppliers: the contractor's supplier network (invite, remove, open chat, view materials).
+function Suppliers() {
+  const navigate = useNavigate();
+  const { links, refreshLinks, materials, refreshMaterials } = useAppState();
+  return <ContractorSuppliers links={links} materials={materials} actions={{
+    invite: async email => { await inviteSupplier(email); await refreshLinks(); },
+    remove: async id => { await removeLink(id); await Promise.all([refreshLinks(), refreshMaterials()]); },
+    message: async supplierId => navigate(`/contractor/messages?c=${await startConversation(supplierId)}`),
+    viewMaterials: company => navigate(`/contractor/catalog?supplier=${encodeURIComponent(company)}`),
+  }} />;
 }
 // Opens (or creates) the chat with a supplier; a failure is shown instead of silently doing nothing.
 async function openChat(supplierId: string, materials: Material[], go: (conversationId: string) => void) {
@@ -163,6 +177,7 @@ function Profile() {
 
 export const contractorRoutes: RouteObject[] = [
   { index: true, element: <Dashboard /> },
+  { path: "suppliers", element: <Suppliers /> },
   { path: "catalog", element: <Catalog /> },
   { path: "compare", element: <Compare /> },
   { path: "cart", element: <Cart /> },

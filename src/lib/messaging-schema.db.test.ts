@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { signInAs, signUpFresh } from "@/test/dbClients";
-import { verifiedSupplier, type Client, type Party } from "@/test/orderFixtures";
+import { verifiedSupplier, connect, type Client, type Party } from "@/test/orderFixtures";
 
 let admin: Client, S: Party, C: Party, O: Party;
 
@@ -9,6 +9,7 @@ beforeAll(async () => {
   S = await verifiedSupplier(admin);
   C = await signUpFresh("contractor");
   O = await signUpFresh("contractor");
+  await connect(C, S); await connect(O, S);
 });
 
 describe("messaging tables", () => {
