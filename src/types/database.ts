@@ -46,6 +46,7 @@ export type Database = {
           employee_id: string | null
           full_name: string
         }
+        ComputedFields: never
         Insert: {
           admin_id: string
           department?: string | null
@@ -76,6 +77,7 @@ export type Database = {
           office_address: string | null
           pic_name: string | null
         }
+        ComputedFields: never
         Insert: {
           company_name: string
           contractor_id: string
@@ -108,6 +110,7 @@ export type Database = {
           last_message_at: string | null
           supplier_id: string
         }
+        ComputedFields: never
         Insert: {
           contractor_id: string
           conversation_id?: number
@@ -148,17 +151,18 @@ export type Database = {
       }
       dashboard_layouts: {
         Row: {
-          layout: Json
+          layout: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          layout: Json
+          layout: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          layout?: Json
+          layout?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -182,6 +186,7 @@ export type Database = {
           review_id: number
           score: number
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           contractor_id: string
@@ -249,6 +254,7 @@ export type Database = {
           uom: string
           weight: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -313,6 +319,7 @@ export type Database = {
           read_at: string | null
           sender_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attachment_path?: string | null
           body?: string | null
@@ -379,6 +386,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -420,6 +428,7 @@ export type Database = {
           subtotal: number | null
           uom: string
         }
+        ComputedFields: never
         Insert: {
           material_id?: number | null
           material_name: string
@@ -427,7 +436,7 @@ export type Database = {
           order_item_id?: number
           price_at_purchase: number
           quantity: number
-          subtotal?: number | null
+          subtotal?: never
           uom: string
         }
         Update: {
@@ -437,7 +446,7 @@ export type Database = {
           order_item_id?: number
           price_at_purchase?: number
           quantity?: number
-          subtotal?: number | null
+          subtotal?: never
           uom?: string
         }
         Relationships: [
@@ -472,6 +481,7 @@ export type Database = {
           order_id: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by?: string | null
@@ -536,6 +546,7 @@ export type Database = {
           total_amount: number
           vehicle_no: string | null
         }
+        ComputedFields: never
         Insert: {
           cancel_reason?: string | null
           contractor_company: string
@@ -664,6 +675,7 @@ export type Database = {
           status: string
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -712,6 +724,7 @@ export type Database = {
           procurement_id: number
           project_id: number
         }
+        ComputedFields: never
         Insert: {
           contractor_id: string
           created_at?: string
@@ -754,6 +767,7 @@ export type Database = {
           name: string
           project_id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done_at?: string | null
@@ -795,6 +809,7 @@ export type Database = {
           start_date: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           budget?: number
           contractor_id: string
@@ -837,7 +852,7 @@ export type Database = {
         Row: {
           created_at: string
           delivery_fee: number | null
-          items: Json
+          items: NonNullable<Json>
           lead_time_days: number | null
           note: string | null
           proposed_by: string | null
@@ -845,10 +860,11 @@ export type Database = {
           revision_id: number
           round: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delivery_fee?: number | null
-          items: Json
+          items: NonNullable<Json>
           lead_time_days?: number | null
           note?: string | null
           proposed_by?: string | null
@@ -859,7 +875,7 @@ export type Database = {
         Update: {
           created_at?: string
           delivery_fee?: number | null
-          items?: Json
+          items?: NonNullable<Json>
           lead_time_days?: number | null
           note?: string | null
           proposed_by?: string | null
@@ -899,7 +915,9 @@ export type Database = {
           status: string
           supplier_id: string
           valid_until: string | null
+          quote_is_expired: boolean | null
         }
+        ComputedFields: "quote_is_expired"
         Insert: {
           contractor_id: string
           conversation_id: number
@@ -992,6 +1010,7 @@ export type Database = {
           score: number
           supplier_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           contractor_id: string
@@ -1049,6 +1068,7 @@ export type Database = {
           supplier_id: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           closes_at?: string | null
           is_closed?: boolean
@@ -1089,7 +1109,9 @@ export type Database = {
           responded_at: string | null
           status: string
           supplier_id: string | null
+          notify_link_request: undefined | null
         }
+        ComputedFields: "notify_link_request"
         Insert: {
           contractor_id: string
           created_at?: string
@@ -1138,8 +1160,12 @@ export type Database = {
           business_address: string | null
           category: string | null
           company_name: string
+          delivery_fee_min: number
+          delivery_fee_per_km: number
+          delivery_fee_type: string
           district: string | null
           flat_delivery_fee: number
+          fulfilment_options: string
           lat: number | null
           lng: number | null
           ssm_doc_path: string | null
@@ -1150,13 +1176,18 @@ export type Database = {
           supplier_id: string
           verify_status: string
         }
+        ComputedFields: never
         Insert: {
           avg_rating?: number | null
           business_address?: string | null
           category?: string | null
           company_name: string
+          delivery_fee_min?: number
+          delivery_fee_per_km?: number
+          delivery_fee_type?: string
           district?: string | null
           flat_delivery_fee?: number
+          fulfilment_options?: string
           lat?: number | null
           lng?: number | null
           ssm_doc_path?: string | null
@@ -1172,8 +1203,12 @@ export type Database = {
           business_address?: string | null
           category?: string | null
           company_name?: string
+          delivery_fee_min?: number
+          delivery_fee_per_km?: number
+          delivery_fee_type?: string
           district?: string | null
           flat_delivery_fee?: number
+          fulfilment_options?: string
           lat?: number | null
           lng?: number | null
           ssm_doc_path?: string | null
@@ -1203,6 +1238,7 @@ export type Database = {
       }
       users: {
         Row: {
+          avatar_path: string | null
           created_at: string
           email: string
           phone_number: string | null
@@ -1211,7 +1247,9 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
+          avatar_path?: string | null
           created_at?: string
           email: string
           phone_number?: string | null
@@ -1221,6 +1259,7 @@ export type Database = {
           username: string
         }
         Update: {
+          avatar_path?: string | null
           created_at?: string
           email?: string
           phone_number?: string | null
@@ -1239,6 +1278,7 @@ export type Database = {
           material_id: number | null
           review_count: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       supplier_directory: {
@@ -1246,8 +1286,12 @@ export type Database = {
           avg_rating: number | null
           category: string | null
           company_name: string | null
+          delivery_fee_min: number | null
+          delivery_fee_per_km: number | null
+          delivery_fee_type: string | null
           district: string | null
           flat_delivery_fee: number | null
+          fulfilment_options: string | null
           lat: number | null
           lng: number | null
           phone_number: string | null
@@ -1256,6 +1300,7 @@ export type Database = {
           ssm_verified: boolean | null
           supplier_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "suppliers_supplier_id_fkey"
@@ -1270,7 +1315,7 @@ export type Database = {
     Functions: {
       accept_order: { Args: { p_order_id: number }; Returns: undefined }
       accept_quote: { Args: { p_quote_id: number }; Returns: number }
-      auth_role: { Args: never; Returns: string }
+      auth_role: { Args: Record<PropertyKey, never>; Returns: string }
       avg_hours_to: {
         Args: { p_order_ids: number[]; p_status: string }
         Returns: number
@@ -1300,6 +1345,14 @@ export type Database = {
         Args: { p_quote_id: number; p_reason?: string }
         Returns: undefined
       }
+      delivery_fee_for: {
+        Args: { p_project: number; p_supplier: string }
+        Returns: number
+      }
+      distance_km: {
+        Args: { lat1: number; lat2: number; lng1: number; lng2: number }
+        Returns: number
+      }
       ensure_conversation: {
         Args: { p_contractor: string; p_supplier: string }
         Returns: number
@@ -1309,8 +1362,8 @@ export type Database = {
         Returns: boolean
       }
       invite_supplier: { Args: { p_email: string }; Returns: number }
-      is_active_user: { Args: never; Returns: boolean }
-      is_admin: { Args: never; Returns: boolean }
+      is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_conversation_party: {
         Args: { p_conversation_id: number }
         Returns: boolean
@@ -1319,10 +1372,10 @@ export type Database = {
         Args: { p_supplier_id: string }
         Returns: boolean
       }
-      is_seeding: { Args: never; Returns: boolean }
-      is_trusted_write: { Args: never; Returns: boolean }
+      is_seeding: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_trusted_write: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_conversations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           contractor_company: string
           contractor_id: string
@@ -1335,7 +1388,7 @@ export type Database = {
         }[]
       }
       list_supplier_links: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           contractor_company: string
           contractor_id: string
@@ -1412,7 +1465,12 @@ export type Database = {
         Returns: undefined
       }
       notify_link_request: {
-        Args: { p_link: Database["public"]["Tables"]["supplier_links"]["Row"] }
+        Args: {
+          p_link: Omit<
+            Database["public"]["Tables"]["supplier_links"]["Row"],
+            Database["public"]["Tables"]["supplier_links"]["ComputedFields"]
+          >
+        }
         Returns: undefined
       }
       on_time_rate: { Args: { p_order_ids: number[] }; Returns: number }
@@ -1422,6 +1480,7 @@ export type Database = {
           p_fulfilment?: string
           p_items: Json
           p_payment_method: string
+          p_pickup_suppliers?: string[]
           p_po_number: string
           p_project_id: number
         }
@@ -1440,19 +1499,27 @@ export type Database = {
         }
         Returns: undefined
       }
-      public_stats: { Args: never; Returns: Json }
+      public_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       quote_event: {
         Args: {
           p_body: string
           p_notify: string
           p_title: string
           p_type: string
-          q: Database["public"]["Tables"]["quotes"]["Row"]
+          q: Omit<
+            Database["public"]["Tables"]["quotes"]["Row"],
+            Database["public"]["Tables"]["quotes"]["ComputedFields"]
+          >
         }
         Returns: undefined
       }
       quote_is_expired: {
-        Args: { q: Database["public"]["Tables"]["quotes"]["Row"] }
+        Args: {
+          q: Omit<
+            Database["public"]["Tables"]["quotes"]["Row"],
+            Database["public"]["Tables"]["quotes"]["ComputedFields"]
+          >
+        }
         Returns: boolean
       }
       quote_response_hours: {

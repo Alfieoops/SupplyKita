@@ -8,7 +8,6 @@ import { listOrders, rateOrder as rateOrderApi } from "@/lib/api/orders";
 import { listProjects } from "@/lib/api/projects";
 import { listNotifications, markNotificationsRead, subscribeToNotifications, type AppNotification } from "@/lib/api/notifications";
 import { listLinks, type SupplierLink } from "@/lib/api/network";
-import { toast } from "sonner";
 
 const SUSPENDED_MESSAGE = "This account has been suspended. Contact support.";
 
@@ -117,12 +116,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; unsubscribe(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Live notifications: show a toast and reload whatever the event changed.
+  // Live notifications: add to the bell (which shows the pop-up) and reload whatever the event changed.
   useEffect(() => {
     if (!currentUserId) return;
     return subscribeToNotifications(currentUserId, n => {
       setNotifications(prev => (prev.some(p => p.id === n.id) ? prev : [n, ...prev]));
-      toast(n.title, { description: n.body });
       const reload = n.type === "stock_low" ? refreshMaterials : n.type.startsWith("ssm_") ? refreshUsers
         : n.type.startsWith("link_") ? () => Promise.all([refreshLinks(), refreshMaterials()]).then(() => {}) : refreshOrders;
       reload().catch(() => {});

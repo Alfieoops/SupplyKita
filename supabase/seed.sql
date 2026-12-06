@@ -448,6 +448,9 @@ insert into public.supplier_links (contractor_id, supplier_id, invited_email, st
 values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000007', 'supplier5@supplykita.com', 'accepted', now())
 on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;
 insert into public.supplier_links (contractor_id, supplier_id, invited_email, status, responded_at)
+values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000005', 'supplier3@supplykita.com', 'accepted', now())
+on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;
+insert into public.supplier_links (contractor_id, supplier_id, invited_email, status, responded_at)
 values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000004', 'supplier2@supplykita.com', 'pending', null)
 on conflict (contractor_id, invited_email) do update set supplier_id = excluded.supplier_id, status = excluded.status, responded_at = excluded.responded_at;
 insert into public.supplier_links (contractor_id, supplier_id, invited_email, status, responded_at)

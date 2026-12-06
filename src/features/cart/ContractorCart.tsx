@@ -1,8 +1,9 @@
+import { estimateDeliveryFee } from "@/lib/deliveryFee";
 import { useState } from "react";
 import { ShoppingCart, X, CheckCircle, AlertTriangle, ArrowRight, Folder, FolderPlus, CreditCard, Landmark } from "lucide-react";
 import { Input } from "@/app/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
-import type { PaymentMethod, User, Material, CartItem, Project } from "@/types/domain";
+import type { PaymentMethod, User, Material, CartItem, Project, FulfilmentOptions } from "@/types/domain";
 import type { PlaceOrderInput } from "@/lib/api/orders";
 import type { ProjectInput } from "@/lib/api/projects";
 import { LocationPicker } from "@/features/profile/LocationPicker";
@@ -10,6 +11,9 @@ import { fmt } from "@/lib/format";
 
 // Cart & Checkout page (contractor). Lists the cart grouped by supplier, lets the contractor pick a
 // project folder (or create one), delivery address, PO number and payment method, then places the order.
+// A material's supplier delivery fee rule, as checkout needs it.
+const feeRule = (m: Material) => ({ type: m.supplierFeeType, flat: m.supplierDeliveryFee, perKm: m.supplierFeePerKm, min: m.supplierFeeMin });
+
 export function ContractorCart({ cart, setCart, user, materials, projects, onPlaceOrder, onCreateProject, setPage, onRequestQuote }: {
   cart: CartItem[]; setCart: (c: CartItem[]) => void; user: User; materials: Material[]; projects: Project[];
   onPlaceOrder: (input: PlaceOrderInput) => Promise<string[]>;
@@ -28,7 +32,8 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
   const [purchaseOrderNo, setPurchaseOrderNo] = useState("PO-" + new Date().getFullYear() + "-");
   const [deliveryAddress, setDeliveryAddress] = useState(user.address || "");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Online Banking");
-  const [pickup, setPickup] = useState(false);  // V2: collect from the suppliers instead of delivery
+  // V2 Stage 5: the suppliers the contractor will collect from; every other supplier delivers.
+  const [pickupIds, setPickupIds] = useState<string[]>([]);
   const [stockError, setStockError] = useState("");
   const [busy, setBusy] = useState(false);
   // Quantity box / remove button: 0 removes the item; a quantity above the stock is ignored.
@@ -43,12 +48,23 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
   // Always use the latest copy of a material (price and stock may have changed since it was added).
   const current = (m: Material) => materials.find(x => x.id === m.id) ?? m;
   // Estimate only: the database sets the final prices and delivery fees when the order is placed.
+  // The delivery site: the chosen project folder, or the pin of the one being added.
+  const site = showNew ? newPin : (myProjects.find(p => p.id === selProject) ?? {});
   const supplierBreakdown = Array.from(cart.reduce((groups, item) => {
     const material = current(item.material);
-    const g = groups.get(material.supplier) ?? { items: 0, fee: pickup ? 0 : material.supplierDeliveryFee ?? 0, supplierId: material.supplierId };
+    const offers = material.supplierFulfilment ?? "Both";
+    // A supplier that only does pickup is always pickup; one that only delivers always delivers.
+    const pickup = offers === "Pickup" || (offers === "Both" && !!material.supplierId && pickupIds.includes(material.supplierId));
+    const g = groups.get(material.supplier) ?? { items: 0, fee: pickup ? 0 : estimateDeliveryFee(feeRule(material), { lat: material.supplierLat, lng: material.supplierLng }, site),
+      perKm: material.supplierFeeType === "PerKm", supplierId: material.supplierId, offers, pickup };
     groups.set(material.supplier, { ...g, items: g.items + (material.price ?? 0) * item.qty });
     return groups;
-  }, new Map<string, { items: number; fee: number; supplierId?: string }>()).entries());
+  }, new Map<string, { items: number; fee: number; perKm: boolean; supplierId?: string; offers: FulfilmentOptions; pickup: boolean }>()).entries());
+  const anyDelivery = supplierBreakdown.some(([, g]) => !g.pickup);
+  const anyPickup = supplierBreakdown.some(([, g]) => g.pickup);
+  // Delivery / Self-pickup toggle on a supplier that offers both.
+  const choose = (supplierId: string, pickup: boolean) =>
+    setPickupIds(ids => pickup ? [...ids.filter(id => id !== supplierId), supplierId] : ids.filter(id => id !== supplierId));
   const subtotal = supplierBreakdown.reduce((s, [, g]) => s + g.items, 0);
   const deliveryTotal = supplierBreakdown.reduce((s, [, g]) => s + g.fee, 0);
   const total = subtotal + deliveryTotal;
@@ -63,7 +79,7 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
     if (showNew && (!newProject.name.trim() || !newProject.location.trim() || !(Number(newProject.budget) > 0))) {
       setStockError("Complete the new project's name, site location and budget."); return;
     }
-    if (!purchaseOrderNo.trim() || (!pickup && !deliveryAddress.trim())) { setStockError("Enter the purchase order reference and delivery address."); return; }
+    if (!purchaseOrderNo.trim() || (anyDelivery && !deliveryAddress.trim())) { setStockError("Enter the purchase order reference and delivery address."); return; }
     setBusy(true);
     try {
       let projectId = selProject;
@@ -74,8 +90,9 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
         setSelProject(projectId);
         setShowNew(false);
       }
-      await onPlaceOrder({ projectId, deliveryAddress: pickup ? "Self-pickup from the supplier" : deliveryAddress.trim(), paymentMethod,
-        fulfilment: pickup ? "Pickup" : "Delivery", poNumber: purchaseOrderNo.trim(),
+      await onPlaceOrder({ projectId, deliveryAddress: anyDelivery ? deliveryAddress.trim() : "Self-pickup from the supplier", paymentMethod,
+        fulfilment: anyDelivery ? "Delivery" : "Pickup",
+        pickupSuppliers: supplierBreakdown.filter(([, g]) => g.pickup && g.supplierId).map(([, g]) => g.supplierId!), poNumber: purchaseOrderNo.trim(),
         items: cart.map(c => ({ materialId: c.material.id, qty: c.qty })), milestoneId: showNew ? undefined : milestoneId || undefined });
       setCart([]);
       setPage("c-orders");
@@ -180,8 +197,18 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
             </div>
             {supplierBreakdown.map(([supplierName, g]) => (
               <div key={supplierName} className="flex items-center justify-between px-3 py-2.5 text-xs">
-                <span className="font-semibold text-gray-700">{supplierName}<span className="block font-normal text-gray-400">{pickup ? "Self-pickup, no delivery fee" : `Delivery fee ${fmt(g.fee)}`}</span>
-                  {onRequestQuote && g.supplierId && <button onClick={() => onRequestQuote(g.supplierId!)} className="block font-bold text-amber-700 hover:underline mt-0.5">Request a quote instead</button>}</span>
+                <span><span className="block text-sm font-bold text-gray-900">{supplierName}</span><span className="block text-xs font-normal text-gray-400">{g.pickup ? "Self-pickup, no delivery fee" : `Delivery fee ${fmt(g.fee)}${g.perKm ? " (by distance, estimate)" : ""}`}</span>
+                  {g.offers === "Both" && g.supplierId ? (
+                    <span role="radiogroup" aria-label={`${supplierName}: delivery or pickup`} className="inline-flex mt-1 rounded-lg border border-gray-200 overflow-hidden">
+                      {([["Delivery", false], ["Self-pickup", true]] as const).map(([label, value]) => (
+                        <button key={label} type="button" role="radio" aria-checked={g.pickup === value} onClick={() => choose(g.supplierId!, value)}
+                          className={`px-2 py-0.5 text-xs font-semibold ${g.pickup === value ? "bg-[#2C3E50] text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}>{label}</button>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="inline-block mt-1 px-2 py-0.5 rounded-lg bg-gray-100 text-xs font-semibold text-gray-600">{g.offers === "Pickup" ? "Self-pickup only" : "Delivery only"}</span>
+                  )}
+                  {onRequestQuote && g.supplierId && <button onClick={() => onRequestQuote(g.supplierId!)} className="block text-xs font-semibold text-amber-700 hover:underline mt-1.5">Request a quote instead</button>}</span>
                 <span className="font-bold text-gray-900">{fmt(g.items + g.fee)}</span>
               </div>
             ))}
@@ -190,17 +217,10 @@ export function ContractorCart({ cart, setCart, user, materials, projects, onPla
             <label htmlFor="cart-po" className="block text-xs font-semibold text-gray-600 mb-1.5">Purchase order reference</label>
             <Input id="cart-po" maxLength={50} value={purchaseOrderNo} onChange={e => setPurchaseOrderNo(e.target.value)} placeholder="e.g. PO-MBC-2025-001" />
           </div>
-          <div role="radiogroup" aria-label="Delivery or pickup" className="grid grid-cols-2 gap-2">
-            {([["Delivery", false, "Supplier delivers to site"], ["Self-pickup", true, "You collect, no delivery fee"]] as const).map(([label, value, hint]) => (
-              <button key={label} type="button" role="radio" aria-checked={pickup === value} onClick={() => setPickup(value)}
-                className={`text-left px-3 py-2 rounded-xl border text-xs ${pickup === value ? "border-[#2C3E50] bg-slate-50 ring-1 ring-[#2C3E50]" : "border-gray-200 hover:bg-gray-50"}`}>
-                <span className="block font-bold text-gray-900">{label}</span><span className="text-gray-500">{hint}</span>
-              </button>
-            ))}
-          </div>
-          {pickup ? (
-            <p className="text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">Each supplier tells you when your order is ready to collect. Message them for directions or a pickup time.</p>
-          ) : (
+          {anyPickup && (
+            <p className="text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">Suppliers you collect from tell you when your order is ready. Message them for directions or a pickup time.</p>
+          )}
+          {anyDelivery && (
           <div>
             <label htmlFor="cart-address" className="block text-xs font-semibold text-gray-600 mb-1.5">Delivery address</label>
             <Input id="cart-address" maxLength={500} value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} placeholder="Project site delivery address" />

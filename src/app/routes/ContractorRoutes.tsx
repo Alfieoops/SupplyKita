@@ -1,3 +1,4 @@
+import { MyProfilePhoto } from "@/components/profile/ProfilePhotoCard";
 import { useEffect, useState } from "react";
 import type { WeeklyHours } from "@/lib/hours";
 import { listDirectoryHours } from "@/lib/api/hours";
@@ -193,9 +194,9 @@ function Messages() {
 function Profile() {
   const { currentUser, refreshUsers } = useAppState();
   const me = currentUser!;
-  return <ContractorProfile me={me}
+  return <><MyProfilePhoto /><ContractorProfile me={me}
     onSave={async p => { await updateContractorProfile(me.id, p); await refreshUsers(); }}
-    onChangePassword={(current, next) => changePassword(me.email, current, next)} />;
+    onChangePassword={(current, next) => changePassword(me.email, current, next)} /></>;
 }
 
 export const contractorRoutes: RouteObject[] = [

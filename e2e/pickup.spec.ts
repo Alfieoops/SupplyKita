@@ -73,3 +73,46 @@ test("Order again puts a past order's materials back in the cart", async ({ page
   await expect(page).toHaveURL("/contractor/cart");
   await expect(page.getByText("Gypsum Board 9mm").first()).toBeVisible();
 });
+
+// V2 Stage 5 (evaluation feedback): each supplier says whether they deliver, and checkout follows it.
+test.describe("supplier delivery setting", () => {
+  test.describe.configure({ mode: "serial" });
+
+  test("supplier sets 'Delivery only' on the profile page", async ({ page }) => {
+    const supplier = await asUser("supplier@supplykita.com");
+    try {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Supplier", exact: true }).click();
+      await expect(page).toHaveURL("/supplier");
+      await page.goto("/supplier/profile");
+      await page.getByLabel("How contractors get their orders").selectOption("Delivery");
+      await page.getByRole("button", { name: "Save Changes" }).click();
+      await expect.poll(async () => (await supplier.from("suppliers").select("fulfilment_options").single()).data?.fulfilment_options).toBe("Delivery");
+    } finally {
+      await supplier.from("suppliers").update({ fulfilment_options: "Both" }).eq("supplier_id", "00000000-0000-0000-0000-000000000001");
+    }
+  });
+
+  test("checkout lets the contractor choose per supplier", async ({ page }) => {
+    const kk = await asUser("supplier3@supplykita.com");
+    await kk.from("suppliers").update({ fulfilment_options: "Pickup" }).eq("supplier_id", "00000000-0000-0000-0000-000000000005");
+    try {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Contractor", exact: true }).click();
+      await page.getByRole("button", { name: "Browse Catalog" }).click();
+      for (const name of ["Portland Cement 50kg", "Weather Shield Paint 20L"]) {
+        await page.getByTestId("material-card").filter({ hasText: name }).getByRole("button", { name: /Add to Cart/ }).click();
+      }
+      await page.locator("aside nav button", { hasText: "Cart" }).click();
+      // KK Hardware only offers pickup; Borneo offers both and starts on delivery.
+      await expect(page.getByText("Self-pickup only")).toBeVisible();
+      const borneo = page.getByRole("radiogroup", { name: /Borneo Building Supplies/ });
+      await expect(borneo.getByRole("radio", { name: "Delivery" })).toHaveAttribute("aria-checked", "true");
+      await expect(page.getByLabel("Delivery address")).toBeVisible();
+      await borneo.getByRole("radio", { name: "Self-pickup" }).click();
+      await expect(page.getByLabel("Delivery address")).toHaveCount(0);
+    } finally {
+      await kk.from("suppliers").update({ fulfilment_options: "Both" }).eq("supplier_id", "00000000-0000-0000-0000-000000000005");
+    }
+  });
+});

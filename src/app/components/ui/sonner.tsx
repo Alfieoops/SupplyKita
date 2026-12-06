@@ -17,6 +17,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-border": "var(--border)",
         } as React.CSSProperties
       }
+      // Darker description text so the pop-up body is easy to read.
+      toastOptions={{ classNames: { description: "!text-gray-600 !text-[13px]" } }}
       {...props}
     />
   );

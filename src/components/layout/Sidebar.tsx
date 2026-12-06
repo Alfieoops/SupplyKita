@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/profile/Avatar";
 import { Package, ShoppingCart, LayoutDashboard, Users, LogOut, X, Truck, BarChart2, Building2, Box, Menu, Shield, Scale, Receipt, ClipboardList, Home, MessageSquare, UserCircle, HardHat } from "lucide-react";
 import type { User } from "@/types/domain";
 import { useAppState } from "@/app/state/AppState";
@@ -59,7 +60,7 @@ export function Sidebar({ user, page, setPage, onLogout, cartCount, compareCount
         </div>
         <div className="px-4 py-4 border-b border-white/8">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#2C3E50] border border-white/15 flex items-center justify-center text-sm font-extrabold flex-shrink-0">{user.name.charAt(0)}</div>
+            <Avatar user={user} size={36} className="border border-white/15" />
             <div className="min-w-0">
               <p className="text-sm font-semibold truncate">{user.name}</p>
               <p className="text-xs text-white/45 truncate">{user.company}</p>

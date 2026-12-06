@@ -1,3 +1,4 @@
+import { MyProfilePhoto } from "@/components/profile/ProfilePhotoCard";
 import { removeLink, respondToLink } from "@/lib/api/network";
 import { SupplierContractors } from "@/features/network/SupplierContractors";
 import { useEffect, useState } from "react";
@@ -74,12 +75,13 @@ function Profile() {
   const [hours, setHours] = useState<WeeklyHours | null>(null);
   const userId = currentUser!.id;
   useEffect(() => { getHours(userId).then(setHours); }, [userId]);
-  return (
+  return (<>
+    <MyProfilePhoto />
     <SupplierProfile user={currentUser!} hours={hours}
       onSave={async patch => { await updateSupplierProfile(userId, patch); await refreshUsers(); }}
       onSaveHours={async week => { await saveHours(week); setHours(week); }}
       onChangePassword={(current, next) => changePassword(currentUser!.email, current, next)} />
-  );
+  </>);
 }
 
 // /supplier/reports: sales report for the chosen date range.

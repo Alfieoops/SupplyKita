@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toMaterial, toOrder, toProject, toUser } from "./mappers";
 
-const baseUser = { user_id: "u-4", username: "Rozita Hassan", email: "s2@x.com", phone_number: "+6088", status: "Active", created_at: "2024-01-01T00:00:00Z" };
+const baseUser = { user_id: "u-4", username: "Rozita Hassan", email: "s2@x.com", phone_number: "+6088", status: "Active", created_at: "2024-01-01T00:00:00Z", avatar_path: null };
 
 describe("toUser", () => {
   it("maps a pending supplier", () => {
