@@ -95,3 +95,62 @@ describe("material reviews", () => {
     expect((await X.client.from("material_rating_summary").select("material_id").eq("material_id", mat)).data).toEqual([]);
   });
 });
+
+// V2 Stage 5 (evaluation feedback): the supplier says whether they deliver, offer pickup, or both.
+describe("supplier fulfilment options", () => {
+  let T: Party, tMat: number;
+  beforeAll(async () => {
+    T = await verifiedSupplier(admin, 40);
+    await connect(C, T);
+    tMat = await addMaterial(T, { stock: 100, price: 8 });
+  });
+  const withProject = async <R,>(fn: (p: number) => PromiseLike<R>) => fn(await defaultProject(C));
+
+  it("a supplier can set its own option, and it shows in the directory", async () => {
+    expect((await T.client.from("suppliers").update({ fulfilment_options: "Delivery" }).eq("supplier_id", T.userId).select("supplier_id")).error).toBeNull();
+    const { data } = await C.client.from("supplier_directory").select("fulfilment_options").eq("supplier_id", T.userId).single();
+    expect(data!.fulfilment_options).toBe("Delivery");
+  });
+
+  it("refuses pickup from a delivery-only supplier, and delivery from a pickup-only one", async () => {
+    await T.client.from("suppliers").update({ fulfilment_options: "Delivery" }).eq("supplier_id", T.userId);
+    const a = await withProject(p => C.client.rpc("place_order", { p_project_id: p, p_delivery_address: "Self-pickup", p_payment_method: "Credit Terms (30 days)",
+      p_po_number: "X", p_items: [{ material_id: tMat, quantity: 1 }] as unknown as Json, p_fulfilment: "Pickup" }));
+    expect(a.error?.message).toMatch(/only delivers/);
+    await T.client.from("suppliers").update({ fulfilment_options: "Pickup" }).eq("supplier_id", T.userId);
+    const b = await withProject(p => C.client.rpc("place_order", { p_project_id: p, p_delivery_address: "Site A", p_payment_method: "Credit Terms (30 days)",
+      p_po_number: "X", p_items: [{ material_id: tMat, quantity: 1 }] as unknown as Json, p_fulfilment: "Delivery" }));
+    expect(b.error?.message).toMatch(/only offers self-pickup/);
+  });
+
+  it("one checkout can deliver from one supplier and collect from another", async () => {
+    await T.client.from("suppliers").update({ fulfilment_options: "Pickup" }).eq("supplier_id", T.userId);
+    const { data, error } = await withProject(p => C.client.rpc("place_order", { p_project_id: p, p_delivery_address: "Site A",
+      p_payment_method: "Credit Terms (30 days)", p_po_number: "MIX",
+      p_items: [{ material_id: mat, quantity: 1 }, { material_id: tMat, quantity: 1 }] as unknown as Json, p_pickup_suppliers: [T.userId] }));
+    expect(error).toBeNull();
+    const orders = await Promise.all(data![0].order_ids.map(order));
+    const bySupplier = Object.fromEntries(orders.map(o => [o.supplier_id, o]));
+    expect(bySupplier[S.userId]).toMatchObject({ fulfilment: "Delivery" });
+    expect(Number(bySupplier[S.userId].delivery_fee)).toBe(25);
+    expect(bySupplier[T.userId]).toMatchObject({ fulfilment: "Pickup", delivery_fee: 0 });
+  });
+  it("a per-km supplier charges by distance to the site, never below the minimum", async () => {
+    await T.client.from("suppliers").update({ fulfilment_options: "Both", delivery_fee_type: "PerKm", delivery_fee_per_km: 2, delivery_fee_min: 30,
+      lat: 5.9804, lng: 116.0735 }).eq("supplier_id", T.userId);  // Kota Kinabalu
+    const project = await defaultProject(C);
+    const place = async () => {
+      const { data, error } = await C.client.rpc("place_order", { p_project_id: project, p_delivery_address: "Site A", p_payment_method: "Credit Terms (30 days)",
+        p_po_number: "KM", p_items: [{ material_id: tMat, quantity: 1 }] as unknown as Json });
+      if (error) throw error;
+      return Number((await order(data![0].order_ids[0])).delivery_fee);
+    };
+    await C.client.from("projects").update({ lat: null, lng: null }).eq("project_id", project);
+    expect(await place()).toBe(30);  // no site location: the minimum
+    await C.client.from("projects").update({ lat: 5.8394, lng: 118.1172 }).eq("project_id", project);  // Sandakan, about 226 km
+    const fee = await place();
+    expect(fee).toBeGreaterThan(440); expect(fee).toBeLessThan(460);
+    await T.client.from("suppliers").update({ delivery_fee_type: "Flat" }).eq("supplier_id", T.userId);
+  });
+});
+

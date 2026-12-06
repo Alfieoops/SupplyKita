@@ -145,11 +145,12 @@ for (const [table, column] of [["projects", "project_id"], ["procurements", "pro
   out.push(keepCounterAhead(table, column));
 }
 
-// V2 supplier network: the demo contractor works with Borneo Building Supplies and Premier Timber,
-// and is waiting on Sabah Cement; Sinar Jaya has asked Borneo Building Supplies to connect.
+// V2 supplier network: the demo contractor works with Borneo Building Supplies, Premier Timber and
+// KK Hardware (SSM still pending, so the verified-only filter has something to hide), and is waiting on Sabah Cement; Sinar Jaya has asked Borneo Building Supplies to connect.
 const LINKS: [contractor: string, supplier: string, status: string][] = [
   ["00000000-0000-0000-0000-000000000002", "00000000-0000-0000-0000-000000000001", "accepted"],
   ["00000000-0000-0000-0000-000000000002", "00000000-0000-0000-0000-000000000007", "accepted"],
+  ["00000000-0000-0000-0000-000000000002", "00000000-0000-0000-0000-000000000005", "accepted"],
   ["00000000-0000-0000-0000-000000000002", "00000000-0000-0000-0000-000000000004", "pending"],
   ["00000000-0000-0000-0000-000000000008", "00000000-0000-0000-0000-000000000001", "pending"],
 ];

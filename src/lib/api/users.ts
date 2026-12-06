@@ -26,6 +26,8 @@ export async function setUserStatus(userId: string, status: UserStatus): Promise
 export interface SupplierProfilePatch {
   name?: string; phone?: string; company?: string; address?: string; district?: string;
   category?: string; lat?: number; lng?: number; flatDeliveryFee?: number;
+  fulfilmentOptions?: "Both" | "Delivery" | "Pickup";
+  deliveryFeeType?: "Flat" | "PerKm"; deliveryFeePerKm?: number; deliveryFeeMin?: number;
 }
 
 export async function updateSupplierProfile(userId: string, p: SupplierProfilePatch): Promise<void> {
@@ -35,7 +37,8 @@ export async function updateSupplierProfile(userId: string, p: SupplierProfilePa
   }
   const supplierPatch = {
     company_name: p.company, business_address: p.address, district: p.district, category: p.category,
-    lat: p.lat, lng: p.lng, flat_delivery_fee: p.flatDeliveryFee,
+    lat: p.lat, lng: p.lng, flat_delivery_fee: p.flatDeliveryFee, fulfilment_options: p.fulfilmentOptions,
+    delivery_fee_type: p.deliveryFeeType, delivery_fee_per_km: p.deliveryFeePerKm, delivery_fee_min: p.deliveryFeeMin,
   };
   if (Object.values(supplierPatch).some(v => v !== undefined)) {
     checkChanged(await supabase.from("suppliers").update(supplierPatch).eq("supplier_id", userId).select("supplier_id"), "Saving your business profile");
@@ -74,4 +77,20 @@ export async function updateContractorProfile(userId: string, p: ContractorProfi
   checkChanged(await supabase.from("contractors")
     .update({ company_name: company, office_address: address || null, district: p.district || null })
     .eq("contractor_id", userId).select("contractor_id"), "Saving your company details");
+}
+
+// V2 Stage 5: profile photo. Each upload gets a new file name, so browsers never show a cached old photo.
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export async function uploadAvatar(userId: string, file: File, oldPath?: string | null): Promise<void> {
+  if (!AVATAR_TYPES.includes(file.type)) throw new ApiError("Choose a JPG, PNG or WebP image.");
+  if (file.size > 2 * 1024 * 1024) throw new ApiError("The photo can be at most 2 MB.");
+  const path = `${userId}/avatar-${Date.now()}.${file.type.split("/")[1]}`;
+  check(await supabase.storage.from("avatars").upload(path, file, { contentType: file.type }), "Uploading the photo");
+  checkChanged(await supabase.from("users").update({ avatar_path: path }).eq("user_id", userId).select("user_id"), "Saving your photo");
+  if (oldPath) await supabase.storage.from("avatars").remove([oldPath]);
+}
+
+export async function removeAvatar(userId: string, oldPath?: string | null): Promise<void> {
+  checkChanged(await supabase.from("users").update({ avatar_path: null }).eq("user_id", userId).select("user_id"), "Removing your photo");
+  if (oldPath) await supabase.storage.from("avatars").remove([oldPath]);
 }

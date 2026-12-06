@@ -14,7 +14,7 @@ export function Layout({ children, user, page, setPage, onLogout, cartCount, com
     <div className="min-h-screen bg-[#F4F7F6] flex">
       <Sidebar user={user} page={page} setPage={setPage} onLogout={onLogout} cartCount={cartCount} compareCount={compareCount} open={open} setOpen={setOpen} />
       <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
-        <TopBar title={title} user={user} cartCount={cartCount} setPage={setPage} onMenu={() => setOpen(true)} />
+        <TopBar title={title} user={user} cartCount={cartCount} setPage={setPage} onMenu={() => setOpen(true)} onLogout={onLogout} />
         <main className="flex-1 p-5 lg:p-6">{children}</main>
       </div>
     </div>

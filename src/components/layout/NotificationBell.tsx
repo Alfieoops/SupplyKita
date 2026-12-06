@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
+import { toast } from "sonner";
 import type { AppNotification } from "@/lib/api/notifications";
 
 // How long ago something happened: "just now", "5 min ago", "3 h ago", or the date.
@@ -18,6 +19,30 @@ export function NotificationBell({ notifications, onMarkRead, onOpen }: {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const unread = notifications.filter(n => !n.readAt).length;
+  const [ring, setRing] = useState(false);
+  const seen = useRef<Set<string> | null>(null);
+
+  // V2 Stage 5 (evaluation feedback): a pop-up with a "View" button for each new notification,
+  // a short shake of the bell, and the unread count in the browser tab title.
+  useEffect(() => {
+    if (seen.current === null) { seen.current = new Set(notifications.map(n => n.id)); return; }
+    const fresh = notifications.filter(n => !seen.current!.has(n.id));
+    fresh.forEach(n => seen.current!.add(n.id));
+    const arrived = fresh.filter(n => !n.readAt);
+    if (arrived.length === 0) return;
+    arrived.slice(0, 3).forEach(n => toast(n.title, {
+      id: `notification-${n.id}`, description: n.body, duration: 7000,
+      action: { label: n.link ? "View" : "OK", onClick: () => onOpen(n) },
+    }));
+    setRing(true);
+    const t = setTimeout(() => setRing(false), 1200);
+    return () => clearTimeout(t);
+  }, [notifications]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\+?\) /, "");
+    document.title = unread > 0 ? `(${unread > 9 ? "9+" : unread}) ${base}` : base;
+  }, [unread]);
 
   useEffect(() => {
     if (!open) return;
@@ -30,9 +55,9 @@ export function NotificationBell({ notifications, onMarkRead, onOpen }: {
   return (
     <div className="relative" ref={ref}>
       <button aria-label="Notifications" aria-expanded={open} onClick={() => setOpen(o => !o)} className="relative p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-lg">
-        <Bell size={19} />
+        <Bell size={19} className={ring ? "animate-bounce text-[#2C3E50]" : ""} />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-[#E67E22] text-white text-[10px] rounded-full flex items-center justify-center font-bold">
+          <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-red-600 text-white text-[10px] rounded-full flex items-center justify-center font-bold ring-2 ring-white">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

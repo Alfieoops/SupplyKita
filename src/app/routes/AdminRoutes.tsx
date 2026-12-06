@@ -1,3 +1,4 @@
+import { MyProfilePhoto } from "@/components/profile/ProfilePhotoCard";
 import { useEffect, useState } from "react";
 import { getAdminReport, type AdminReport } from "@/lib/api/reports";
 import { useReport } from "@/features/reports/useReport";
@@ -66,9 +67,9 @@ function Users() {
 function Profile() {
   const { currentUser, refreshUsers } = useAppState();
   const me = currentUser!;
-  return <AdminProfile me={me}
+  return <><MyProfilePhoto /><AdminProfile me={me}
     onSaveDetails={async p => { await updateMyProfile(me.id, p); await refreshUsers(); }}
-    onChangePassword={(current, next) => changePassword(me.email, current, next)} />;
+    onChangePassword={(current, next) => changePassword(me.email, current, next)} /></>;
 }
 // /admin/reports: platform report for the chosen date range.
 function Reports() {

@@ -1,4 +1,4 @@
-import type { Material, Order, OrderStatus, PaymentMethod, PaymentStatus, Project, ProjectStatus, Role, SSMStatus, User, UserStatus, Fulfilment } from "@/types/domain";
+import type { Material, Order, OrderStatus, PaymentMethod, PaymentStatus, Project, ProjectStatus, Role, SSMStatus, User, UserStatus, Fulfilment, FulfilmentOptions } from "@/types/domain";
 import type { Tables } from "@/types/database";
 import { supabase } from "@/lib/supabase";
 import { getStockStatus } from "@/lib/stock";
@@ -34,7 +34,13 @@ export function toUser(row: UserWithRole): User {
     lat: s?.lat ?? undefined,
     lng: s?.lng ?? undefined,
     flatDeliveryFee: s?.flat_delivery_fee != null ? Number(s.flat_delivery_fee) : undefined,
+    fulfilmentOptions: (s?.fulfilment_options as FulfilmentOptions | undefined) ?? undefined,
+    deliveryFeeType: (s?.delivery_fee_type as "Flat" | "PerKm" | undefined) ?? undefined,
+    deliveryFeePerKm: s?.delivery_fee_per_km != null ? Number(s.delivery_fee_per_km) : undefined,
+    deliveryFeeMin: s?.delivery_fee_min != null ? Number(s.delivery_fee_min) : undefined,
     joinedAt: row.created_at ?? undefined,
+    avatarPath: row.avatar_path ?? undefined,
+    avatarUrl: row.avatar_path ? supabase.storage.from("avatars").getPublicUrl(row.avatar_path).data.publicUrl : undefined,
   };
 }
 
@@ -68,6 +74,10 @@ export function toMaterial(row: MaterialWithSupplier, dir?: DirectoryEntry): Mat
     supplierSsm: dir?.ssm_number ?? undefined,
     supplierVerified: dir?.ssm_verified ?? undefined,
     supplierDeliveryFee: dir?.flat_delivery_fee != null ? Number(dir.flat_delivery_fee) : undefined,
+    supplierFulfilment: (dir?.fulfilment_options as FulfilmentOptions | null) ?? undefined,
+    supplierFeeType: (dir?.delivery_fee_type as "Flat" | "PerKm" | null) ?? undefined,
+    supplierFeePerKm: dir?.delivery_fee_per_km != null ? Number(dir.delivery_fee_per_km) : undefined,
+    supplierFeeMin: dir?.delivery_fee_min != null ? Number(dir.delivery_fee_min) : undefined,
     supplierId: row.supplier_id,
     district: row.district ?? undefined,
     description: row.description ?? undefined,

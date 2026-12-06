@@ -20,7 +20,10 @@ export function ContractorSuppliers({ links, materials, actions }: { links: Supp
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const connected = links.filter(l => l.status === "accepted");
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const isVerified = (l: SupplierLink) => materials.some(m => m.supplierId === l.supplierId && m.supplierVerified);
+  const allConnected = links.filter(l => l.status === "accepted");
+  const connected = verifiedOnly ? allConnected.filter(isVerified) : allConnected;
   const waiting = links.filter(l => l.status !== "accepted");
   const signupLink = `${window.location.origin}/signup`;
 
@@ -66,18 +69,25 @@ export function ContractorSuppliers({ links, materials, actions }: { links: Supp
       </form>
 
       <div className={card}>
-        <div className="px-5 py-4 border-b border-gray-100"><h3 className="font-bold text-gray-900">My Suppliers ({connected.length})</h3></div>
-        {connected.length === 0 ? (
+        <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-bold text-gray-900">My Suppliers ({allConnected.length})</h3>
+          {allConnected.length > 0 && <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
+            <input type="checkbox" checked={verifiedOnly} onChange={e => setVerifiedOnly(e.target.checked)} className="accent-[#F1C40F]" />
+            SSM-verified only
+          </label>}
+        </div>
+        {allConnected.length === 0 ? (
           <div className="p-10 text-center text-gray-400"><Building2 size={36} className="mx-auto mb-3 opacity-40" /><p className="text-sm">No suppliers yet. Invite the first one above.</p></div>
         ) : (
           <ul className="divide-y divide-gray-50">
+            {connected.length === 0 && <li className="px-5 py-6 text-center text-sm text-gray-400">None of your suppliers is SSM-verified yet.</li>}
             {connected.map(l => {
               const count = materials.filter(m => m.supplierId === l.supplierId).length;
               return (
                 <li key={l.id} data-testid="supplier-link" className="px-5 py-4 flex flex-wrap items-center gap-3">
                   <div className="flex-1 min-w-[12rem]">
                     <p className="font-semibold text-gray-900 flex items-center gap-2">{l.supplierCompany}
-                      {materials.some(m => m.supplierId === l.supplierId && m.supplierVerified) && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-100 text-green-700"><ShieldCheck size={10} />SSM Verified</span>}
+                      {isVerified(l) && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-100 text-green-700"><ShieldCheck size={10} />SSM Verified</span>}
                     </p>
                     <p className="text-xs text-gray-400">{l.invitedEmail} · connected {since(l.respondedAt ?? l.createdAt)}</p>
                     {count === 0 && <p className="text-xs text-amber-600 mt-0.5">No materials listed yet, or not available right now</p>}

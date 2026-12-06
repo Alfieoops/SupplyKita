@@ -30,7 +30,7 @@ export function PasswordSection({ onChangePassword, note }: {
   }
 
   return (
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 space-y-4">
+      <div id="password" className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 space-y-4 scroll-mt-20">
         <h3 className="font-bold text-gray-900 flex items-center gap-2"><KeyRound size={18} />Change password</h3>
         <div className="grid sm:grid-cols-3 gap-4">
           {([["current", "Current password"], ["next", "New password"], ["confirm", "Confirm new password"]] as const).map(([k, l]) => (

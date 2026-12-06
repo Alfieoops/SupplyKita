@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/profile/Avatar";
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle, Clock, MapPin, Save } from "lucide-react";
 import type { User } from "@/types/domain";
@@ -58,6 +59,8 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePass
   const [form, setForm] = useState({
     name: user.name, company: user.company, phone: user.phone || "", address: user.address || "",
     category: user.category || "", district: user.district || "", flatDeliveryFee: String(user.flatDeliveryFee ?? 0),
+    deliveryFeeType: user.deliveryFeeType ?? "Flat", deliveryFeePerKm: String(user.deliveryFeePerKm ?? 0), deliveryFeeMin: String(user.deliveryFeeMin ?? 0),
+    fulfilmentOptions: user.fulfilmentOptions ?? "Both",
   });
   const [location, setLocation] = useState({ lat: user.lat, lng: user.lng });
   const [week, setWeek] = useState<WeeklyHours | null>(hours);
@@ -71,11 +74,13 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePass
 
   // "Save details" button: the delivery fee must be zero or more.
   function saveDetails() {
-    const fee = Number(form.flatDeliveryFee);
-    if (!Number.isFinite(fee) || fee < 0) { details.run(async () => { throw new Error("Delivery fee must be zero or more."); }); return; }
+    const fee = Number(form.flatDeliveryFee), perKm = Number(form.deliveryFeePerKm), min = Number(form.deliveryFeeMin);
+    if (![fee, perKm, min].every(n => Number.isFinite(n) && n >= 0)) { details.run(async () => { throw new Error("Delivery fees must be zero or more."); }); return; }
     details.run(() => onSave({
       name: form.name, company: form.company, phone: form.phone, address: form.address,
       category: form.category, district: form.district || undefined, flatDeliveryFee: fee,
+      deliveryFeeType: form.deliveryFeeType as "Flat" | "PerKm", deliveryFeePerKm: perKm, deliveryFeeMin: min,
+      fulfilmentOptions: form.fulfilmentOptions as "Both" | "Delivery" | "Pickup",
     }));
   }
   // "Save hours" button: checks every open day closes after it opens, then saves the timetable.
@@ -89,7 +94,7 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePass
     <div className="max-w-2xl space-y-5">
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
         <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-100">
-          <div className="w-16 h-16 rounded-2xl bg-[#2C3E50] flex items-center justify-center text-white text-2xl font-extrabold">{user.name.charAt(0)}</div>
+          <Avatar user={user} size={64} />
           <div>
             <h2 className="text-lg font-extrabold text-gray-900">{form.company}</h2>
             <p className="text-sm text-gray-500">Supplier Account</p>
@@ -118,10 +123,44 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePass
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Flat Delivery Fee (RM)</label>
-              <input type="number" min="0" step="0.01" value={form.flatDeliveryFee} onChange={e => upd("flatDeliveryFee", e.target.value)} className={inputClass} />
+              <label htmlFor="fulfilment-options" className="block text-sm font-semibold text-gray-700 mb-1">How contractors get their orders</label>
+              <select id="fulfilment-options" value={form.fulfilmentOptions} onChange={e => upd("fulfilmentOptions", e.target.value)} className={inputClass}>
+                <option value="Both">Delivery and self-pickup</option>
+                <option value="Delivery">Delivery only</option>
+                <option value="Pickup">Self-pickup only (we don't deliver)</option>
+              </select>
             </div>
           </div>
+          {form.fulfilmentOptions !== "Pickup" && (
+            <div className="rounded-xl border border-gray-100 bg-gray-50/60 p-4 space-y-3">
+              <div>
+                <label htmlFor="fee-type" className="block text-sm font-semibold text-gray-700 mb-1">Delivery fee</label>
+                <select id="fee-type" value={form.deliveryFeeType} onChange={e => upd("deliveryFeeType", e.target.value)} className={inputClass}>
+                  <option value="Flat">Same fee for every order</option>
+                  <option value="PerKm">Depends on how far the site is</option>
+                </select>
+              </div>
+              {form.deliveryFeeType === "PerKm" ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <RmInput id="fee-per-km" label="Price per km" suffix="for every km" placeholder="2.00" value={form.deliveryFeePerKm} onChange={v => upd("deliveryFeePerKm", v)} />
+                    <RmInput id="fee-min" label="Starting price" suffix="per delivery" placeholder="20.00" value={form.deliveryFeeMin} onChange={v => upd("deliveryFeeMin", v)} />
+                  </div>
+                  {Number(form.deliveryFeePerKm) > 10 && (
+                    <p role="alert" className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                      RM {Number(form.deliveryFeePerKm).toFixed(2)} per km means a 20 km trip costs RM {(Number(form.deliveryFeePerKm) * 20).toFixed(2)}. For one price per trip, choose "Same fee for every order".
+                    </p>
+                  )}
+                  <p className="text-xs text-gray-500">Short trips pay the starting price. Distance is measured in a straight line to the site.</p>
+                </>
+              ) : (
+                <div className="sm:w-1/2">
+                  <label htmlFor="fee-flat" className="block text-sm font-semibold text-gray-700 mb-1">Flat fee (RM)</label>
+                  <input id="fee-flat" type="number" min="0" step="0.01" value={form.flatDeliveryFee} onChange={e => upd("flatDeliveryFee", e.target.value)} className={inputClass} />
+                </div>
+              )}
+            </div>
+          )}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1">Address</label>
             <textarea value={form.address} onChange={e => upd("address", e.target.value)} rows={2} className={`${inputClass} resize-none`} />
@@ -153,6 +192,25 @@ export function SupplierProfile({ user, onSave, hours, onSaveHours, onChangePass
         <SaveButton saved={timetable.saved} busy={timetable.busy || !week} onClick={saveHours} label="Save hours" />
       </div>
       <PasswordSection onChangePassword={onChangePassword} />
+    </div>
+  );
+}
+
+// RM amount box with a short unit after it, e.g. "RM [2.00] for every km".
+function RmInput({ id, label, suffix, value, onChange, placeholder }: {
+  id: string; label: string; suffix: string; value: string; onChange: (v: string) => void; placeholder: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-semibold text-gray-700 mb-1">{label}</label>
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">RM</span>
+          <input id={id} type="text" inputMode="decimal" autoComplete="off" placeholder={placeholder} value={value === "0" ? "" : value}
+            onChange={e => onChange(e.target.value.replace(/[^0-9.]/g, ""))} className={`${inputClass} pl-11`} />
+        </div>
+        <span className="text-sm text-gray-500 whitespace-nowrap">{suffix}</span>
+      </div>
     </div>
   );
 }

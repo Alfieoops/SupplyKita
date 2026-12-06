@@ -1,4 +1,4 @@
-import { Package, Plus, X, CheckCircle, Scale } from "lucide-react";
+import { Package, Plus, X, CheckCircle, Scale, ShieldCheck } from "lucide-react";
 import { Select } from "@/app/components/ui/select";
 import type { Project } from "@/types/domain";
 import { openStatus, type WeeklyHours } from "@/lib/hours";
@@ -35,8 +35,8 @@ export function ContractorCompare({ materials, compareList, setCompareList, cart
     );
   }
   const rows: { label: string; key: string }[] = [
-    { label: "Photo", key: "image" }, { label: "Product Name", key: "name" }, { label: "Category", key: "category" },
-    { label: "Supplier", key: "supplier" }, { label: "Supplier Rating", key: "rating" }, { label: "Material Rating", key: "materialRating" }, { label: "District", key: "district" },
+    { label: "Product", key: "name" }, { label: "Category", key: "category" },
+    { label: "Supplier", key: "supplier" }, { label: "SSM Verified", key: "verified" }, { label: "Supplier Rating", key: "rating" }, { label: "Material Rating", key: "materialRating" }, { label: "District", key: "district" },
     { label: project ? `Distance (${project.name})` : "Distance", key: "distance" }, { label: "Opening Hours", key: "hours" }, { label: "Grade / Spec", key: "grade" },
     { label: "Weight / Vol", key: "weight" }, { label: "Price per Unit", key: "price" }, { label: "Unit", key: "unit" },
     { label: "Availability", key: "status" }, { label: "Stock Qty", key: "qty" }, { label: "Order", key: "actions" },
@@ -57,10 +57,15 @@ export function ContractorCompare({ materials, compareList, setCompareList, cart
                   <td className="px-5 py-3.5 bg-gray-50 text-xs font-bold text-gray-500 uppercase tracking-wide whitespace-nowrap">{label}</td>
                   {items.map(m => (
                     <td key={m.id} className="px-5 py-3.5 border-l border-gray-50">
-                      {key === "image" && <div className="w-full h-28 bg-gray-100 rounded-xl overflow-hidden">{m.image && <img src={m.image} alt={m.name} className="w-full h-full object-cover" />}</div>}
-                      {key === "name" && <span className="font-bold text-gray-900">{m.name}</span>}
+                      {key === "name" && (
+                        <div className="space-y-2">
+                          <div className="w-full h-28 bg-gray-100 rounded-xl overflow-hidden">{m.image && <img src={m.image} alt={m.name} className="w-full h-full object-cover" />}</div>
+                          <span className="block font-bold text-gray-900">{m.name}</span>
+                        </div>
+                      )}
                       {key === "price" && (m.price != null ? <span className="text-xl font-extrabold text-[#2C3E50]">{fmt(m.price)}</span> : <span className="text-sm font-bold text-gray-500">Price on request</span>)}
                       {key === "status" && <StockBadge status={m.status} />}
+                      {key === "verified" && (m.supplierVerified ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700"><ShieldCheck size={11} />Verified</span> : <span className="text-gray-500">Not verified</span>)}
                       {key === "district" && m.district && <DistrictBadge district={m.district} />}
                       {key === "distance" && <span className="text-gray-700">{distanceTo(m) != null ? formatKm(distanceTo(m)!) : "—"}</span>}
                       {key === "hours" && (() => { const st = openStatus(hours.get(m.supplierId ?? "") ?? [], new Date()); return <span className={st.open ? "text-green-600 font-semibold" : "text-gray-500"}>{st.label}</span>; })()}
@@ -71,7 +76,7 @@ export function ContractorCompare({ materials, compareList, setCompareList, cart
                         className={`flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl ${m.qty <= 0 || (cart.find(c => c.material.id === m.id)?.qty || 0) >= m.qty ? "bg-gray-100 text-gray-400 cursor-not-allowed" : cart.some(c => c.material.id === m.id) ? "bg-green-50 text-green-700 border border-green-200" : "bg-[#2C3E50] text-white hover:bg-[#243342]"}`}>
                         {(cart.find(c => c.material.id === m.id)?.qty || 0) >= m.qty ? "Stock limit reached" : cart.some(c => c.material.id === m.id) ? <><CheckCircle size={12} />Add another</> : <><Plus size={12} />Add to Cart</>}
                       </button>}
-                      {!["image","name","price","status","district","actions","distance","hours","rating","materialRating"].includes(key) && <span className="text-gray-700">{(m as any)[key] ?? "—"}</span>}
+                      {!["image","name","price","status","district","actions","distance","hours","rating","materialRating","verified"].includes(key) && <span className="text-gray-700">{(m as any)[key] ?? "—"}</span>}
                     </td>
                   ))}
                 </tr>

@@ -14,10 +14,14 @@ export interface User {
   ssmStatus?: SSMStatus; ssmRegNo?: string; ssmUploadDate?: string;
   ssmDocPath?: string; ssmRejectReason?: string;
   district?: string; lat?: number; lng?: number; flatDeliveryFee?: number;
+  fulfilmentOptions?: FulfilmentOptions;  // V2: what a supplier offers (delivery, self-pickup or both)
+  deliveryFeeType?: "Flat" | "PerKm"; deliveryFeePerKm?: number; deliveryFeeMin?: number;  // V2: fee by distance
   joinedAt?: string; // when the account was created (ISO time)
+  avatarUrl?: string; avatarPath?: string; // V2 Stage 5: profile photo (public URL, storage path)
 }
 
 export type Fulfilment = "Delivery" | "Pickup";
+export type FulfilmentOptions = "Both" | Fulfilment;
 
 export interface Material {
   id: string; name: string; category: string; qty: number;
@@ -28,6 +32,8 @@ export interface Material {
   grade?: string; weight?: string; minStock?: number;
   supplierLat?: number; supplierLng?: number; supplierRating?: number; supplierRatingCount?: number;
   supplierPhone?: string; supplierSsm?: string; supplierDeliveryFee?: number;
+  supplierFulfilment?: FulfilmentOptions;
+  supplierFeeType?: "Flat" | "PerKm"; supplierFeePerKm?: number; supplierFeeMin?: number;
   supplierVerified?: boolean;  // SSM checked by the admin (optional badge in V2)
   rating?: number; ratingCount?: number;  // V2 material reviews (average stars)
 }

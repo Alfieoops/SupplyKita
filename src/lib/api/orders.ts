@@ -28,6 +28,7 @@ export interface PlaceOrderInput {
   items: { materialId: string; qty: number }[];
   milestoneId?: string;  // V2: tag the new orders to a milestone of the project
   fulfilment?: Fulfilment;  // V2: "Pickup" means no delivery fee and no driver
+  pickupSuppliers?: string[];  // V2 Stage 5: collect from these suppliers; the rest deliver (overrides fulfilment)
 }
 
 // Only ids and quantities are sent; the database sets prices, fees and party details.
@@ -36,6 +37,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string[]> {
     p_project_id: Number(input.projectId), p_delivery_address: input.deliveryAddress, p_payment_method: input.paymentMethod,
     p_po_number: input.poNumber, p_items: input.items.map(i => ({ material_id: Number(i.materialId), quantity: i.qty })),
     p_fulfilment: input.fulfilment ?? "Delivery",
+    ...(input.pickupSuppliers ? { p_pickup_suppliers: input.pickupSuppliers } : {}),
   }, "Placing the order") as { order_ids: number[] }[];
   const ids = (data?.[0]?.order_ids ?? []).map(id => `ORD-${id}`);
   // The orders exist now; a failed tag is not a failed order, so it can't make the contractor order twice.

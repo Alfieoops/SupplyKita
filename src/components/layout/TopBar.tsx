@@ -2,6 +2,7 @@ import { useNavigate } from "react-router";
 import { ShoppingCart, Search, Menu } from "lucide-react";
 import { useAppState } from "@/app/state/AppState";
 import { NotificationBell } from "./NotificationBell";
+import { UserMenu } from "./UserMenu";
 import type { User } from "@/types/domain";
 
 // Where the top-bar search sends each role.
@@ -11,8 +12,8 @@ const SEARCH = {
   admin: { path: "/admin/users", placeholder: "Search users..." },
 } as const;
 
-// Top bar: page title, notification bell, cart button (contractors) and the user's name.
-export function TopBar({ title, user, cartCount, setPage, onMenu }: { title: string; user: User; cartCount: number; setPage: (p: string) => void; onMenu: () => void }) {
+// Top bar: page title, notification bell, cart button (contractors) and the account menu.
+export function TopBar({ title, user, cartCount, setPage, onMenu, onLogout }: { title: string; user: User; cartCount: number; setPage: (p: string) => void; onMenu: () => void; onLogout: () => void }) {
   const { notifications, markRead } = useAppState();
   const navigate = useNavigate();
   return (
@@ -37,7 +38,7 @@ export function TopBar({ title, user, cartCount, setPage, onMenu }: { title: str
           {cartCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#E67E22] text-white text-[10px] rounded-full flex items-center justify-center font-bold">{cartCount}</span>}
         </button>
       )}
-      <div className="w-8 h-8 rounded-xl bg-[#2C3E50] flex items-center justify-center text-white text-sm font-bold">{user.name.charAt(0)}</div>
+      <UserMenu user={user} onLogout={onLogout} />
     </header>
   );
 }

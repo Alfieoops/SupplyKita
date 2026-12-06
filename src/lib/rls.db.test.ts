@@ -14,12 +14,13 @@ afterEach(async () => {
 });
 
 describe("cross-account security", () => {
-  it("contractor sees only verified suppliers' active materials", async () => {
+  it("contractor sees only connected suppliers' active materials", async () => {
+    // V2: SSM is optional; the demo contractor is connected to Borneo, Premier Timber and KK Hardware (SSM pending).
     const c = await signInAs("contractor@supplykita.com");
     // Ids below 1000 are the seed; other test runs may add approved suppliers' stock above that.
     const { data, error } = await c.from("materials").select("material_id").lt("material_id", 1000).order("material_id");
     expect(error).toBeNull();
-    expect(data!.map(m => m.material_id)).toEqual([1, 3, 5, 7, 9]);
+    expect(data!.map(m => m.material_id)).toEqual([1, 3, 4, 5, 6, 7, 9]);
   });
 
   it("supplier cannot update another supplier's material", async () => {
