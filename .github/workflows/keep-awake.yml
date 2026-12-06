@@ -1,0 +1,24 @@
+name: Keep database awake
+
+# Free Supabase pauses after about a week with no activity.
+# This makes one small read every 3 days so the live demo never looks broken.
+on:
+  schedule:
+    - cron: "0 1 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase through the live site's public settings
+        run: |
+          set -euo pipefail
+          SITE=https://supplykita-v2.vercel.app
+          JS=$(curl -fsS "$SITE" | grep -oE '/assets/[^"]+\.js' | head -1)
+          BUNDLE=$(curl -fsS "$SITE$JS")
+          URL=$(grep -oE 'https://[a-z0-9]+\.supabase\.co' <<<"$BUNDLE" | head -1)
+          KEY=$(grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+' <<<"$BUNDLE" | head -1)
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/materials?select=*&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "Supabase replied $CODE"
+          [ "$CODE" = 200 ]
