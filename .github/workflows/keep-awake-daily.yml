@@ -1,0 +1,29 @@
+name: Keep database awake (daily)
+
+# Free Supabase pauses projects that get too few database requests in a week.
+# The every-3-days check in keep-awake.yml ran fine but was not enough, so this one
+# runs twice a day and makes a few small reads each time. It is free on a public repo.
+on:
+  schedule:
+    - cron: "17 1,13 * * *"   # 01:17 and 13:17 UTC (9:17am and 9:17pm in Sabah)
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Make a few small reads through the live site's public settings
+        run: |
+          set -euo pipefail
+          SITE=https://supplykita-v2.vercel.app
+          JS=$(curl -fsS "$SITE" | grep -oE '/assets/[^"]+\.js' | head -1)
+          BUNDLE=$(curl -fsS "$SITE$JS")
+          URL=$(grep -oE 'https://[a-z0-9]+\.supabase\.co' <<<"$BUNDLE" | head -1)
+          KEY=$(grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+' <<<"$BUNDLE" | head -1)
+          for TABLE in materials suppliers projects; do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/$TABLE?select=*&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+            echo "Supabase replied $CODE for $TABLE"
+            [ "$CODE" = 200 ]
+            sleep 20
+          done
